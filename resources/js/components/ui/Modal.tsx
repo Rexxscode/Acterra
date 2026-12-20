@@ -19,10 +19,10 @@ export function Modal({ open, onOpenChange, title, description, children, classN
     return (
         <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
             <RadixDialog.Portal>
-                <RadixDialog.Overlay className="no-print fixed inset-0 z-50 bg-brand-navy/45 backdrop-blur-[2px]" />
+                <RadixDialog.Overlay className="no-print motion-dialog-overlay fixed inset-0 z-50 bg-brand-navy/45 backdrop-blur-[2px]" />
                 <RadixDialog.Content
                     className={cn(
-                        'fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-surface-card p-6 shadow-[0_8px_24px_rgba(16,38,76,0.12)] focus:outline-none',
+                        'motion-dialog-content fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-surface-card p-6 shadow-[0_8px_24px_rgba(16,38,76,0.12)] focus:outline-none',
                         className,
                     )}
                 >
