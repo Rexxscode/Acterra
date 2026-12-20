@@ -50,15 +50,17 @@ export function InkStamp({
 
     const sizeClasses =
         size === 'lg'
-            ? 'h-36 w-36 p-3'
+            ? 'h-40 w-40 p-2.5'
             : size === 'sm'
-              ? 'h-24 w-24 p-2'
+              ? 'h-28 w-28 p-2'
               : 'h-32 w-32 p-2.5';
 
     const Icon = isGold ? Award : category === 'technology' ? Cpu : category === 'language' ? Languages : Compass;
     const formattedDate = awardedAt
         ? new Date(awardedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }).toUpperCase()
         : '2026';
+
+    const codeParts = stampCode.split('-');
 
     return (
         <div
@@ -74,18 +76,20 @@ export function InkStamp({
         >
             <div
                 className={cn(
-                    'flex h-full w-full flex-col items-center justify-center rounded-full border border-current/40 px-1 text-center',
+                    'flex h-full w-full flex-col items-center justify-center rounded-full border border-current/40 px-1.5 text-center',
                     theme.ink,
                 )}
             >
-                <span className="font-mono text-[9px] font-semibold tracking-wider uppercase opacity-80">
+                <span className="font-mono text-[8px] font-semibold tracking-wider uppercase opacity-80">
                     {isGold ? 'VERIFIED GOLD' : 'ACTERRA'}
                 </span>
                 <Icon className={cn('my-1 shrink-0', size === 'sm' ? 'h-4 w-4' : 'h-5 w-5')} aria-hidden="true" />
-                <span className="font-mono text-[10px] leading-tight font-semibold tracking-tight break-all">
-                    {stampCode}
+                <span className="flex flex-col font-mono text-[9.5px] leading-[1.15] font-bold tracking-tight uppercase">
+                    {codeParts.map((part, idx) => (
+                        <span key={`${part}-${idx}`}>{part}</span>
+                    ))}
                 </span>
-                <span className="mt-0.5 font-mono text-[9px] tabular-nums opacity-75">{formattedDate}</span>
+                <span className="mt-1 font-mono text-[8.5px] tabular-nums opacity-75">{formattedDate}</span>
             </div>
         </div>
     );

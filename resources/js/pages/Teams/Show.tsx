@@ -82,7 +82,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                             </dd>
                         </div>
                         <div>
-                            <dt className="text-xs text-slate-300">{t.teams.membersLabel}</dt>
+                            <dt className="text-xs text-slate-300">{t.teams.membersTitle}</dt>
                             <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-2xl font-bold text-white tabular-nums">
                                 <Users className="h-5 w-5 text-slate-300" aria-hidden="true" />
                                 {team.members_count}
