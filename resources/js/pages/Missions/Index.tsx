@@ -39,7 +39,11 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
     }, [searchText]);
 
     const applyFilter = (patch: Partial<MissionsIndexProps['filters']>) => {
-        const merged = { ...filters, ...patch };
+        const merged = {
+            ...filters,
+            q: patch.q !== undefined ? patch.q : searchText,
+            ...patch,
+        };
         const params: Record<string, string> = {};
         if (merged.q.trim()) params.q = merged.q.trim();
         if (merged.category) params.category = merged.category;
@@ -88,7 +92,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                             </div>
                             <Link
                                 href="/onboarding"
-                                className="text-xs font-semibold text-accent-amber hover:underline"
+                                className="inline-flex min-h-[44px] items-center rounded-lg px-2 text-xs font-semibold text-accent-amber hover:underline md:min-h-[32px]"
                             >
                                 {t.onboarding.title} →
                             </Link>
@@ -173,7 +177,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                     type="button"
                                     onClick={() => applyFilter({ category: cat })}
                                     className={cn(
-                                        'min-h-[34px] rounded-full px-3 text-xs font-semibold transition-colors cursor-pointer',
+                                        'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
                                         filters.category === cat
                                             ? 'bg-brand-navy text-white'
                                             : 'bg-muted text-ink-body hover:bg-secondary',
@@ -195,7 +199,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                     type="button"
                                     onClick={() => applyFilter({ difficulty: diff })}
                                     className={cn(
-                                        'min-h-[34px] rounded-full px-3 text-xs font-semibold transition-colors cursor-pointer',
+                                        'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
                                         filters.difficulty === diff
                                             ? 'bg-brand-blue text-white'
                                             : 'bg-muted text-ink-body hover:bg-secondary',
@@ -215,7 +219,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                     type="button"
                                     onClick={() => applyFilter({ mode })}
                                     className={cn(
-                                        'min-h-[34px] rounded-full px-3 text-xs font-semibold transition-colors cursor-pointer',
+                                        'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
                                         filters.mode === mode
                                             ? 'bg-accent-amber text-brand-navy'
                                             : 'bg-muted text-ink-body hover:bg-secondary',

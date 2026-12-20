@@ -52,7 +52,8 @@ export default function PassportShow({
     team,
 }: PassportShowProps) {
     const { auth } = usePage<SharedProps>().props;
-    const { t, pick } = useT();
+    const { t, locale, pick } = useT();
+    const dateLocale = locale === 'en' ? 'en-GB' : 'id-ID';
     const user = auth.user!;
 
     const [activeCategory, setActiveCategory] = useState<'all' | MissionCategory>('all');
@@ -238,7 +239,7 @@ export default function PassportShow({
                                         aria-selected={activeCategory === tab}
                                         onClick={() => setActiveCategory(tab)}
                                         className={cn(
-                                            'min-h-[34px] rounded-full px-3 text-xs font-semibold transition-colors cursor-pointer',
+                                            'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
                                             activeCategory === tab
                                                 ? 'bg-brand-navy text-white'
                                                 : 'bg-surface-card text-ink-muted hover:bg-secondary',
@@ -285,7 +286,7 @@ export default function PassportShow({
                                         href={`/missions/${slot.slug}`}
                                         className="flex flex-col items-center justify-between rounded-xl border border-dashed border-border-hairline bg-surface-card/60 p-4 text-center transition-colors hover:border-brand-blue hover:bg-surface-card"
                                     >
-                                        <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full border border-dashed border-ink-muted/35 text-ink-muted/70">
+                                        <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full border border-dashed border-ink-muted/35 px-2 text-ink-muted/70">
                                             <span className="font-mono text-[10px] font-semibold">{slot.stamp_code}</span>
                                             <span className="mt-1 text-[10px]">{t.passport.awaitingSlot}</span>
                                         </div>
@@ -342,7 +343,11 @@ export default function PassportShow({
                                             {t.statuses[item.status]}
                                         </Badge>
                                         <span className="font-mono text-xs text-ink-muted tabular-nums">
-                                            {new Date(item.updated_at).toLocaleDateString()}
+                                            {new Date(item.updated_at).toLocaleDateString(dateLocale, {
+                                                day: '2-digit',
+                                                month: 'short',
+                                                year: 'numeric',
+                                            })}
                                         </span>
                                     </div>
                                 </li>

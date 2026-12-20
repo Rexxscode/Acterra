@@ -75,13 +75,13 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                 aria-selected={activeTab === 'points'}
                                 onClick={() => setActiveTab('points')}
                                 className={cn(
-                                    'inline-flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 text-xs font-bold transition-colors cursor-pointer',
+                                    'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-colors md:min-h-[38px] md:px-3.5 cursor-pointer',
                                     activeTab === 'points'
                                         ? 'bg-accent-amber text-brand-navy'
                                         : 'bg-white/10 text-flap-muted hover:bg-white/15 hover:text-white',
                                 )}
                             >
-                                <Trophy className="h-4 w-4" aria-hidden="true" />
+                                <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
                                 {t.teams.tabTopPoints}
                             </button>
                             <button
@@ -90,19 +90,20 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                 aria-selected={activeTab === 'growth'}
                                 onClick={() => setActiveTab('growth')}
                                 className={cn(
-                                    'inline-flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 text-xs font-bold transition-colors cursor-pointer',
+                                    'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-colors md:min-h-[38px] md:px-3.5 cursor-pointer',
                                     activeTab === 'growth'
                                         ? 'bg-accent-amber text-brand-navy'
                                         : 'bg-white/10 text-flap-muted hover:bg-white/15 hover:text-white',
                                 )}
                             >
-                                <TrendingUp className="h-4 w-4" aria-hidden="true" />
-                                {t.teams.tabFastestGrowing}
+                                <TrendingUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span className="sm:hidden">{t.teams.tabFastestShort}</span>
+                                <span className="hidden sm:inline">{t.teams.tabFastestGrowing}</span>
                             </button>
                         </div>
 
                         <span className="font-mono text-[11px] font-semibold text-emerald-400">
-                            {teams.length} SQUADS ACTIVE
+                            {teams.length} {t.teams.squadsActive}
                         </span>
                     </div>
 
@@ -136,7 +137,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                                     {team.country_codes.join(' · ')}
                                                 </span>
                                             </div>
-                                            <p className="mt-1 line-clamp-1 text-xs text-flap-muted">
+                                            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-flap-muted">
                                                 {pick(team.description_id, team.description_en)}
                                             </p>
                                             <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-slate-300">

@@ -26,11 +26,18 @@ class DemoAuthController extends Controller
 
         Auth::login($user, true);
         $request->session()->regenerate();
-        $request->session()->put('locale', $user->locale ?: 'id');
+        $locale = $user->locale ?: 'id';
+        $request->session()->put('locale', $locale);
 
-        $message = $user->locale === 'en'
-            ? "Signed in as {$user->name} ({$user->role})."
-            : "Masuk sebagai {$user->name} ({$user->role}).";
+        $roleLabel = match ($user->role) {
+            'admin' => $locale === 'en' ? 'Mentor Coordinator' : 'Mentor Koordinator',
+            'team_leader' => $locale === 'en' ? 'Squad Leader' : 'Ketua Tim',
+            default => $locale === 'en' ? 'Explorer' : 'Penjelajah',
+        };
+
+        $message = $locale === 'en'
+            ? "Signed in as {$user->name} ({$roleLabel})."
+            : "Masuk sebagai {$user->name} ({$roleLabel}).";
 
         return redirect($user->isAdmin() ? '/admin' : '/missions')->with('success', $message);
     }

@@ -193,7 +193,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                             aria-selected={activeCategory === cat}
                             onClick={() => setActiveCategory(cat)}
                             className={cn(
-                                'min-h-[38px] rounded-full px-4 text-xs font-semibold transition-colors cursor-pointer',
+                                'min-h-[44px] rounded-full px-4 text-xs font-semibold transition-colors md:min-h-[38px] cursor-pointer',
                                 activeCategory === cat
                                     ? 'bg-brand-navy text-white'
                                     : 'border border-border-hairline bg-surface-card text-ink-body hover:bg-secondary',
@@ -355,7 +355,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                         {pick(QUIZ_QUESTIONS[quizStep].explain_id, QUIZ_QUESTIONS[quizStep].explain_en)}
                                     </p>
                                     <Button type="button" variant="amber" size="sm" onClick={nextQuestion} className="shrink-0">
-                                        {quizStep + 1 === QUIZ_QUESTIONS.length ? t.languageHub.quizDone : 'Next'}
+                                        {quizStep + 1 === QUIZ_QUESTIONS.length ? t.languageHub.quizDone : t.common.next}
                                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                                     </Button>
                                 </div>

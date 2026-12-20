@@ -92,7 +92,50 @@ export default function AdminDashboard({
     allMissions,
     logs,
 }: AdminDashboardProps) {
-    const { t, pick } = useT();
+    const { t, locale, pick } = useT();
+    const dateLocale = locale === 'en' ? 'en-GB' : 'id-ID';
+
+    const formatLogAction = (action: string, meta: Record<string, string | number>): string => {
+        const mission = meta.mission ? ` (${meta.mission})` : '';
+        const team = meta.team ? ` "${meta.team}"` : '';
+        const map: Record<string, [string, string]> = {
+            'submission.approved': [
+                `Menyetujui bukti${mission} & menerbitkan Stempel Emas`,
+                `Approved evidence${mission} & issued Gold Stamp`,
+            ],
+            'submission.revision_requested': [
+                `Meminta revisi bukti${mission}`,
+                `Requested evidence revision${mission}`,
+            ],
+            'submission.submitted': [
+                `Mengirim bukti aksi${mission} untuk ditinjau`,
+                `Submitted action proof${mission} for review`,
+            ],
+            'mission.completed_instant': [
+                `Menyelesaikan misi instan${mission}`,
+                `Completed instant mission${mission}`,
+            ],
+            'mission.created': [
+                `Menerbitkan misi baru (${meta.code ?? ''})`,
+                `Published new mission (${meta.code ?? ''})`,
+            ],
+            'mission.status_changed': [
+                `Mengubah status misi (${meta.code ?? ''}) → ${meta.status ?? ''}`,
+                `Updated mission (${meta.code ?? ''}) → ${meta.status ?? ''}`,
+            ],
+            'team.joined': [`Bergabung ke tim${team}`, `Joined squad${team}`],
+            'team.created': [`Membentuk tim baru${team}`, `Created squad${team}`],
+        };
+        const pair = map[action];
+        return pair ? pick(pair[0], pair[1]) : action;
+    };
+
+    const statusLabel = (status: 'draft' | 'published' | 'archived') =>
+        status === 'published'
+            ? t.admin.statusPublished
+            : status === 'archived'
+              ? t.admin.statusArchived
+              : t.admin.statusDraft;
     const [tab, setTab] = useState<'reviews' | 'overview' | 'missions'>(
         pendingSubmissions.length > 0 ? 'reviews' : 'overview',
     );
@@ -210,7 +253,7 @@ export default function AdminDashboard({
                         aria-selected={tab === 'reviews'}
                         onClick={() => setTab('reviews')}
                         className={cn(
-                            'inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors cursor-pointer',
+                            'inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors cursor-pointer',
                             tab === 'reviews' ? 'bg-brand-navy text-white' : 'bg-surface-card text-ink-muted hover:bg-secondary',
                         )}
                     >
@@ -225,7 +268,7 @@ export default function AdminDashboard({
                         aria-selected={tab === 'overview'}
                         onClick={() => setTab('overview')}
                         className={cn(
-                            'min-h-[40px] rounded-lg px-4 text-sm font-semibold transition-colors cursor-pointer',
+                            'min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-colors cursor-pointer',
                             tab === 'overview' ? 'bg-brand-navy text-white' : 'bg-surface-card text-ink-muted hover:bg-secondary',
                         )}
                     >
@@ -237,7 +280,7 @@ export default function AdminDashboard({
                         aria-selected={tab === 'missions'}
                         onClick={() => setTab('missions')}
                         className={cn(
-                            'min-h-[40px] rounded-lg px-4 text-sm font-semibold transition-colors cursor-pointer',
+                            'min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-colors cursor-pointer',
                             tab === 'missions' ? 'bg-brand-navy text-white' : 'bg-surface-card text-ink-muted hover:bg-secondary',
                         )}
                     >
@@ -279,7 +322,13 @@ export default function AdminDashboard({
                                             </p>
                                         </div>
                                         <span className="font-mono text-xs text-ink-muted">
-                                            {new Date(sub.created_at).toLocaleString()}
+                                            {new Date(sub.created_at).toLocaleString(dateLocale, {
+                                                day: '2-digit',
+                                                month: 'short',
+                                                year: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                            })}
                                         </span>
                                     </div>
 
@@ -368,10 +417,10 @@ export default function AdminDashboard({
                                             </p>
                                         </div>
                                         <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
-                                            <span className="text-brand-blue font-semibold">
-                                                {m.participations_count} active
+                                            <span className="font-semibold text-brand-blue">
+                                                {m.participations_count} {t.admin.activeCountLabel}
                                             </span>
-                                            <span className="text-status-success-text font-semibold">
+                                            <span className="font-semibold text-status-success-text">
                                                 {m.stamps_count} {t.common.stamps}
                                             </span>
                                         </div>
@@ -390,10 +439,16 @@ export default function AdminDashboard({
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="font-semibold text-brand-navy">{log.actor_name}</span>
                                             <span className="font-mono text-[11px] text-ink-muted">
-                                                {new Date(log.created_at).toLocaleDateString()}
+                                                {new Date(log.created_at).toLocaleDateString(dateLocale, {
+                                                    day: '2-digit',
+                                                    month: 'short',
+                                                    year: 'numeric',
+                                                })}
                                             </span>
                                         </div>
-                                        <p className="mt-0.5 font-mono text-[11px] text-brand-blue">{log.action}</p>
+                                        <p className="mt-0.5 text-xs text-ink-muted">
+                                            {formatLogAction(log.action, log.meta)}
+                                        </p>
                                     </li>
                                 ))}
                             </ol>
@@ -401,54 +456,98 @@ export default function AdminDashboard({
                     </div>
                 )}
 
-                {/* Tab 3: Manage Missions */}
+                {/* Tab 3: Manage Missions (Responsive Cards on Mobile + Table on Desktop) */}
                 {tab === 'missions' && (
-                    <section className="mt-6 overflow-x-auto rounded-xl border border-border-hairline bg-surface-card p-5">
-                        <table className="w-full text-left text-sm">
-                            <thead>
-                                <tr className="border-b border-border-hairline text-xs text-ink-muted">
-                                    <th className="pb-3 font-semibold">Code</th>
-                                    <th className="pb-3 font-semibold">{t.nav.missions}</th>
-                                    <th className="pb-3 font-semibold">{t.missions.filterCategory}</th>
-                                    <th className="pb-3 font-semibold">Status</th>
-                                    <th className="pb-3 text-right font-semibold">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border-hairline">
-                                {allMissions.map((m) => (
-                                    <tr key={m.id}>
-                                        <td className="py-3 font-mono text-xs font-semibold text-ink-muted">{m.code}</td>
-                                        <td className="py-3 font-semibold text-brand-navy">
-                                            {pick(m.title_id, m.title_en)}
-                                        </td>
-                                        <td className="py-3">
-                                            <CategoryBadge category={m.category} />
-                                        </td>
-                                        <td className="py-3">
-                                            <Badge variant={m.status === 'published' ? 'success' : 'neutral'}>
-                                                {m.status}
-                                            </Badge>
-                                        </td>
-                                        <td className="py-3 text-right">
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                variant="outline"
-                                                onClick={() =>
-                                                    router.patch(
-                                                        `/admin/missions/${m.id}/toggle-status`,
-                                                        {},
-                                                        { preserveScroll: true },
-                                                    )
-                                                }
-                                            >
-                                                {m.status === 'published' ? 'Archive' : 'Publish'}
-                                            </Button>
-                                        </td>
+                    <section className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5">
+                        {/* Mobile stacked cards (< md) — zero horizontal overflow */}
+                        <div className="space-y-3 md:hidden">
+                            {allMissions.map((m) => (
+                                <div
+                                    key={m.id}
+                                    className="rounded-lg border border-border-hairline bg-surface-bg/50 p-4"
+                                >
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="font-mono text-xs font-semibold text-ink-muted">{m.code}</span>
+                                        <Badge variant={m.status === 'published' ? 'success' : 'neutral'}>
+                                            {statusLabel(m.status)}
+                                        </Badge>
+                                    </div>
+                                    <p className="mt-2 font-display text-sm font-bold text-brand-navy">
+                                        {pick(m.title_id, m.title_en)}
+                                    </p>
+                                    <div className="mt-3 flex items-center justify-between gap-2">
+                                        <CategoryBadge category={m.category} />
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() =>
+                                                router.patch(
+                                                    `/admin/missions/${m.id}/toggle-status`,
+                                                    {},
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                        >
+                                            {m.status === 'published' ? t.admin.actionArchive : t.admin.actionPublish}
+                                        </Button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Desktop clean table (>= md) */}
+                        <div className="hidden overflow-x-auto md:block">
+                            <table className="w-full text-left text-sm">
+                                <thead>
+                                    <tr className="border-b border-border-hairline text-xs text-ink-muted">
+                                        <th className="pb-3 font-semibold">{t.admin.colCode}</th>
+                                        <th className="pb-3 font-semibold">{t.admin.colMission}</th>
+                                        <th className="pb-3 font-semibold">{t.admin.colPillar}</th>
+                                        <th className="pb-3 font-semibold">{t.admin.colStatus}</th>
+                                        <th className="pb-3 text-right font-semibold">{t.admin.colAction}</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-border-hairline">
+                                    {allMissions.map((m) => (
+                                        <tr key={m.id}>
+                                            <td className="py-3 font-mono text-xs font-semibold text-ink-muted">
+                                                {m.code}
+                                            </td>
+                                            <td className="py-3 font-semibold text-brand-navy">
+                                                {pick(m.title_id, m.title_en)}
+                                            </td>
+                                            <td className="py-3">
+                                                <CategoryBadge category={m.category} />
+                                            </td>
+                                            <td className="py-3">
+                                                <Badge variant={m.status === 'published' ? 'success' : 'neutral'}>
+                                                    {statusLabel(m.status)}
+                                                </Badge>
+                                            </td>
+                                            <td className="py-3 text-right">
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() =>
+                                                        router.patch(
+                                                            `/admin/missions/${m.id}/toggle-status`,
+                                                            {},
+                                                            { preserveScroll: true },
+                                                        )
+                                                    }
+                                                >
+                                                    {m.status === 'published'
+                                                        ? t.admin.actionArchive
+                                                        : t.admin.actionPublish}
+                                                </Button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </section>
                 )}
             </div>

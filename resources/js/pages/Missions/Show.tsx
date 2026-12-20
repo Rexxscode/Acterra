@@ -12,7 +12,7 @@ import {
     Zap,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { CategoryBadge } from '@/components/ui/CategoryBadge';
@@ -32,7 +32,13 @@ export default function MissionShow({ mission, participation }: MissionShowProps
     const { t, pick } = useT();
 
     const steps = mission.steps ?? [];
-    const completedStepIds = participation?.completed_step_ids ?? [];
+    const serverStepIds = participation?.completed_step_ids ?? [];
+    const [completedStepIds, setCompletedStepIds] = useState<number[]>(serverStepIds);
+
+    useEffect(() => {
+        setCompletedStepIds(participation?.completed_step_ids ?? []);
+    }, [participation?.id, JSON.stringify(participation?.completed_step_ids ?? [])]);
+
     const allStepsDone = steps.length > 0 && steps.every((s) => completedStepIds.includes(s.id));
     const isApproved = participation?.status === 'approved';
     const isUnderReview = participation?.status === 'under_review';
@@ -63,13 +69,16 @@ export default function MissionShow({ mission, participation }: MissionShowProps
     }, [form.data.reflection_text, form.data.evidence_url]);
 
     const handleToggleStep = (stepId: number) => {
-        if (!auth.user || isApproved) {
+        if (!auth.user || isApproved || isUnderReview) {
             return;
         }
+        setCompletedStepIds((prev) =>
+            prev.includes(stepId) ? prev.filter((id) => id !== stepId) : [...prev, stepId],
+        );
         router.patch(
             `/missions/${mission.slug}/steps`,
             { step_id: stepId },
-            { preserveScroll: true },
+            { preserveScroll: true, preserveState: true },
         );
     };
 
