@@ -1,14 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import {
-    Award,
-    CheckCircle2,
-    ClipboardCheck,
-    ExternalLink,
-    Plus,
-    RotateCcw,
-    TrendingUp,
-    Users,
-} from 'lucide-react';
+import { CheckCircle2, ExternalLink, Plus, RotateCcw } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -215,62 +206,57 @@ export default function AdminDashboard({
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
                 <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
-                        <h1 className="font-display text-3xl font-extrabold text-brand-navy">{t.admin.title}</h1>
-                        <p className="mt-1.5 text-sm text-ink-muted">{t.admin.subtitle}</p>
+                        <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
+                            {t.admin.title}
+                        </h1>
+                        <p className="mt-2 text-sm text-ink-muted">{t.admin.subtitle}</p>
                     </div>
                     <Button type="button" variant="primary" size="sm" onClick={() => setCreateModalOpen(true)}>
-                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         {t.admin.createMissionBtn}
                     </Button>
                 </header>
 
-                {/* 4 KPI Telemetry Cards — compact 2x2 grid on mobile so queue stays visible */}
-                <section className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label={t.admin.kpiLabel}>
-                    <div className="rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5">
-                        <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
-                            <span>{t.admin.kpiActiveExplorers}</span>
-                            <Users className="h-4 w-4 shrink-0 text-brand-blue" aria-hidden="true" />
-                        </div>
-                        <div className="mt-2 font-mono text-2xl font-bold text-brand-navy tabular-nums sm:text-3xl">
+                {/* 4 Quiet Numbers-Only Stat Cards (unslop Details pass: no decorative corner icons) */}
+                <section className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label={t.admin.kpiLabel}>
+                    <div className="rounded-xl border border-border-hairline bg-surface-card p-5">
+                        <div className="text-xs text-ink-muted">{t.admin.kpiActiveExplorers}</div>
+                        <div className="mt-2 font-mono text-3xl font-medium text-brand-navy tabular-nums">
                             {kpis.activeExplorers}
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-accent-amber/60 bg-accent-amber-soft/55 p-4 sm:p-5">
-                        <div className="flex items-center justify-between text-xs font-semibold text-accent-amber-ink">
-                            <span>{t.admin.kpiPendingReviews}</span>
-                            <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        </div>
-                        <div className="mt-2 font-mono text-2xl font-bold text-brand-navy tabular-nums sm:text-3xl">
+                    <div className="rounded-xl border border-border-hairline bg-surface-card p-5">
+                        <div className="text-xs text-ink-muted">{t.admin.kpiPendingReviews}</div>
+                        <div
+                            className={cn(
+                                'mt-2 font-mono text-3xl font-medium tabular-nums',
+                                kpis.pendingReviews > 0 ? 'text-brand-blue' : 'text-brand-navy',
+                            )}
+                        >
                             {kpis.pendingReviews}
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5">
-                        <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
-                            <span>{t.admin.kpiVerifiedStamps}</span>
-                            <Award className="h-4 w-4 shrink-0 text-status-success-text" aria-hidden="true" />
-                        </div>
-                        <div className="mt-2 font-mono text-2xl font-bold text-brand-navy tabular-nums sm:text-3xl">
+                    <div className="rounded-xl border border-border-hairline bg-surface-card p-5">
+                        <div className="text-xs text-ink-muted">{t.admin.kpiVerifiedStamps}</div>
+                        <div className="mt-2 font-mono text-3xl font-medium text-brand-navy tabular-nums">
                             {kpis.verifiedStamps}
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-brand-navy bg-brand-navy p-4 text-white sm:p-5">
-                        <div className="flex items-center justify-between text-xs font-semibold text-flap-muted">
-                            <span>{t.admin.kpiFastestTeam}</span>
-                            <TrendingUp className="h-4 w-4 shrink-0 text-status-live" aria-hidden="true" />
-                        </div>
-                        <div className="mt-2 truncate font-display text-base font-extrabold text-white sm:text-lg">
+                    <div className="rounded-xl border border-border-hairline bg-surface-card p-5">
+                        <div className="text-xs text-ink-muted">{t.admin.kpiFastestTeam}</div>
+                        <div className="mt-2 truncate font-display text-lg font-semibold text-brand-navy">
                             {kpis.fastestTeamName}
                         </div>
-                        <div className="mt-0.5 font-mono text-xs font-semibold text-accent-amber tabular-nums">
-                            +{kpis.fastestTeamGrowth} {t.common.points} ({t.teams.growth7d})
+                        <div className="mt-1 font-mono text-xs text-status-success-text tabular-nums">
+                            +{kpis.fastestTeamGrowth} {t.common.points} · {t.teams.growth7d}
                         </div>
                     </div>
                 </section>
 
-                {/* Admin Tabs — single scrollable row on mobile */}
+                {/* Admin Tabs */}
                 <div
                     className="mt-6 flex gap-2 overflow-x-auto border-b border-border-hairline pb-3"
                     role="tablist"
@@ -284,14 +270,14 @@ export default function AdminDashboard({
                         aria-controls="admin-panel-reviews"
                         onClick={() => setTab('reviews')}
                         className={cn(
-                            'inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer',
+                            'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
                             tab === 'reviews'
                                 ? 'bg-brand-navy text-white'
                                 : 'border border-border-hairline bg-surface-card text-ink-muted hover:bg-secondary',
                         )}
                     >
                         {t.admin.tabReviews}
-                        <span className="rounded-full bg-accent-amber px-2 py-0.5 font-mono text-xs font-bold text-brand-navy tabular-nums">
+                        <span className="rounded-md bg-accent-amber px-2 py-0.5 font-mono text-xs font-medium text-brand-navy tabular-nums">
                             {pendingSubmissions.length}
                         </span>
                     </button>
@@ -303,7 +289,7 @@ export default function AdminDashboard({
                         aria-controls="admin-panel-overview"
                         onClick={() => setTab('overview')}
                         className={cn(
-                            'min-h-[44px] shrink-0 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer',
+                            'min-h-11 shrink-0 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
                             tab === 'overview'
                                 ? 'bg-brand-navy text-white'
                                 : 'border border-border-hairline bg-surface-card text-ink-muted hover:bg-secondary',
@@ -319,7 +305,7 @@ export default function AdminDashboard({
                         aria-controls="admin-panel-missions"
                         onClick={() => setTab('missions')}
                         className={cn(
-                            'min-h-[44px] shrink-0 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer',
+                            'min-h-11 shrink-0 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
                             tab === 'missions'
                                 ? 'bg-brand-navy text-white'
                                 : 'border border-border-hairline bg-surface-card text-ink-muted hover:bg-secondary',
@@ -365,7 +351,7 @@ export default function AdminDashboard({
                                                         +{sub.mission.points} {t.common.points}
                                                     </Badge>
                                                 </div>
-                                                <h2 className="mt-2 font-display text-lg font-extrabold text-brand-navy">
+                                                <h2 className="mt-2 font-display text-lg font-semibold text-brand-navy">
                                                     {pick(sub.mission.title_id, sub.mission.title_en)}
                                                 </h2>
                                                 <p className="text-xs font-medium text-ink-muted">
@@ -472,7 +458,7 @@ export default function AdminDashboard({
                         className="mt-6 grid gap-6 lg:grid-cols-12"
                     >
                         <section className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-7">
-                            <h2 className="font-display text-base font-extrabold text-brand-navy">
+                            <h2 className="font-display text-base font-semibold text-brand-navy">
                                 {t.admin.popularMissionsTitle}
                             </h2>
                             <ul className="mt-4 divide-y divide-border-hairline">
@@ -500,7 +486,7 @@ export default function AdminDashboard({
                         </section>
 
                         <section className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-5">
-                            <h2 className="font-display text-base font-extrabold text-brand-navy">
+                            <h2 className="font-display text-base font-semibold text-brand-navy">
                                 {t.admin.recentLogsTitle}
                             </h2>
                             <ol className="mt-4 divide-y divide-border-hairline">
@@ -713,7 +699,7 @@ export default function AdminDashboard({
             >
                 <form onSubmit={submitNewMission} className="space-y-5">
                     <fieldset className="space-y-3">
-                        <legend className="font-display text-xs font-bold tracking-wide text-ink-muted uppercase">
+                        <legend className="font-display text-sm font-medium text-brand-navy">
                             {t.admin.sectionSettings}
                         </legend>
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -837,7 +823,7 @@ export default function AdminDashboard({
                     </fieldset>
 
                     <fieldset className="space-y-3 border-t border-border-hairline pt-4">
-                        <legend className="font-display text-xs font-bold tracking-wide text-ink-muted uppercase">
+                        <legend className="font-display text-sm font-medium text-brand-navy">
                             {t.admin.sectionId}
                         </legend>
                         <div>
@@ -927,7 +913,7 @@ export default function AdminDashboard({
                     </fieldset>
 
                     <fieldset className="space-y-3 border-t border-border-hairline pt-4">
-                        <legend className="font-display text-xs font-bold tracking-wide text-ink-muted uppercase">
+                        <legend className="font-display text-sm font-medium text-brand-navy">
                             {t.admin.sectionEn}
                         </legend>
                         <div>

@@ -31,8 +31,10 @@ export default function Register() {
 
             <div className="mx-auto max-w-xl px-4 py-10 sm:px-6 lg:py-14">
                 <section className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
-                    <h1 className="font-display text-2xl font-extrabold text-brand-navy">{t.auth.registerTitle}</h1>
-                    <p className="mt-1.5 text-sm text-ink-muted">{t.auth.registerSubtitle}</p>
+                    <h1 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy">
+                        {t.auth.registerTitle}
+                    </h1>
+                    <p className="mt-2 text-sm text-ink-muted">{t.auth.registerSubtitle}</p>
 
                     <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                         <div>

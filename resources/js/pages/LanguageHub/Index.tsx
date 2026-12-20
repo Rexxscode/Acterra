@@ -5,9 +5,9 @@ import {
     ChevronDown,
     Languages,
     Lightbulb,
+    MessageSquare,
     RotateCcw,
     Search,
-    Sparkles,
     Volume2,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -203,18 +203,18 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
                 <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
-                        <h1 className="font-display text-3xl font-extrabold text-brand-navy">
+                        <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                             {t.languageHub.title}
                         </h1>
-                        <p className="mt-1.5 text-sm text-ink-muted">{t.languageHub.subtitle}</p>
+                        <p className="mt-2 text-sm text-ink-muted">{t.languageHub.subtitle}</p>
                     </div>
-                    <div className="inline-flex items-center gap-3 rounded-xl border border-border-hairline bg-surface-card px-4 py-2.5">
-                        <Languages className="h-5 w-5 text-status-teal" aria-hidden="true" />
+                    <div className="inline-flex items-center gap-3 rounded-xl border border-border-hairline bg-surface-card px-4 py-3">
+                        <Languages className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                         <div>
-                            <div className="font-mono text-base font-bold text-brand-navy tabular-nums">
+                            <div className="font-mono text-base font-medium text-brand-navy tabular-nums">
                                 {totalMastered} / {cards.length}
                             </div>
-                            <div className="text-xs font-medium text-ink-muted">{t.languageHub.masteredCount}</div>
+                            <div className="text-xs text-ink-muted">{t.languageHub.masteredCount}</div>
                         </div>
                     </div>
                 </header>
@@ -266,7 +266,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                 aria-controls="phrase-deck-panel"
                                 onClick={() => setActiveCategory(cat)}
                                 className={cn(
-                                    'min-h-[44px] rounded-full px-4 text-xs font-semibold transition-colors md:min-h-[36px] cursor-pointer',
+                                    'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
                                     activeCategory === cat
                                         ? 'bg-brand-navy text-white'
                                         : 'border border-border-hairline bg-surface-card text-ink-body hover:bg-secondary',
@@ -315,15 +315,13 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                             )}
                                         </div>
 
-                                        <p className="mt-3 text-base leading-snug font-bold text-brand-navy">
+                                        <p className="mt-3 text-base leading-snug font-medium text-brand-navy">
                                             “{card.phrase_id}”
                                         </p>
-                                        <p className="mt-1.5 text-sm leading-snug font-semibold text-brand-blue">
+                                        <p className="mt-1.5 text-sm leading-snug text-brand-blue">
                                             “{card.phrase_en}”
                                         </p>
-                                        <p className="mt-1.5 text-xs italic text-ink-muted">
-                                            /{card.pronunciation_hint}/
-                                        </p>
+                                        <p className="mt-1.5 text-xs text-ink-muted">/{card.pronunciation_hint}/</p>
 
                                         <p className="mt-3 text-xs leading-relaxed text-ink-muted">
                                             <span className="font-semibold text-brand-navy">
@@ -409,8 +407,8 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                 <section className="mt-10 rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8">
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h2 className="inline-flex items-center gap-2 font-display text-xl font-extrabold text-white">
-                                <Sparkles className="h-5 w-5 text-accent-amber" aria-hidden="true" />
+                            <h2 className="inline-flex items-center gap-2 font-display text-xl font-medium text-white">
+                                <MessageSquare className="h-4 w-4 text-accent-amber" strokeWidth={1.5} aria-hidden="true" />
                                 {t.languageHub.quizTitle}
                             </h2>
                             <p className="mt-1 text-sm text-flap-muted">{t.languageHub.quizSubtitle}</p>
