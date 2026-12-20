@@ -1,0 +1,174 @@
+export type Locale = 'id' | 'en';
+
+export type UserRole = 'explorer' | 'team_leader' | 'admin';
+
+export type MissionCategory = 'technology' | 'language' | 'leadership';
+
+export type MissionDifficulty = 'beginner' | 'intermediate' | 'advanced';
+
+export type VerificationMode = 'instant' | 'admin_review';
+
+export type ParticipationStatus =
+    | 'in_progress'
+    | 'under_review'
+    | 'approved'
+    | 'revision_requested';
+
+export type StampBadgeType = 'standard' | 'verified_gold';
+
+export type PhraseCategory =
+    | 'ice_breaker'
+    | 'collaboration'
+    | 'polite_feedback'
+    | 'daily';
+
+export interface UserSummary {
+    id: number;
+    name: string;
+    email: string;
+    role: UserRole;
+    school_name: string;
+    city: string;
+    country_code: string;
+    explorer_code: string;
+    locale: Locale;
+    interests: MissionCategory[];
+    team_id: number | null;
+    total_points: number;
+    onboarding_completed: boolean;
+}
+
+export interface MissionStep {
+    id: number;
+    step_order: number;
+    text_id: string;
+    text_en: string;
+}
+
+export interface Mission {
+    id: number;
+    slug: string;
+    code: string;
+    category: MissionCategory;
+    difficulty: MissionDifficulty;
+    estimated_minutes: number;
+    points: number;
+    verification_mode: VerificationMode;
+    stamp_code: string;
+    title_id: string;
+    title_en: string;
+    summary_id: string;
+    summary_en: string;
+    objective_id: string;
+    objective_en: string;
+    evidence_prompt_id: string;
+    evidence_prompt_en: string;
+    is_featured: boolean;
+    status: 'draft' | 'published' | 'archived';
+    steps?: MissionStep[];
+    participation_status?: ParticipationStatus | null;
+}
+
+export interface SubmissionRecord {
+    id: number;
+    reflection_text: string;
+    evidence_url: string | null;
+    attachment_path: string | null;
+    attachment_mime: string | null;
+    status: 'submitted' | 'approved' | 'revision_requested';
+    reviewer_feedback: string | null;
+    reviewed_at: string | null;
+    created_at: string;
+}
+
+export interface Participation {
+    id: number;
+    mission_id: number;
+    completed_step_ids: number[];
+    status: ParticipationStatus;
+    started_at: string;
+    completed_at: string | null;
+    latest_submission?: SubmissionRecord | null;
+}
+
+export interface PassportStamp {
+    id: number;
+    mission_id: number;
+    mission_slug: string;
+    mission_title_id: string;
+    mission_title_en: string;
+    category: MissionCategory;
+    stamp_code: string;
+    verification_badge: StampBadgeType;
+    points_awarded: number;
+    awarded_at: string;
+}
+
+export interface PhraseCard {
+    id: number;
+    category: PhraseCategory;
+    phrase_id: string;
+    phrase_en: string;
+    pronunciation_hint: string;
+    context_id: string;
+    context_en: string;
+    culture_tip_id: string;
+    culture_tip_en: string;
+    is_mastered?: boolean;
+}
+
+export interface TeamMemberSummary {
+    id: number;
+    name: string;
+    school_name: string;
+    country_code: string;
+    role: UserRole;
+    total_points: number;
+    stamps_count: number;
+}
+
+export interface Team {
+    id: number;
+    name: string;
+    slug: string;
+    description_id: string;
+    description_en: string;
+    total_points: number;
+    points_last_7d: number;
+    members_count: number;
+    schools: string[];
+    country_codes: string[];
+    category_breakdown: Record<MissionCategory, number>;
+    members?: TeamMemberSummary[];
+}
+
+export interface NewStampFlash {
+    mission_title_id: string;
+    mission_title_en: string;
+    category: MissionCategory;
+    stamp_code: string;
+    verification_badge: StampBadgeType;
+    points_awarded: number;
+}
+
+export interface DemoAccountOption {
+    key: 'explorer_id' | 'explorer_intl' | 'admin';
+    label: string;
+    role: UserRole;
+    school_name: string;
+    country_code: string;
+}
+
+export interface SharedProps {
+    auth: {
+        user: UserSummary | null;
+    };
+    locale: Locale;
+    flash: {
+        success?: string | null;
+        error?: string | null;
+        new_stamp?: NewStampFlash | null;
+    };
+    demo_accounts: DemoAccountOption[];
+    [key: string]: unknown;
+}

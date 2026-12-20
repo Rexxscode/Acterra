@@ -1,0 +1,10 @@
+{
+  "name": "ACTERRA — Global Student Impact Passport",
+  "short_name": "ACTERRA",
+  "description": "Make Actions Matter. Discover missions, bridge cultures, and document verified youth impact.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F6FA",
+  "theme_color": "#10264C",
+  "lang": "id"
+}
