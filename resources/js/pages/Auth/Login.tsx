@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { Sparkles } from 'lucide-react';
+import { ArrowLeftRight } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useT } from '@/i18n/useT';
@@ -39,8 +39,10 @@ export default function Login() {
             <div className="mx-auto grid max-w-4xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-14">
                 {/* Standard Email Login */}
                 <section className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8 lg:col-span-7">
-                    <h1 className="font-display text-2xl font-extrabold text-brand-navy">{t.auth.loginTitle}</h1>
-                    <p className="mt-1.5 text-sm text-ink-muted">{t.auth.loginSubtitle}</p>
+                    <h1 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy">
+                        {t.auth.loginTitle}
+                    </h1>
+                    <p className="mt-2 text-sm text-ink-muted">{t.auth.loginSubtitle}</p>
 
                     <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                         <div>
@@ -100,13 +102,13 @@ export default function Login() {
                     </p>
                 </section>
 
-                {/* 1-Click Judge Demo Access */}
+                {/* 1-Click Reviewer Demo Access */}
                 <aside className="rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8 lg:col-span-5">
-                    <h2 className="inline-flex items-center gap-2 font-display text-lg font-extrabold text-white">
-                        <Sparkles className="h-5 w-5 text-accent-amber" aria-hidden="true" />
+                    <h2 className="inline-flex items-center gap-2 font-display text-lg font-medium text-white">
+                        <ArrowLeftRight className="h-4 w-4 text-accent-amber" strokeWidth={1.5} aria-hidden="true" />
                         {t.auth.quickDemoHeading}
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-flap-muted">{t.auth.quickDemoSub}</p>
+                    <p className="mt-2 text-sm leading-6 text-flap-muted">{t.auth.quickDemoSub}</p>
 
                     <div className="mt-5 space-y-3">
                         {demo_accounts.map((account) => {
@@ -117,17 +119,17 @@ export default function Login() {
                                     type="button"
                                     disabled={demoLoadingKey !== null}
                                     onClick={() => handleDemoLogin(account.key)}
-                                    className="flex min-h-[52px] w-full items-center justify-between gap-2 rounded-lg border border-white/15 bg-white/10 px-4 py-3 text-left transition-colors hover:bg-white/20 disabled:opacity-60 cursor-pointer"
+                                    className="flex min-h-12 w-full items-center justify-between gap-2 rounded-lg border border-white/15 bg-white/10 px-4 py-3 text-left transition-colors duration-150 hover:bg-white/15 disabled:opacity-60 cursor-pointer"
                                 >
                                     <div>
-                                        <p className="text-sm font-bold text-white">
+                                        <p className="text-sm font-medium text-white">
                                             {isBusy ? t.common.processing : account.label}
                                         </p>
                                         <p className="text-xs text-flap-muted">
                                             {account.school_name} · {account.country_code}
                                         </p>
                                     </div>
-                                    <span className="shrink-0 rounded bg-accent-amber px-2.5 py-1 text-xs font-bold text-brand-navy">
+                                    <span className="shrink-0 rounded-md bg-accent-amber px-2 py-0.5 text-xs font-medium text-brand-navy">
                                         {t.roles[account.role]}
                                     </span>
                                 </button>

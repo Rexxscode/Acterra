@@ -12,13 +12,13 @@ export default defineConfig({
             refresh: true,
             fonts: [
                 bunny('Manrope', {
-                    weights: [600, 700, 800],
+                    weights: [400, 500, 600],
                 }),
-                bunny('Inter', {
-                    weights: [400, 500, 600, 700],
+                bunny('Instrument Sans', {
+                    weights: [400, 500, 600],
                 }),
                 bunny('JetBrains Mono', {
-                    weights: [500, 600],
+                    weights: [400, 500],
                 }),
             ],
         }),
@@ -27,7 +27,7 @@ export default defineConfig({
     ],
     resolve: {
         alias: {
-            '@': path.resolve(__dirname, 'resources/js'),
+            '@': path.resolve(import.meta.dirname, 'resources/js'),
         },
     },
     server: {

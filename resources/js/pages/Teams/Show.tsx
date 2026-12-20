@@ -63,9 +63,9 @@ export default function TeamShow({ team }: TeamShowProps) {
             <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
                 <Link
                     href="/teams"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand-navy"
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-muted hover:text-brand-navy"
                 >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                    <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     {t.common.back} · {t.teams.title}
                 </Link>
 
@@ -74,19 +74,19 @@ export default function TeamShow({ team }: TeamShowProps) {
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
+                                <h1 className="font-display text-2xl font-medium tracking-[-0.015em] text-white sm:text-3xl">
                                     {team.name}
                                 </h1>
                                 {isMyTeam && <Badge variant="gold">{t.teams.currentTeamBadge}</Badge>}
                             </div>
-                            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-flap-muted">
+                            <p className="mt-2 max-w-2xl text-sm leading-6 text-flap-muted">
                                 {pick(team.description_id, team.description_en)}
                             </p>
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {team.schools.map((school) => (
                                     <span
                                         key={school}
-                                        className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-flap-text"
+                                        className="rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs text-flap-text"
                                     >
                                         {school}
                                     </span>
@@ -122,27 +122,27 @@ export default function TeamShow({ team }: TeamShowProps) {
                     <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 sm:grid-cols-4">
                         <div>
                             <dt className="text-xs text-flap-muted">{t.passport.totalPoints}</dt>
-                            <dd className="mt-1 font-mono text-2xl font-bold text-accent-amber tabular-nums">
+                            <dd className="mt-1 font-mono text-2xl font-medium text-accent-amber tabular-nums">
                                 {team.total_points}
                             </dd>
                         </div>
                         <div>
                             <dt className="text-xs text-flap-muted">{t.teams.growth7d}</dt>
-                            <dd className="mt-1 inline-flex items-center gap-1 font-mono text-2xl font-bold text-status-live tabular-nums">
-                                <TrendingUp className="h-5 w-5" aria-hidden="true" />+{team.points_last_7d}
+                            <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-2xl font-medium text-status-live tabular-nums">
+                                <TrendingUp className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />+{team.points_last_7d}
                             </dd>
                         </div>
                         <div>
                             <dt className="text-xs text-flap-muted">{t.teams.membersTitle}</dt>
-                            <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-2xl font-bold text-white tabular-nums">
-                                <Users className="h-5 w-5 text-flap-muted" aria-hidden="true" />
+                            <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-2xl font-medium text-white tabular-nums">
+                                <Users className="h-4 w-4 text-flap-muted" strokeWidth={1.5} aria-hidden="true" />
                                 {team.members_count}
                             </dd>
                         </div>
                         <div>
                             <dt className="text-xs text-flap-muted">{t.auth.country}</dt>
-                            <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-lg font-bold text-white">
-                                <Globe2 className="h-5 w-5 text-flap-muted" aria-hidden="true" />
+                            <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-lg font-medium text-white">
+                                <Globe2 className="h-4 w-4 text-flap-muted" strokeWidth={1.5} aria-hidden="true" />
                                 {team.country_codes.join(' · ')}
                             </dd>
                         </div>
@@ -152,7 +152,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                 {/* Pillar Distribution + Individual Member Contributions */}
                 <div className="mt-6 grid gap-6 lg:grid-cols-12">
                     <section className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-4">
-                        <h2 className="font-display text-base font-extrabold text-brand-navy">
+                        <h2 className="font-display text-base font-semibold text-brand-navy">
                             {t.teams.pillarBreakdownTitle}
                         </h2>
                         <div className="mt-4 space-y-3">
@@ -190,7 +190,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                     </section>
 
                     <section className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-8">
-                        <h2 className="font-display text-base font-extrabold text-brand-navy">
+                        <h2 className="font-display text-base font-semibold text-brand-navy">
                             {t.teams.membersContribTitle}
                         </h2>
 

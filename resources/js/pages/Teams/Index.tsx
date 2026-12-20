@@ -72,12 +72,14 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
                 <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
-                        <h1 className="font-display text-3xl font-extrabold text-brand-navy">{t.teams.title}</h1>
-                        <p className="mt-1.5 text-sm text-ink-muted">{t.teams.subtitle}</p>
+                        <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
+                            {t.teams.title}
+                        </h1>
+                        <p className="mt-2 text-sm text-ink-muted">{t.teams.subtitle}</p>
                     </div>
                     {auth.user ? (
                         <Button type="button" variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
-                            <Plus className="h-4 w-4" aria-hidden="true" />
+                            <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                             {t.teams.createTeamBtn}
                         </Button>
                     ) : (
@@ -102,13 +104,13 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                 aria-controls="teams-leaderboard-panel"
                                 onClick={() => setActiveTab('points')}
                                 className={cn(
-                                    'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-colors md:min-h-[38px] md:px-3.5 cursor-pointer',
+                                    'inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 md:min-h-9 cursor-pointer',
                                     activeTab === 'points'
                                         ? 'bg-accent-amber text-brand-navy'
                                         : 'bg-white/10 text-flap-muted hover:bg-white/15 hover:text-white',
                                 )}
                             >
-                                <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <Trophy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                 {t.teams.tabTopPoints}
                             </button>
                             <button
@@ -119,19 +121,19 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                 aria-controls="teams-leaderboard-panel"
                                 onClick={() => setActiveTab('growth')}
                                 className={cn(
-                                    'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-colors md:min-h-[38px] md:px-3.5 cursor-pointer',
+                                    'inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 md:min-h-9 cursor-pointer',
                                     activeTab === 'growth'
                                         ? 'bg-accent-amber text-brand-navy'
                                         : 'bg-white/10 text-flap-muted hover:bg-white/15 hover:text-white',
                                 )}
                             >
-                                <TrendingUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <TrendingUp className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                 <span className="sm:hidden">{t.teams.tabFastestShort}</span>
                                 <span className="hidden sm:inline">{t.teams.tabFastestGrowing}</span>
                             </button>
                         </div>
 
-                        <span className="text-xs font-semibold text-status-live">
+                        <span className="text-xs font-medium text-status-live">
                             <span className="font-mono tabular-nums">{teams.length}</span> {t.teams.squadsActive}
                         </span>
                     </div>
@@ -144,26 +146,26 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                         <ol className="divide-y divide-white/10">
                             {sortedTeams.map((team, index) => {
                                 const isMyTeam = auth.user?.team_id === team.id;
-                                const rank = String(index + 1).padStart(2, '0');
+                                const rank = String(index + 1);
                                 const isBusy = joiningSlug === team.slug;
 
                                 return (
                                     <li
                                         key={team.id}
                                         className={cn(
-                                            'flex flex-col justify-between gap-4 px-5 py-4 transition-colors sm:flex-row sm:items-center',
+                                            'flex flex-col justify-between gap-4 px-5 py-4 transition-colors duration-150 sm:flex-row sm:items-center',
                                             isMyTeam ? 'bg-brand-blue/25' : 'hover:bg-white/5',
                                         )}
                                     >
                                         <div className="flex items-start gap-4">
-                                            <span className="flap-tile flex h-10 w-10 shrink-0 items-center justify-center rounded bg-flap-tile font-mono text-base font-bold text-accent-amber tabular-nums">
+                                            <span className="flap-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-flap-tile font-mono text-base font-medium text-accent-amber tabular-nums">
                                                 {rank}
                                             </span>
                                             <div>
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <Link
                                                         href={`/teams/${team.slug}`}
-                                                        className="font-display text-base font-bold text-white hover:text-accent-amber"
+                                                        className="font-display text-base font-medium text-white hover:text-accent-amber"
                                                     >
                                                         {team.name}
                                                     </Link>
@@ -172,17 +174,17 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                                         {team.country_codes.join(' · ')}
                                                     </span>
                                                 </div>
-                                                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-flap-muted">
+                                                <p className="mt-1 line-clamp-2 text-xs leading-5 text-flap-muted">
                                                     {pick(team.description_id, team.description_en)}
                                                 </p>
                                                 <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-flap-muted">
-                                                    <span className="inline-flex items-center gap-1">
-                                                        <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                                                    <span className="inline-flex items-center gap-1.5">
+                                                        <Users className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                                         <span className="font-mono tabular-nums">{team.members_count}</span>{' '}
                                                         {t.teams.membersLabel}
                                                     </span>
-                                                    <span className="inline-flex items-center gap-1">
-                                                        <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                                    <span className="inline-flex items-center gap-1.5">
+                                                        <Globe2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                                         <span className="font-mono tabular-nums">{team.schools.length}</span>{' '}
                                                         {t.teams.schoolsLabel}
                                                     </span>
@@ -192,14 +194,14 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
 
                                         <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
                                             <div className="flex items-center gap-3">
-                                                <div className="flap-tile rounded bg-flap-tile px-3 py-1.5 text-right">
-                                                    <div className="font-mono text-base font-bold text-white tabular-nums">
+                                                <div className="flap-tile rounded-md bg-flap-tile px-3 py-2 text-right">
+                                                    <div className="font-mono text-base font-medium text-white tabular-nums">
                                                         {team.total_points}
                                                     </div>
                                                     <div className="text-xs text-flap-muted">{t.common.points}</div>
                                                 </div>
-                                                <div className="rounded bg-status-success-fill/20 px-3 py-1.5 text-right">
-                                                    <div className="font-mono text-sm font-bold text-status-live tabular-nums">
+                                                <div className="rounded-md bg-status-success-fill/20 px-3 py-2 text-right">
+                                                    <div className="font-mono text-sm font-medium text-status-live tabular-nums">
                                                         +{team.points_last_7d}
                                                     </div>
                                                     <div className="text-xs text-flap-text">{t.teams.growth7d}</div>
@@ -219,14 +221,14 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                                     </Button>
                                                 )}
                                                 {isMyTeam && (
-                                                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-live">
-                                                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                                                    <span className="inline-flex items-center gap-1 text-xs font-medium text-status-live">
+                                                        <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                                     </span>
                                                 )}
                                                 <Button asChild size="sm" variant="outline">
                                                     <Link href={`/teams/${team.slug}`} tabIndex={-1} aria-hidden="false">
                                                         {t.teams.viewSquad}
-                                                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                                        <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                                     </Link>
                                                 </Button>
                                             </div>

@@ -57,10 +57,10 @@ export default function Onboarding() {
 
             <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:py-14">
                 <section className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
-                    <h1 className="font-display text-2xl font-extrabold text-brand-navy sm:text-3xl">
+                    <h1 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
                         {t.onboarding.title}
                     </h1>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">{t.onboarding.subtitle}</p>
+                    <p className="mt-2 text-sm leading-6 text-ink-muted">{t.onboarding.subtitle}</p>
 
                     <form onSubmit={handleSubmit} className="mt-6 space-y-6">
                         <div>

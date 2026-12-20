@@ -1,12 +1,12 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
+    ArrowLeftRight,
     ArrowRight,
     BookOpenCheck,
     Compass,
     Cpu,
     Languages,
     Lightbulb,
-    Sparkles,
     Volume2,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -31,7 +31,7 @@ interface HomeProps {
 
 export default function Home({ stats, pillarCounts, featuredMissions, dailyPhrase }: HomeProps) {
     const { auth } = usePage<SharedProps>().props;
-    const { t, pick } = useT();
+    const { t, locale, pick } = useT();
     const { speak, speakingKey, isSupported } = useSpeech();
     const [startingDemo, setStartingDemo] = useState(false);
 
@@ -47,34 +47,34 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             key: 'technology' as const,
             routeCode: 'ACT-TECH',
             icon: Cpu,
+            dotClass: 'bg-brand-blue',
             title: t.categories.technology,
             desc: t.home.pillarTechDesc,
             cta: t.home.pillarTechCta,
             count: pillarCounts?.technology ?? 4,
             href: '/missions?category=technology',
-            badgeClass: 'text-brand-blue bg-info-soft',
         },
         {
             key: 'language' as const,
             routeCode: 'ACT-LANG',
             icon: Languages,
+            dotClass: 'bg-status-teal',
             title: t.categories.language,
             desc: t.home.pillarLangDesc,
             cta: t.home.pillarLangCta,
             count: pillarCounts?.language ?? 4,
             href: '/missions?category=language',
-            badgeClass: 'text-status-teal bg-status-teal-soft',
         },
         {
             key: 'leadership' as const,
             routeCode: 'ACT-LEAD',
             icon: Compass,
+            dotClass: 'bg-accent-amber',
             title: t.categories.leadership,
             desc: t.home.pillarLeadDesc,
             cta: t.home.pillarLeadCta,
             count: pillarCounts?.leadership ?? 4,
             href: '/missions?category=leadership',
-            badgeClass: 'text-accent-amber-ink bg-accent-amber-soft',
         },
     ];
 
@@ -85,6 +85,11 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
         { step: '04', title: t.home.step4Title, desc: t.home.step4Desc },
         { step: '05', title: t.home.step5Title, desc: t.home.step5Desc },
     ];
+
+    const heroAlt =
+        locale === 'en'
+            ? 'Open deep navy student expedition passport with a matte brass compass and perforated paper boarding ticket on a calm desk'
+            : 'Paspor ekspedisi pelajar berwarna biru tua terbuka di samping kompas kuningan matte dan tiket kertas perforasi di meja terang';
 
     const handleQuickDemo = () => {
         setStartingDemo(true);
@@ -101,29 +106,43 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
         <AppLayout>
             <Head title={t.home.title} />
 
-            {/* Opening Hero + Hinged Split-Flap Telemetry Board */}
-            <section className="border-b border-border-hairline bg-surface-card">
-                <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-16">
-                    <div className="lg:col-span-7">
-                        <h1 className="font-display text-3xl leading-[1.12] font-extrabold tracking-tight text-brand-navy sm:text-5xl">
+            {/* Scene Hero (unslop Pass 6 & 8: editorial passport scene + calm text space + rising split-flap bar) */}
+            <section className="relative overflow-hidden border-b border-border-hairline bg-surface-bg">
+                {/* Desktop full-bleed background scene softly blended into #F5F7FA */}
+                <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+                    <img
+                        src="/images/hero-expedition.jpg"
+                        alt=""
+                        width={1408}
+                        height={768}
+                        fetchPriority="high"
+                        className="h-full w-full object-cover object-[right_top] select-none"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-surface-bg via-surface-bg/85 via-55% to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-surface-bg to-transparent" />
+                </div>
+
+                <div className="relative mx-auto max-w-6xl px-4 pt-12 pb-10 sm:px-6 md:pt-20 md:pb-12">
+                    <div className="animate-hero-rise max-w-2xl">
+                        <h1 className="font-display text-4xl leading-[1.06] font-medium tracking-[-0.025em] text-brand-navy sm:text-5xl lg:text-[54px]">
                             {t.home.headline}
                         </h1>
-                        <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+                        <p className="mt-5 max-w-[36rem] text-base leading-7 text-ink-body sm:text-lg">
                             {t.home.subheadline}
                         </p>
 
-                        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                             {auth.user ? (
                                 <>
                                     <Button asChild size="lg" variant="primary" className="w-full sm:w-auto">
                                         <Link href="/missions">
                                             {t.home.ctaExplore}
-                                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                            <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                         </Link>
                                     </Button>
                                     <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
                                         <Link href="/passport">
-                                            <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
+                                            <BookOpenCheck className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                             {t.nav.passport}
                                         </Link>
                                     </Button>
@@ -133,18 +152,18 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                                     <Button asChild size="lg" variant="primary" className="w-full sm:w-auto">
                                         <Link href="/register">
                                             {t.home.ctaPrimary}
-                                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                            <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                         </Link>
                                     </Button>
                                     <Button
                                         type="button"
                                         size="lg"
-                                        variant="navy"
+                                        variant="outline"
                                         disabled={startingDemo}
                                         onClick={handleQuickDemo}
                                         className="w-full sm:w-auto"
                                     >
-                                        <Sparkles className="h-4 w-4 text-accent-amber" aria-hidden="true" />
+                                        <ArrowLeftRight className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                         {startingDemo ? t.common.processing : t.home.ctaDemo}
                                     </Button>
                                 </>
@@ -152,47 +171,53 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                         </div>
                     </div>
 
-                    {/* Split-Flap Expedition Telemetry Board */}
-                    <div className="lg:col-span-5">
-                        <div className="overflow-hidden rounded-xl border border-brand-navy bg-flap-bg text-flap-text">
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3.5">
-                                <span className="font-display text-sm font-bold tracking-tight">
+                    {/* Mobile editorial illustration stacked cleanly after actions */}
+                    <div className="mt-6 overflow-hidden rounded-xl border border-border-hairline bg-surface-bg md:hidden">
+                        <img
+                            src="/images/hero-expedition.jpg"
+                            alt={heroAlt}
+                            width={1408}
+                            height={768}
+                            fetchPriority="high"
+                            className="h-44 w-full object-cover object-right"
+                        />
+                    </div>
+
+                    {/* Rising Hinged Split-Flap Telemetry Strip */}
+                    <div className="mt-10 overflow-hidden rounded-2xl border border-brand-navy bg-flap-bg text-flap-text md:mt-16">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
+                            <div className="flex items-center gap-3">
+                                <span className="font-display text-sm font-medium text-white">
                                     {t.home.liveBoardTitle}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 rounded bg-flap-tile px-2 py-0.5 text-xs font-semibold text-accent-amber">
+                                <span className="rounded-md bg-flap-tile px-2 py-0.5 text-xs font-medium text-accent-amber">
                                     {t.home.cohortBadge}
                                 </span>
                             </div>
+                            <span className="font-mono text-xs text-flap-muted">ID · JP · MY · SG · AU · PH</span>
+                        </div>
 
-                            <div className="grid grid-cols-2 gap-px bg-white/10">
-                                {telemetry.map((item) => (
-                                    <div key={item.label} className="bg-flap-bg p-5">
-                                        <div className="flap-tile inline-flex rounded bg-flap-tile px-3 py-1.5 font-mono text-3xl font-semibold tracking-tight text-white tabular-nums">
-                                            {String(item.value).padStart(2, '0')}
-                                        </div>
-                                        <p className="mt-2.5 text-xs font-medium text-flap-muted">{item.label}</p>
+                        <div className="grid grid-cols-2 gap-px bg-white/10 lg:grid-cols-4">
+                            {telemetry.map((item) => (
+                                <div key={item.label} className="bg-flap-bg px-5 py-4">
+                                    <div className="flap-tile inline-flex rounded-md bg-flap-tile px-3 py-1 font-mono text-2xl font-medium text-white tabular-nums sm:text-3xl">
+                                        {item.value}
                                     </div>
-                                ))}
-                            </div>
-
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-brand-navy-deep px-5 py-3 text-xs text-flap-muted">
-                                <span className="font-mono tracking-wide">ID · JP · MY · SG · AU · PH</span>
-                                <span className="font-display font-bold tracking-tight text-accent-amber">
-                                    Impact Over Points
-                                </span>
-                            </div>
+                                    <p className="mt-2 text-xs text-flap-muted">{item.label}</p>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* Three Student Impact Pillars — Expedition Route Directory (non-generic horizontal strips) */}
-            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+            {/* Three Student Impact Pillars — Expedition Route Directory */}
+            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
                 <div className="max-w-2xl">
-                    <h2 className="font-display text-2xl font-extrabold text-brand-navy sm:text-3xl">
+                    <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
                         {t.home.pillarsTitle}
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">{t.home.pillarsDesc}</p>
+                    <p className="mt-2 text-sm leading-6 text-ink-muted sm:text-base">{t.home.pillarsDesc}</p>
                 </div>
 
                 <div className="mt-6 divide-y divide-border-hairline overflow-hidden rounded-xl border border-border-hairline bg-surface-card">
@@ -202,30 +227,34 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                             <Link
                                 key={pillar.key}
                                 href={pillar.href}
-                                className="group grid gap-4 p-5 transition-colors duration-100 hover:bg-surface-bg/70 sm:p-6 md:grid-cols-12 md:items-center"
+                                className="group grid gap-4 p-5 transition-colors duration-150 hover:bg-surface-bg/70 sm:p-6 md:grid-cols-12 md:items-center"
                             >
                                 <div className="flex items-center gap-3 md:col-span-4">
-                                    <span
-                                        className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${pillar.badgeClass}`}
-                                    >
-                                        <Icon className="h-5 w-5" aria-hidden="true" />
+                                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-brand-navy">
+                                        <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                     </span>
                                     <div>
-                                        <h3 className="font-display text-lg font-extrabold text-brand-navy group-hover:text-brand-blue">
-                                            {pillar.title}
-                                        </h3>
+                                        <div className="flex items-center gap-2">
+                                            <span
+                                                className={`h-2 w-2 shrink-0 rounded-full ${pillar.dotClass}`}
+                                                aria-hidden="true"
+                                            />
+                                            <h3 className="font-display text-base font-semibold text-brand-navy group-hover:text-brand-blue">
+                                                {pillar.title}
+                                            </h3>
+                                        </div>
                                         <span className="font-mono text-xs text-ink-muted tabular-nums">
                                             {pillar.routeCode} · {pillar.count} {t.home.missionsCountSuffix}
                                         </span>
                                     </div>
                                 </div>
 
-                                <p className="text-sm leading-relaxed text-ink-muted md:col-span-5">{pillar.desc}</p>
+                                <p className="text-sm leading-6 text-ink-muted md:col-span-5">{pillar.desc}</p>
 
                                 <div className="flex items-center md:col-span-3 md:justify-end">
-                                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue group-hover:underline">
+                                    <span className="inline-flex items-center gap-2 text-sm font-medium text-brand-blue group-hover:underline">
                                         {pillar.cta}
-                                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                     </span>
                                 </div>
                             </Link>
@@ -235,18 +264,18 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             </section>
 
             {/* Featured Missions (Boarding Pass Ticket Cards) */}
-            <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+            <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
-                        <h2 className="font-display text-2xl font-extrabold text-brand-navy sm:text-3xl">
+                        <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
                             {t.home.featuredTitle}
                         </h2>
-                        <p className="mt-1.5 text-sm text-ink-muted">{t.home.featuredSubtitle}</p>
+                        <p className="mt-2 text-sm text-ink-muted">{t.home.featuredSubtitle}</p>
                     </div>
                     <Button asChild variant="outline" size="sm">
                         <Link href="/missions">
                             {t.home.viewAllMissions}
-                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                            <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         </Link>
                     </Button>
                 </div>
@@ -264,28 +293,26 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                     <div className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
                         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                             <div className="flex items-center gap-3">
-                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-status-teal-soft text-status-teal">
-                                    <Languages className="h-5 w-5" aria-hidden="true" />
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-brand-navy">
+                                    <Languages className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                 </span>
-                                <h2 className="font-display text-xl font-extrabold text-brand-navy">
+                                <h2 className="font-display text-xl font-medium text-brand-navy">
                                     {t.home.dailyPhraseTitle}
                                 </h2>
                             </div>
                             <Button asChild variant="outline" size="sm">
                                 <Link href="/language-hub">
                                     {t.home.openLanguageHub}
-                                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                    <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                 </Link>
                             </Button>
                         </div>
 
                         <div className="mt-6 grid gap-6 border-t border-border-hairline pt-6 lg:grid-cols-12">
                             <div className="lg:col-span-7">
-                                <p className="text-lg font-semibold text-brand-navy">“{dailyPhrase.phrase_id}”</p>
-                                <p className="mt-2 text-base font-medium text-brand-blue">“{dailyPhrase.phrase_en}”</p>
-                                <p className="mt-2 text-xs italic text-ink-muted">
-                                    /{dailyPhrase.pronunciation_hint}/
-                                </p>
+                                <p className="text-lg font-medium text-brand-navy">“{dailyPhrase.phrase_id}”</p>
+                                <p className="mt-2 text-base text-brand-blue">“{dailyPhrase.phrase_en}”</p>
+                                <p className="mt-2 text-xs text-ink-muted">/{dailyPhrase.pronunciation_hint}/</p>
 
                                 {isSupported && (
                                     <div className="mt-4 flex flex-wrap gap-2">
@@ -295,7 +322,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                                             variant="outline"
                                             onClick={() => speak(dailyPhrase.phrase_en, 'en-US', 'home-en')}
                                         >
-                                            <Volume2 className="h-4 w-4" aria-hidden="true" />
+                                            <Volume2 className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                             {speakingKey === 'home-en' ? '...' : t.languageHub.listenEn}
                                         </Button>
                                         <Button
@@ -304,7 +331,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                                             variant="outline"
                                             onClick={() => speak(dailyPhrase.phrase_id, 'id-ID', 'home-id')}
                                         >
-                                            <Volume2 className="h-4 w-4" aria-hidden="true" />
+                                            <Volume2 className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                             {speakingKey === 'home-id' ? '...' : t.languageHub.listenId}
                                         </Button>
                                     </div>
@@ -312,11 +339,11 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                             </div>
 
                             <div className="border-t border-border-hairline pt-4 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
-                                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-accent-amber-ink">
-                                    <Lightbulb className="h-4 w-4" aria-hidden="true" />
+                                <div className="inline-flex items-center gap-2 text-xs font-medium text-accent-amber-ink">
+                                    <Lightbulb className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                     {t.languageHub.cultureTipLabel}
                                 </div>
-                                <p className="mt-2 text-sm leading-relaxed text-ink-body">
+                                <p className="mt-2 text-sm leading-6 text-ink-body">
                                     {pick(dailyPhrase.culture_tip_id, dailyPhrase.culture_tip_en)}
                                 </p>
                             </div>
@@ -326,16 +353,16 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             )}
 
             {/* 5-Step Connected Expedition Itinerary */}
-            <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-                <h2 className="font-display text-2xl font-extrabold text-brand-navy">{t.home.howItWorksTitle}</h2>
+            <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+                <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy">
+                    {t.home.howItWorksTitle}
+                </h2>
                 <ol className="mt-6 grid divide-y divide-border-hairline overflow-hidden rounded-xl border border-border-hairline bg-surface-card lg:grid-cols-5 lg:divide-x lg:divide-y-0">
                     {journeySteps.map((item) => (
                         <li key={item.step} className="p-5">
-                            <span className="font-mono text-xs font-semibold text-brand-blue tabular-nums">
-                                {item.step}
-                            </span>
-                            <h3 className="mt-2 font-display text-base font-bold text-brand-navy">{item.title}</h3>
-                            <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{item.desc}</p>
+                            <span className="font-mono text-xs text-ink-muted tabular-nums">{item.step}</span>
+                            <h3 className="mt-2 font-display text-base font-semibold text-brand-navy">{item.title}</h3>
+                            <p className="mt-2 text-xs leading-5 text-ink-muted">{item.desc}</p>
                         </li>
                     ))}
                 </ol>

@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    ArrowLeftRight,
     BookOpenCheck,
     Compass,
     Globe,
@@ -8,7 +9,6 @@ import {
     Languages,
     LogOut,
     ShieldCheck,
-    Sparkles,
     User,
     Users,
     Wifi,
@@ -60,14 +60,12 @@ export function AppLayout({ children }: AppLayoutProps) {
     const accountMenuRef = useRef<HTMLDivElement | null>(null);
     const wasOfflineRef = useRef(false);
 
-    // Sync <html lang> dynamically on client-side Inertia locale changes
     useEffect(() => {
         if (typeof document !== 'undefined') {
             document.documentElement.lang = locale;
         }
     }, [locale]);
 
-    // Announce when connectivity returns after being offline
     useEffect(() => {
         if (!isOnline) {
             wasOfflineRef.current = true;
@@ -175,7 +173,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         <div className="flex min-h-screen flex-col bg-surface-bg text-ink-body">
             <a
                 href="#main-content"
-                className="no-print sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+                className="no-print sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand-navy focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
             >
                 {t.nav.skipToContent}
             </a>
@@ -185,9 +183,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <div
                     role="status"
                     aria-live="polite"
-                    className="no-print flex items-center justify-center gap-2 bg-accent-amber px-4 py-2 text-center text-xs font-semibold text-brand-navy"
+                    className="no-print flex items-center justify-center gap-2 bg-accent-amber px-4 py-2 text-center text-xs font-medium text-brand-navy"
                 >
-                    <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <WifiOff className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>{t.common.offlineBanner}</span>
                 </div>
             )}
@@ -197,24 +195,24 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <div
                     role="status"
                     aria-live="polite"
-                    className="no-print flex items-center justify-center gap-2 bg-status-success-fill px-4 py-2 text-center text-xs font-semibold text-white"
+                    className="no-print flex items-center justify-center gap-2 bg-status-success-fill px-4 py-2 text-center text-xs font-medium text-white"
                 >
-                    <Wifi className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <Wifi className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>{t.common.onlineRestored}</span>
                 </div>
             )}
 
-            {/* Single-Row Top Header */}
+            {/* Quiet Top Header (unslop: calm chrome, 4px grid, single accent CTA) */}
             <header className="no-print sticky top-0 z-40 border-b border-border-hairline bg-surface-card/95 backdrop-blur-sm">
-                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
                     <Link
                         href="/"
-                        className="flex min-h-[44px] shrink-0 items-center gap-2 focus-visible:rounded-md"
+                        className="flex min-h-11 shrink-0 items-center gap-2.5 focus-visible:rounded-md"
                     >
-                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-navy text-white">
-                            <Compass className="h-5 w-5" aria-hidden="true" />
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-navy text-white">
+                            <Compass className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         </span>
-                        <span className="font-display text-base font-extrabold tracking-tight text-brand-navy sm:text-lg">
+                        <span className="font-display text-base font-semibold tracking-tight text-brand-navy">
                             ACTERRA
                         </span>
                     </Link>
@@ -229,9 +227,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     href={item.href}
                                     aria-current={active ? 'page' : undefined}
                                     className={cn(
-                                        'rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-100',
+                                        'rounded-lg px-3 py-2 text-sm transition-colors duration-150',
                                         active
-                                            ? 'bg-secondary font-semibold text-brand-navy'
+                                            ? 'bg-secondary font-medium text-brand-navy'
                                             : 'text-ink-muted hover:bg-muted hover:text-brand-navy',
                                     )}
                                 >
@@ -244,21 +242,21 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 href="/admin"
                                 aria-current={url.startsWith('/admin') ? 'page' : undefined}
                                 className={cn(
-                                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-100',
+                                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150',
                                     url.startsWith('/admin')
-                                        ? 'bg-brand-navy text-white'
-                                        : 'bg-accent-amber-soft text-accent-amber-ink hover:bg-accent-amber/40',
+                                        ? 'bg-secondary text-brand-navy'
+                                        : 'text-ink-muted hover:bg-muted hover:text-brand-navy',
                                 )}
                             >
-                                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                                <ShieldCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                 {t.nav.admin}
                             </Link>
                         )}
                     </nav>
 
-                    {/* Right Controls: Docked Demo Switcher + Language + User/Account */}
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                        {/* Docked Judge Demo Switcher Popover */}
+                    {/* Right Controls: Quiet Demo Switcher + Language + User/Auth */}
+                    <div className="flex items-center gap-2">
+                        {/* Quiet Docked Demo Switcher */}
                         <div ref={demoMenuRef} className="relative">
                             <button
                                 type="button"
@@ -268,9 +266,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     setAccountMenuOpen(false);
                                     setDemoOpen((prev) => !prev);
                                 }}
-                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-brand-navy px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-navy-deep lg:min-h-[38px] cursor-pointer"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-hairline bg-surface-card px-3 text-xs font-medium text-ink-body transition-colors duration-150 hover:bg-secondary hover:text-brand-navy lg:min-h-9 cursor-pointer"
                             >
-                                <Sparkles className="h-3.5 w-3.5 text-accent-amber" aria-hidden="true" />
+                                <ArrowLeftRight className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                 <span className="sm:hidden">{t.common.demoShort}</span>
                                 <span className="hidden sm:inline">{t.common.demoBarTitle}</span>
                             </button>
@@ -279,20 +277,17 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 <div
                                     role="dialog"
                                     aria-label={t.common.demoBarTitle}
-                                    className="fixed inset-x-4 top-[4.5rem] z-50 rounded-xl bg-brand-navy p-4 text-white shadow-2xl sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-80"
+                                    className="fixed inset-x-4 top-16 z-50 rounded-2xl bg-brand-navy p-4 text-white shadow-[0_8px_24px_rgba(16,38,76,0.22)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-80"
                                 >
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold">
-                                            <Sparkles className="h-4 w-4 text-accent-amber" aria-hidden="true" />
-                                            {t.common.demoBarTitle}
-                                        </span>
+                                        <span className="font-display text-sm font-semibold">{t.common.demoBarTitle}</span>
                                         <button
                                             type="button"
                                             onClick={() => setDemoOpen(false)}
                                             aria-label={t.common.close}
-                                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-flap-muted hover:bg-white/10 hover:text-white cursor-pointer"
+                                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-flap-muted transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
                                         >
-                                            <X className="h-4 w-4" aria-hidden="true" />
+                                            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                         </button>
                                     </div>
                                     <p className="mt-1 text-xs text-flap-muted">{t.common.demoSwitchHint}</p>
@@ -307,26 +302,26 @@ export function AppLayout({ children }: AppLayoutProps) {
                                                     disabled={switchingDemoKey !== null}
                                                     onClick={() => switchDemo(account.key)}
                                                     className={cn(
-                                                        'flex min-h-[46px] items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors cursor-pointer disabled:opacity-60',
+                                                        'flex min-h-12 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors duration-150 cursor-pointer disabled:opacity-60',
                                                         isCurrent
-                                                            ? 'border-accent-amber bg-accent-amber font-bold text-brand-navy'
-                                                            : 'border-white/15 bg-white/5 text-white hover:bg-white/15',
+                                                            ? 'border-accent-amber bg-accent-amber font-medium text-brand-navy'
+                                                            : 'border-white/10 bg-white/5 text-white hover:bg-white/10',
                                                     )}
                                                 >
                                                     <span>
-                                                        <span className="block font-semibold">
+                                                        <span className="block font-medium">
                                                             {isBusy ? t.common.processing : account.label}
                                                         </span>
                                                         <span
                                                             className={cn(
                                                                 'block text-xs',
-                                                                isCurrent ? 'text-brand-navy/85' : 'text-flap-muted',
+                                                                isCurrent ? 'text-brand-navy/80' : 'text-flap-muted',
                                                             )}
                                                         >
                                                             {account.school_name} · {account.country_code}
                                                         </span>
                                                     </span>
-                                                    <span className="shrink-0 text-xs font-semibold">
+                                                    <span className="shrink-0 text-xs font-medium">
                                                         {t.roles[account.role]}
                                                     </span>
                                                 </button>
@@ -337,7 +332,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                             )}
                         </div>
 
-                        {/* Language Switcher (>=44px touch targets on mobile) */}
+                        {/* Language Switcher (4px scale, >=44px mobile touch targets) */}
                         <div
                             role="group"
                             aria-label={t.nav.langSwitcherLabel}
@@ -348,9 +343,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 onClick={() => switchLocale('id')}
                                 aria-pressed={locale === 'id'}
                                 className={cn(
-                                    'min-h-[42px] min-w-[40px] rounded-md px-2 text-xs font-semibold transition-colors lg:min-h-[32px] lg:min-w-[34px] cursor-pointer',
+                                    'min-h-10 min-w-10 rounded-md px-2 text-xs font-medium transition-colors duration-150 lg:min-h-8 lg:min-w-8 cursor-pointer',
                                     locale === 'id'
-                                        ? 'bg-brand-navy text-white'
+                                        ? 'bg-surface-card text-brand-navy shadow-[0_1px_2px_rgba(16,38,76,0.08)]'
                                         : 'text-ink-muted hover:text-brand-navy',
                                 )}
                             >
@@ -361,9 +356,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 onClick={() => switchLocale('en')}
                                 aria-pressed={locale === 'en'}
                                 className={cn(
-                                    'min-h-[42px] min-w-[40px] rounded-md px-2 text-xs font-semibold transition-colors lg:min-h-[32px] lg:min-w-[34px] cursor-pointer',
+                                    'min-h-10 min-w-10 rounded-md px-2 text-xs font-medium transition-colors duration-150 lg:min-h-8 lg:min-w-8 cursor-pointer',
                                     locale === 'en'
-                                        ? 'bg-brand-navy text-white'
+                                        ? 'bg-surface-card text-brand-navy shadow-[0_1px_2px_rgba(16,38,76,0.08)]'
                                         : 'text-ink-muted hover:text-brand-navy',
                                 )}
                             >
@@ -382,14 +377,16 @@ export function AppLayout({ children }: AppLayoutProps) {
                                         setDemoOpen(false);
                                         setAccountMenuOpen((prev) => !prev);
                                     }}
-                                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-lg border border-border-hairline bg-surface-bg px-2.5 text-xs font-semibold text-brand-navy hover:bg-secondary lg:min-h-[38px] lg:px-3 cursor-pointer"
+                                    className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border-hairline bg-surface-card px-2.5 text-xs font-medium text-brand-navy transition-colors duration-150 hover:bg-secondary lg:min-h-9 lg:px-3 cursor-pointer"
                                 >
-                                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-navy text-[11px] font-bold text-white sm:hidden">
-                                        {getInitials(auth.user.name) || <User className="h-3.5 w-3.5" aria-hidden="true" />}
+                                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-navy text-xs font-medium text-white sm:hidden">
+                                        {getInitials(auth.user.name) || (
+                                            <User className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                        )}
                                     </span>
                                     <span className="hidden sm:inline">{shortDisplayName(auth.user.name)}</span>
                                     {auth.user.role === 'admin' ? (
-                                        <span className="hidden rounded bg-accent-amber-soft px-1.5 py-0.5 text-xs font-semibold text-accent-amber-ink sm:inline">
+                                        <span className="hidden rounded-md bg-muted px-2 py-0.5 text-xs text-ink-muted sm:inline">
                                             {t.nav.admin}
                                         </span>
                                     ) : (
@@ -403,10 +400,10 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     <div
                                         role="dialog"
                                         aria-label={t.nav.accountMenuLabel}
-                                        className="fixed inset-x-4 top-[4.5rem] z-50 rounded-xl bg-surface-card p-3 text-ink-body shadow-2xl sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-64"
+                                        className="fixed inset-x-4 top-16 z-50 rounded-2xl bg-surface-card p-3 text-ink-body shadow-[0_8px_24px_rgba(16,38,76,0.12)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-64"
                                     >
-                                        <div className="border-b border-border-hairline px-2 pb-2.5">
-                                            <p className="font-display text-sm font-bold text-brand-navy">
+                                        <div className="border-b border-border-hairline px-2 pb-3">
+                                            <p className="font-display text-sm font-semibold text-brand-navy">
                                                 {auth.user.name}
                                             </p>
                                             <p className="text-xs text-ink-muted">
@@ -414,7 +411,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                                 {auth.user.role !== 'admin' && (
                                                     <>
                                                         {' · '}
-                                                        <span className="font-mono font-semibold text-brand-blue tabular-nums">
+                                                        <span className="font-mono text-brand-blue tabular-nums">
                                                             {auth.user.total_points} {t.common.points}
                                                         </span>
                                                     </>
@@ -425,44 +422,44 @@ export function AppLayout({ children }: AppLayoutProps) {
                                             <Link
                                                 href="/passport"
                                                 onClick={() => setAccountMenuOpen(false)}
-                                                className="flex min-h-[44px] items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-brand-navy hover:bg-secondary"
+                                                className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-brand-navy transition-colors hover:bg-secondary"
                                             >
-                                                <BookOpenCheck className="h-4 w-4 text-brand-blue" aria-hidden="true" />
+                                                <BookOpenCheck className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                                 {t.nav.passport}
                                             </Link>
                                             {auth.user.role === 'admin' && (
                                                 <Link
                                                     href="/admin"
                                                     onClick={() => setAccountMenuOpen(false)}
-                                                    className="flex min-h-[44px] items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-brand-navy hover:bg-secondary"
+                                                    className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-brand-navy transition-colors hover:bg-secondary"
                                                 >
-                                                    <ShieldCheck className="h-4 w-4 text-accent-amber-ink" aria-hidden="true" />
+                                                    <ShieldCheck className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                                     {t.nav.admin}
                                                 </Link>
                                             )}
                                             <Link
                                                 href="/onboarding"
                                                 onClick={() => setAccountMenuOpen(false)}
-                                                className="flex min-h-[44px] items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-brand-navy hover:bg-secondary"
+                                                className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-brand-navy transition-colors hover:bg-secondary"
                                             >
-                                                <Compass className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                                                <Compass className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                                 {t.nav.compass}
                                             </Link>
                                             <Link
                                                 href="/about"
                                                 onClick={() => setAccountMenuOpen(false)}
-                                                className="flex min-h-[44px] items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-brand-navy hover:bg-secondary"
+                                                className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-brand-navy transition-colors hover:bg-secondary"
                                             >
-                                                <Info className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                                                <Info className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                                 {t.nav.about}
                                             </Link>
                                             <div className="my-1 border-t border-border-hairline" />
                                             <button
                                                 type="button"
                                                 onClick={handleLogout}
-                                                className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-semibold text-destructive hover:bg-status-danger-soft cursor-pointer"
+                                                className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-medium text-destructive transition-colors hover:bg-status-danger-soft cursor-pointer"
                                             >
-                                                <LogOut className="h-4 w-4" aria-hidden="true" />
+                                                <LogOut className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                                 {t.nav.logout}
                                             </button>
                                         </div>
@@ -470,16 +467,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 )}
                             </div>
                         ) : (
-                            <div className="flex items-center gap-1.5">
-                                <Button asChild variant="outline" size="sm" className="min-h-[44px] lg:min-h-[38px]">
-                                    <Link href="/login">{t.nav.login}</Link>
-                                </Button>
-                                <Button
-                                    asChild
-                                    variant="primary"
-                                    size="sm"
-                                    className="hidden min-h-[38px] md:inline-flex"
+                            <div className="flex items-center gap-2">
+                                <Link
+                                    href="/login"
+                                    className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-body transition-colors duration-150 hover:bg-secondary hover:text-brand-navy lg:min-h-9"
                                 >
+                                    {t.nav.login}
+                                </Link>
+                                <Button asChild variant="primary" size="sm" className="hidden md:inline-flex">
                                     <Link href="/register">{t.nav.register}</Link>
                                 </Button>
                             </div>
@@ -495,7 +490,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                         role={isErrorFlash ? 'alert' : 'status'}
                         aria-live={isErrorFlash ? 'assertive' : 'polite'}
                         className={cn(
-                            'flex items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-sm font-medium',
+                            'flex items-center justify-between gap-3 rounded-lg border px-4 py-2 text-sm font-medium',
                             isErrorFlash
                                 ? 'border-status-danger-border bg-status-danger-soft text-destructive'
                                 : 'border-status-success-border bg-status-success-soft text-status-success-text',
@@ -506,9 +501,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                             type="button"
                             onClick={() => setDismissedFlash(flashMessage)}
                             aria-label={t.common.close}
-                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-black/5 cursor-pointer"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-black/5 cursor-pointer"
                         >
-                            <X className="h-4 w-4" aria-hidden="true" />
+                            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         </button>
                     </div>
                 </div>
@@ -519,44 +514,41 @@ export function AppLayout({ children }: AppLayoutProps) {
                 {children}
             </main>
 
-            {/* Footer */}
+            {/* Quiet Footer */}
             <footer className="no-print border-t border-border-hairline bg-surface-card pb-24 lg:pb-8">
                 <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                    <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-navy text-white">
-                            <Globe className="h-4 w-4" aria-hidden="true" />
+                    <div className="flex items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-navy text-white">
+                            <Globe className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         </span>
                         <div>
-                            <p className="font-display text-sm font-extrabold text-brand-navy">
+                            <p className="font-display text-sm font-semibold text-brand-navy">
                                 ACTERRA — Make Actions Matter
                             </p>
                             <p className="text-xs text-ink-muted">{t.common.footerSubtitle}</p>
                         </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-muted">
-                        <Link href="/about" className="inline-flex min-h-[44px] items-center px-2.5 hover:text-brand-navy">
+                        <Link href="/about" className="inline-flex min-h-11 items-center px-3 hover:text-brand-navy">
                             {t.nav.about}
                         </Link>
-                        <Link
-                            href="/missions"
-                            className="inline-flex min-h-[44px] items-center px-2.5 hover:text-brand-navy"
-                        >
+                        <Link href="/missions" className="inline-flex min-h-11 items-center px-3 hover:text-brand-navy">
                             {t.nav.missions}
                         </Link>
                         <Link
                             href="/language-hub"
-                            className="inline-flex min-h-[44px] items-center px-2.5 hover:text-brand-navy"
+                            className="inline-flex min-h-11 items-center px-3 hover:text-brand-navy"
                         >
                             {t.nav.language}
                         </Link>
-                        <Link href="/teams" className="inline-flex min-h-[44px] items-center px-2.5 hover:text-brand-navy">
+                        <Link href="/teams" className="inline-flex min-h-11 items-center px-3 hover:text-brand-navy">
                             {t.nav.teams}
                         </Link>
                     </div>
                 </div>
             </footer>
 
-            {/* Mobile Fixed 5-Tab Bottom Navigation (>= 48px touch targets) */}
+            {/* Mobile Fixed 5-Tab Bottom Navigation (56px = 4px grid) */}
             <nav
                 aria-label={t.nav.mobileNavLabel}
                 className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border-hairline bg-surface-card lg:hidden"
@@ -570,11 +562,11 @@ export function AppLayout({ children }: AppLayoutProps) {
                             href={item.href}
                             aria-current={active ? 'page' : undefined}
                             className={cn(
-                                'flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium transition-colors',
-                                active ? 'font-semibold text-brand-blue' : 'text-ink-muted hover:text-brand-navy',
+                                'flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs transition-colors',
+                                active ? 'font-medium text-brand-blue' : 'text-ink-muted hover:text-brand-navy',
                             )}
                         >
-                            <Icon className="h-5 w-5" aria-hidden="true" />
+                            <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                             <span className="truncate">{item.label}</span>
                         </Link>
                     );
