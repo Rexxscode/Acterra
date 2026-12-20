@@ -1,0 +1,334 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\ActivityLog;
+use App\Models\Mission;
+use App\Models\Participation;
+use App\Models\PassportStamp;
+use App\Models\PhraseCard;
+use App\Models\Submission;
+use App\Models\Team;
+use App\Models\User;
+use App\Models\UserPhraseProgress;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class CommunitySeeder extends Seeder
+{
+    public function run(): void
+    {
+        $password = Hash::make('acterra2026');
+
+        // 1. Create 6 Cross-School & Cross-Country Teams
+        $teamSpecs = [
+            [
+                'name' => 'Nusantara Bridges',
+                'slug' => 'nusantara-bridges',
+                'description_id' => 'Tim pelajar Indonesia & Malaysia yang fokus pada aksesibilitas digital sekolah dan pertukaran budaya.',
+                'description_en' => 'Indonesian and Malaysian high school squad focusing on school web accessibility and cultural exchange.',
+                'total_points' => 1450,
+                'points_last_7d' => 420,
+            ],
+            [
+                'name' => 'Pacific Young Builders',
+                'slug' => 'pacific-young-builders',
+                'description_id' => 'Kolaborasi pelajar Jakarta, Osaka, dan Singapura yang merancang prototipe teknologi ramah lingkungan.',
+                'description_en' => 'Jakarta, Osaka, and Singapore students building lightweight eco-community web prototypes.',
+                'total_points' => 1320,
+                'points_last_7d' => 610,
+            ],
+            [
+                'name' => 'Archipelago Voices',
+                'slug' => 'archipelago-voices',
+                'description_id' => 'Komunitas pelajar lintas pulau yang menerjemahkan panduan lokal dan melatih kepemimpinan inklusif.',
+                'description_en' => 'Cross-island youth collective translating local guides and practicing inclusive leadership.',
+                'total_points' => 1180,
+                'points_last_7d' => 540,
+            ],
+            [
+                'name' => 'Meridian Civic Lab',
+                'slug' => 'meridian-civic-lab',
+                'description_id' => 'Tim Bogor & Melbourne yang aktif memetakan masalah lingkungan sekolah dan aksi sosial lintas kelas.',
+                'description_en' => 'Bogor and Melbourne students mapping local school challenges and leading cross-class actions.',
+                'total_points' => 940,
+                'points_last_7d' => 780,
+            ],
+            [
+                'name' => 'Lentera Digital',
+                'slug' => 'lentera-digital',
+                'description_id' => 'Pelajar SMK Semarang & Penang yang membagikan panduan keamanan digital bagi siswa baru.',
+                'description_en' => 'Vocational students from Semarang and Penang sharing digital safety guides for new students.',
+                'total_points' => 860,
+                'points_last_7d' => 310,
+            ],
+            [
+                'name' => 'Horizon Youth Collective',
+                'slug' => 'horizon-youth-collective',
+                'description_id' => 'Tim baru asal Malang & Tokyo yang baru bergabung minggu ini dan melesat lewat misi bahasa & aksi mikro.',
+                'description_en' => 'Fresh squad from Malang and Tokyo accelerating rapidly through language and micro-action missions.',
+                'total_points' => 650,
+                'points_last_7d' => 650,
+            ],
+        ];
+
+        $teams = [];
+        foreach ($teamSpecs as $spec) {
+            $teams[$spec['slug']] = Team::updateOrCreate(['slug' => $spec['slug']], $spec);
+        }
+
+        // 2. Create 3 Demo Accounts (matches PRD & Quick Demo Switcher)
+        $raka = User::updateOrCreate(
+            ['email' => 'raka@acterra.demo'],
+            [
+                'name' => 'Raka Pratama',
+                'password' => $password,
+                'role' => 'team_leader',
+                'school_name' => 'SMAN 3 Bandung',
+                'city' => 'Bandung',
+                'country_code' => 'ID',
+                'explorer_code' => 'ACT-2026-0101',
+                'locale' => 'id',
+                'interests_json' => ['technology', 'leadership'],
+                'team_id' => $teams['nusantara-bridges']->id,
+                'total_points' => 400,
+                'onboarding_completed_at' => now()->subDays(5),
+            ]
+        );
+
+        $aiko = User::updateOrCreate(
+            ['email' => 'aiko@acterra.demo'],
+            [
+                'name' => 'Aiko Tanaka',
+                'password' => $password,
+                'role' => 'explorer',
+                'school_name' => 'Osaka Senior High',
+                'city' => 'Osaka',
+                'country_code' => 'JP',
+                'explorer_code' => 'ACT-2026-0102',
+                'locale' => 'en',
+                'interests_json' => ['language', 'technology'],
+                'team_id' => $teams['pacific-young-builders']->id,
+                'total_points' => 450,
+                'onboarding_completed_at' => now()->subDays(4),
+            ]
+        );
+
+        $buSari = User::updateOrCreate(
+            ['email' => 'mentor@acterra.demo'],
+            [
+                'name' => 'Bu Sari Wijaya',
+                'password' => $password,
+                'role' => 'admin',
+                'school_name' => 'ACTERRA Coordinator',
+                'city' => 'Bogor',
+                'country_code' => 'ID',
+                'explorer_code' => 'ACT-2026-0001',
+                'locale' => 'id',
+                'interests_json' => ['leadership', 'language', 'technology'],
+                'team_id' => null,
+                'total_points' => 0,
+                'onboarding_completed_at' => now()->subDays(10),
+            ]
+        );
+
+        // 3. Create 15 Community Explorers across schools & countries
+        $communityMembers = [
+            ['Nadia Kusuma', 'nadia@acterra.demo', 'SMKN 1 Surabaya', 'Surabaya', 'ID', 'nusantara-bridges', 350, 'ACT-2026-0201'],
+            ['Farhan Hakim', 'farhan@acterra.demo', 'SMK Bandar Utama', 'Kuala Lumpur', 'MY', 'nusantara-bridges', 400, 'ACT-2026-0202'],
+            ['Lina Wulandari', 'lina@acterra.demo', 'MAN 2 Kota Malang', 'Malang', 'ID', 'nusantara-bridges', 300, 'ACT-2026-0203'],
+            ['Dimas Saputra', 'dimas@acterra.demo', 'SMAN 8 Jakarta', 'Jakarta', 'ID', 'pacific-young-builders', 420, 'ACT-2026-0204'],
+            ['Chloe Lim', 'chloe@acterra.demo', 'Raffles Girls School', 'Singapore', 'SG', 'pacific-young-builders', 450, 'ACT-2026-0205'],
+            ['Bima Aditya', 'bima@acterra.demo', 'SMAN 1 Yogyakarta', 'Yogyakarta', 'ID', 'archipelago-voices', 400, 'ACT-2026-0206'],
+            ['Alya Rahman', 'alya@acterra.demo', 'SMAN 5 Makassar', 'Makassar', 'ID', 'archipelago-voices', 380, 'ACT-2026-0207'],
+            ['Miguel Santos', 'miguel@acterra.demo', 'Philippine Science High', 'Manila', 'PH', 'archipelago-voices', 400, 'ACT-2026-0208'],
+            ['Zaki Maulana', 'zaki@acterra.demo', 'SMK IDN Boarding School', 'Bogor', 'ID', 'meridian-civic-lab', 500, 'ACT-2026-0209'],
+            ['Liam Carter', 'liam@acterra.demo', 'Melbourne High School', 'Melbourne', 'AU', 'meridian-civic-lab', 440, 'ACT-2026-0210'],
+            ['Putri Maharani', 'putri@acterra.demo', 'SMKN 7 Semarang', 'Semarang', 'ID', 'lentera-digital', 460, 'ACT-2026-0211'],
+            ['Daniel Tan', 'daniel@acterra.demo', 'Penang Free School', 'Penang', 'MY', 'lentera-digital', 400, 'ACT-2026-0212'],
+            ['Salma Aziza', 'salma@acterra.demo', 'SMAN 3 Malang', 'Malang', 'ID', 'horizon-youth-collective', 350, 'ACT-2026-0213'],
+            ['Haruto Sato', 'haruto@acterra.demo', 'Shibuya Senior High', 'Tokyo', 'JP', 'horizon-youth-collective', 300, 'ACT-2026-0214'],
+            ['Rendra Putra', 'rendra@acterra.demo', 'SMAN 1 Denpasar', 'Denpasar', 'ID', null, 150, 'ACT-2026-0215'],
+        ];
+
+        $seededUsers = ['raka' => $raka, 'aiko' => $aiko];
+        foreach ($communityMembers as [$name, $email, $school, $city, $country, $teamSlug, $points, $code]) {
+            $user = User::updateOrCreate(
+                ['email' => $email],
+                [
+                    'name' => $name,
+                    'password' => $password,
+                    'role' => 'explorer',
+                    'school_name' => $school,
+                    'city' => $city,
+                    'country_code' => $country,
+                    'explorer_code' => $code,
+                    'locale' => $country === 'ID' ? 'id' : 'en',
+                    'interests_json' => ['technology', 'language'],
+                    'team_id' => $teamSlug ? $teams[$teamSlug]->id : null,
+                    'total_points' => $points,
+                    'onboarding_completed_at' => now()->subDays(3),
+                ]
+            );
+            $seededUsers[$email] = $user;
+        }
+
+        // Assign team leaders cleanly
+        $teams['nusantara-bridges']->update(['leader_id' => $raka->id]);
+        $teams['pacific-young-builders']->update(['leader_id' => $aiko->id]);
+        $teams['archipelago-voices']->update(['leader_id' => $seededUsers['bima@acterra.demo']->id]);
+        $teams['meridian-civic-lab']->update(['leader_id' => $seededUsers['zaki@acterra.demo']->id]);
+        $teams['lentera-digital']->update(['leader_id' => $seededUsers['putri@acterra.demo']->id]);
+        $teams['horizon-youth-collective']->update(['leader_id' => $seededUsers['salma@acterra.demo']->id]);
+
+        // 4. Pre-seed Realistic Stamps & Participations for Raka and Aiko
+        $missions = Mission::with('steps')->get()->keyBy('slug');
+
+        $awardCompleted = function (User $user, string $slug, string $badge, int $daysAgo) use ($missions, $buSari): void {
+            $mission = $missions->get($slug);
+            if (! $mission) {
+                return;
+            }
+            $stepIds = $mission->steps->pluck('id')->all();
+
+            $participation = Participation::updateOrCreate(
+                ['user_id' => $user->id, 'mission_id' => $mission->id],
+                [
+                    'completed_step_ids' => $stepIds,
+                    'status' => 'approved',
+                    'started_at' => now()->subDays($daysAgo + 1),
+                    'completed_at' => now()->subDays($daysAgo),
+                ]
+            );
+
+            if (! $participation->submissions()->exists()) {
+                Submission::create([
+                    'participation_id' => $participation->id,
+                    'reflection_text' => $user->locale === 'en'
+                        ? 'Completed all mission steps with teammates and documented key takeaways for our impact passport.'
+                        : 'Menyelesaikan seluruh langkah misi bersama teman sekolah dan mencatat pelajaran utama untuk paspor dampak.',
+                    'evidence_url' => $badge === 'verified_gold' ? 'https://github.com/Rexxscode/Acterra' : null,
+                    'status' => 'approved',
+                    'reviewer_id' => $badge === 'verified_gold' ? $buSari->id : null,
+                    'reviewer_feedback' => $badge === 'verified_gold'
+                        ? 'Dokumentasi rapi dan dampaknya terukur dengan baik. Pertahankan!'
+                        : null,
+                    'reviewed_at' => now()->subDays($daysAgo),
+                ]);
+            }
+
+            PassportStamp::updateOrCreate(
+                ['user_id' => $user->id, 'mission_id' => $mission->id],
+                [
+                    'stamp_code' => $mission->stamp_code,
+                    'verification_badge' => $badge,
+                    'points_awarded' => $mission->points,
+                    'awarded_at' => now()->subDays($daysAgo),
+                ]
+            );
+        };
+
+        // Raka starts with 3 stamps (1 Tech instant, 1 Tech verified gold, 1 Language instant = 400 pts)
+        $awardCompleted($raka, 'school-web-accessibility-audit', 'standard', 4);
+        $awardCompleted($raka, 'neighborhood-issue-micro-map', 'verified_gold', 2);
+        $awardCompleted($raka, 'master-five-cross-culture-phrases', 'standard', 1);
+
+        // Aiko starts with 3 stamps (1 Language instant, 1 Language verified gold, 1 Leadership instant = 450 pts)
+        $awardCompleted($aiko, 'sixty-second-bilingual-intro', 'standard', 4);
+        $awardCompleted($aiko, 'cross-border-culture-exchange-log', 'verified_gold', 2);
+        $awardCompleted($aiko, 'inclusive-leadership-reflection', 'standard', 1);
+
+        // Give community members sample stamps so team breakdowns look realistic
+        $awardCompleted($seededUsers['zaki@acterra.demo'], 'community-digital-prototype', 'verified_gold', 2);
+        $awardCompleted($seededUsers['zaki@acterra.demo'], 'neighborhood-issue-micro-map', 'verified_gold', 3);
+        $awardCompleted($seededUsers['liam@acterra.demo'], 'lead-cross-class-mini-social-action', 'verified_gold', 1);
+        $awardCompleted($seededUsers['chloe@acterra.demo'], 'translate-local-tips-global-peers', 'verified_gold', 2);
+        $awardCompleted($seededUsers['farhan@acterra.demo'], 'lead-cross-class-mini-social-action', 'verified_gold', 3);
+        $awardCompleted($seededUsers['salma@acterra.demo'], 'cross-border-culture-exchange-log', 'verified_gold', 1);
+
+        // 5. Seed 3 Under-Review Submissions Ready for Judges in Mentor Dashboard!
+        $seedPending = function (User $user, string $slug, string $reflection, ?string $url) use ($missions): void {
+            $mission = $missions->get($slug);
+            if (! $mission) {
+                return;
+            }
+            $participation = Participation::updateOrCreate(
+                ['user_id' => $user->id, 'mission_id' => $mission->id],
+                [
+                    'completed_step_ids' => $mission->steps->pluck('id')->all(),
+                    'status' => 'under_review',
+                    'started_at' => now()->subHours(8),
+                    'completed_at' => null,
+                ]
+            );
+
+            if (! $participation->submissions()->where('status', 'submitted')->exists()) {
+                Submission::create([
+                    'participation_id' => $participation->id,
+                    'reflection_text' => $reflection,
+                    'evidence_url' => $url,
+                    'status' => 'submitted',
+                ]);
+            }
+        };
+
+        $seedPending(
+            $raka,
+            'lead-cross-class-mini-social-action',
+            'Kami mengoordinasikan pojok tukar buku lintas 3 kelas di SMAN 3 Bandung. Terkumpul 42 buku pelajaran dan novel yang langsung dipinjam 18 siswa kelas X.',
+            'https://docs.google.com/document/d/demo-acterra-book-drive'
+        );
+
+        $seedPending(
+            $aiko,
+            'translate-local-tips-global-peers',
+            'Created a 4-point bilingual etiquette pocket guide comparing Osaka school club greetings and Indonesian teamwork phrases, reviewed with my teammate Dimas.',
+            'https://docs.google.com/document/d/demo-acterra-osaka-guide'
+        );
+
+        $seedPending(
+            $seededUsers['nadia@acterra.demo'],
+            'community-digital-prototype',
+            'Membuat prototipe jadwal piket & peminjaman alat lab SMK yang bisa diakses tanpa login di HP kelas. Sudah diuji coba ke 6 teman kelas XI RPL.',
+            'https://figma.com/file/demo-acterra-lab-scheduler'
+        );
+
+        // 6. Seed Phrase Mastery for Raka & Aiko
+        $firstCards = PhraseCard::take(5)->get();
+        foreach ($firstCards as $card) {
+            UserPhraseProgress::updateOrCreate(
+                ['user_id' => $raka->id, 'phrase_card_id' => $card->id],
+                ['mastered_at' => now()->subDay()]
+            );
+            UserPhraseProgress::updateOrCreate(
+                ['user_id' => $aiko->id, 'phrase_card_id' => $card->id],
+                ['mastered_at' => now()->subDay()]
+            );
+        }
+
+        // 7. Seed Initial Activity Logs
+        if (ActivityLog::count() === 0) {
+            ActivityLog::create([
+                'actor_id' => $buSari->id,
+                'action' => 'submission.approved',
+                'subject_type' => Mission::class,
+                'subject_id' => $missions->get('neighborhood-issue-micro-map')?->id,
+                'meta_json' => ['explorer' => 'Raka Pratama', 'stamp' => 'CIVIC-MAP', 'points' => 200],
+            ]);
+            ActivityLog::create([
+                'actor_id' => $buSari->id,
+                'action' => 'submission.approved',
+                'subject_type' => Mission::class,
+                'subject_id' => $missions->get('cross-border-culture-exchange-log')?->id,
+                'meta_json' => ['explorer' => 'Aiko Tanaka', 'stamp' => 'GLOBAL-TANDEM', 'points' => 250],
+            ]);
+            ActivityLog::create([
+                'actor_id' => $raka->id,
+                'action' => 'submission.submitted',
+                'subject_type' => Mission::class,
+                'subject_id' => $missions->get('lead-cross-class-mini-social-action')?->id,
+                'meta_json' => ['explorer' => 'Raka Pratama', 'mission' => 'ACT-LEAD-03'],
+            ]);
+        }
+    }
+}
