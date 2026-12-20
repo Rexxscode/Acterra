@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -28,8 +27,14 @@
     --color-status-success-text: #127A5B;
     --color-status-success-fill: #168B68;
     --color-status-success-soft: #E6F6F0;
+    --color-status-success-border: #A7DFCA;
     --color-status-teal: #0F766E;
     --color-status-teal-soft: #E6F7F5;
+    --color-status-danger-soft: #FEF2F2;
+    --color-status-danger-border: #FECACA;
+    --color-status-live: #34D399;
+    --color-info-soft: #EFF6FF;
+    --color-info-border: #BFDBFE;
     --color-ink-primary: #10264C;
     --color-ink-body: #263348;
     --color-ink-muted: #475569;
@@ -71,11 +76,31 @@
         background-color: var(--color-surface-bg);
         color: var(--color-ink-body);
         scroll-behavior: smooth;
+        scrollbar-color: #B4C2D8 var(--color-surface-bg);
+        scrollbar-width: thin;
+    }
+
+    body {
+        caret-color: var(--color-brand-blue);
+    }
+
+    ::selection {
+        background-color: #DBEAFE;
+        color: var(--color-brand-navy);
     }
 
     h1, h2, h3, h4 {
         font-family: var(--font-display);
         color: var(--color-brand-navy);
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    a {
+        text-underline-offset: 3px;
     }
 
     :focus-visible {
@@ -121,4 +146,60 @@
 
 .ticket-divider-y {
     border-left: 1.5px dashed var(--color-border-hairline);
+}
+
+/* Hinged split-flap mid-seam craft */
+.flap-tile {
+    position: relative;
+    overflow: hidden;
+}
+
+.flap-tile::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background-color: rgb(6 14 29 / 0.55);
+    pointer-events: none;
+}
+
+/* Clean print stylesheet for Passport Impact Summary Card */
+@media print {
+    @page {
+        size: auto;
+        margin: 12mm;
+    }
+
+    body {
+        background: #ffffff !important;
+        color: #10264c !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    .impact-card-printable,
+    .impact-card-printable * {
+        visibility: visible !important;
+    }
+
+    .impact-card-printable {
+        position: fixed !important;
+        inset: 0 !important;
+        margin: 0 auto !important;
+        width: 100% !important;
+        max-width: 640px !important;
+        box-shadow: none !important;
+        border: 1px solid #10264c !important;
+        break-inside: avoid !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
 }

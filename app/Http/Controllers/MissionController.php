@@ -16,6 +16,10 @@ class MissionController extends Controller
         $category = (string) $request->query('category', '');
         $difficulty = (string) $request->query('difficulty', '');
         $mode = (string) $request->query('mode', '');
+        $maxTime = (int) $request->query('max_time', 0);
+        if (! in_array($maxTime, [20, 45, 60], true)) {
+            $maxTime = 0;
+        }
 
         $query = Mission::query()
             ->where('status', 'published')
@@ -43,6 +47,10 @@ class MissionController extends Controller
 
         if (in_array($mode, ['instant', 'admin_review'], true)) {
             $query->where('verification_mode', $mode);
+        }
+
+        if ($maxTime > 0) {
+            $query->where('estimated_minutes', '<=', $maxTime);
         }
 
         $participationMap = $user
@@ -74,6 +82,7 @@ class MissionController extends Controller
                 'category' => $category,
                 'difficulty' => $difficulty,
                 'mode' => $mode,
+                'max_time' => $maxTime > 0 ? (string) $maxTime : '',
             ],
         ]);
     }

@@ -52,7 +52,7 @@ class TeamController extends Controller
 
         return redirect("/teams/{$team->slug}")->with(
             'success',
-            $isEn ? "Squad \"{$team->name}\" created!" : "Tim \"{$team->name}\" berhasil dibentuk!",
+            $isEn ? "Team \"{$team->name}\" created!" : "Tim \"{$team->name}\" berhasil dibentuk!",
         );
     }
 
@@ -64,6 +64,17 @@ class TeamController extends Controller
         return back()->with(
             'success',
             $isEn ? "You joined {$team->name}!" : "Kamu resmi bergabung dengan tim {$team->name}!",
+        );
+    }
+
+    public function leave(Request $request, JoinOrCreateTeamAction $action): RedirectResponse
+    {
+        $action->leave($request->user());
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with(
+            'success',
+            $isEn ? 'You have left your current team.' : 'Kamu telah keluar dari tim sebelumnya.',
         );
     }
 
