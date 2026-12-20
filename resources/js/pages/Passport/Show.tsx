@@ -224,8 +224,8 @@ export default function PassportShow({
                                                         className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
                                                     >
                                                         <div
-                                                            className={`h-full rounded-full ${barColor}`}
-                                                            style={{ width: `${pct}%` }}
+                                                            className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${barColor}`}
+                                                            style={{ transform: `scaleX(${pct / 100})` }}
                                                         />
                                                     </div>
                                                 </div>
@@ -345,10 +345,11 @@ export default function PassportShow({
 
                         {/* Passport Paper Visa Grid — circular stamps directly on ruled paper */}
                         <div
+                            key={activeCategory}
                             id="passport-stamps-panel"
                             role="tabpanel"
                             aria-labelledby={`passport-tab-${activeCategory}`}
-                            className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border-hairline bg-border-hairline/70 sm:grid-cols-3"
+                            className="motion-panel mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border-hairline bg-border-hairline/70 sm:grid-cols-3"
                         >
                             {visibleSlots.map((slot, idx) => {
                                 const earned = stampByMissionId.get(slot.id);
@@ -360,7 +361,7 @@ export default function PassportShow({
                                             key={slot.id}
                                             type="button"
                                             onClick={() => setSelectedStamp(earned)}
-                                            className="flex flex-col items-center justify-between bg-surface-card px-3 py-5 text-center transition-colors duration-150 hover:bg-info-soft/45 cursor-pointer"
+                                            className="group flex flex-col items-center justify-between bg-surface-card px-3 py-5 text-center transition-colors duration-150 hover:bg-info-soft/45 cursor-pointer"
                                         >
                                             <InkStamp
                                                 stampCode={earned.stamp_code}
@@ -368,7 +369,7 @@ export default function PassportShow({
                                                 verificationBadge={earned.verification_badge}
                                                 awardedAt={earned.awarded_at}
                                                 size="sm"
-                                                tiltClass={tiltClass}
+                                                tiltClass={`${tiltClass} group-hover:rotate-0`}
                                             />
                                             <p className="mt-3 text-xs leading-snug font-medium text-brand-navy">
                                                 {pick(earned.mission_title_id, earned.mission_title_en)}

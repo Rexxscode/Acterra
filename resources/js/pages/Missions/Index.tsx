@@ -224,95 +224,99 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                         ))}
                     </div>
 
-                    {/* Secondary Filters (collapsed on mobile by default) */}
+                    {/* Secondary Filters (smooth CSS grid accordion on mobile, always open on desktop) */}
                     <div
                         id="secondary-mission-filters"
-                        className={cn(
-                            'mt-3 flex-wrap items-center gap-x-6 gap-y-3 border-t border-border-hairline pt-3',
-                            mobileFiltersOpen ? 'flex' : 'hidden md:flex',
-                        )}
+                        data-open={mobileFiltersOpen ? 'true' : 'false'}
+                        className="motion-accordion motion-accordion-md-open"
                     >
-                        <div
-                            role="group"
-                            aria-label={t.missions.filterDifficulty}
-                            className="flex flex-wrap items-center gap-2"
-                        >
-                            <span className="mr-1 text-xs font-medium text-ink-muted">
-                                {t.missions.filterDifficulty}:
-                            </span>
-                            {difficulties.map((diff) => (
-                                <button
-                                    key={diff || 'all-diff'}
-                                    type="button"
-                                    aria-pressed={filters.difficulty === diff}
-                                    onClick={() => applyFilter({ difficulty: diff })}
-                                    className={cn(
-                                        'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
-                                        filters.difficulty === diff
-                                            ? 'bg-brand-navy text-white'
-                                            : 'bg-muted text-ink-body hover:bg-secondary',
-                                    )}
+                        <div>
+                            <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border-hairline pt-3">
+                                <div
+                                    role="group"
+                                    aria-label={t.missions.filterDifficulty}
+                                    className="flex flex-wrap items-center gap-2"
                                 >
-                                    {diff ? t.difficulties[diff] : t.common.all}
-                                </button>
-                            ))}
-                        </div>
+                                    <span className="mr-1 text-xs font-medium text-ink-muted">
+                                        {t.missions.filterDifficulty}:
+                                    </span>
+                                    {difficulties.map((diff) => (
+                                        <button
+                                            key={diff || 'all-diff'}
+                                            type="button"
+                                            aria-pressed={filters.difficulty === diff}
+                                            onClick={() => applyFilter({ difficulty: diff })}
+                                            className={cn(
+                                                'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
+                                                filters.difficulty === diff
+                                                    ? 'bg-brand-navy text-white'
+                                                    : 'bg-muted text-ink-body hover:bg-secondary',
+                                            )}
+                                        >
+                                            {diff ? t.difficulties[diff] : t.common.all}
+                                        </button>
+                                    ))}
+                                </div>
 
-                        <div
-                            role="group"
-                            aria-label={t.missions.filterDuration}
-                            className="flex flex-wrap items-center gap-2"
-                        >
-                            <span className="mr-1 text-xs font-medium text-ink-muted">
-                                {t.missions.filterDuration}:
-                            </span>
-                            {durations.map((dur) => (
-                                <button
-                                    key={dur.value || 'all-dur'}
-                                    type="button"
-                                    aria-pressed={currentMaxTime === dur.value}
-                                    onClick={() => applyFilter({ max_time: dur.value })}
-                                    className={cn(
-                                        'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
-                                        currentMaxTime === dur.value
-                                            ? 'bg-brand-navy text-white'
-                                            : 'bg-muted text-ink-body hover:bg-secondary',
-                                    )}
+                                <div
+                                    role="group"
+                                    aria-label={t.missions.filterDuration}
+                                    className="flex flex-wrap items-center gap-2"
                                 >
-                                    {dur.label}
-                                </button>
-                            ))}
-                        </div>
+                                    <span className="mr-1 text-xs font-medium text-ink-muted">
+                                        {t.missions.filterDuration}:
+                                    </span>
+                                    {durations.map((dur) => (
+                                        <button
+                                            key={dur.value || 'all-dur'}
+                                            type="button"
+                                            aria-pressed={currentMaxTime === dur.value}
+                                            onClick={() => applyFilter({ max_time: dur.value })}
+                                            className={cn(
+                                                'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
+                                                currentMaxTime === dur.value
+                                                    ? 'bg-brand-navy text-white'
+                                                    : 'bg-muted text-ink-body hover:bg-secondary',
+                                            )}
+                                        >
+                                            {dur.label}
+                                        </button>
+                                    ))}
+                                </div>
 
-                        <div
-                            role="group"
-                            aria-label={t.missions.filterMode}
-                            className="flex flex-wrap items-center gap-2"
-                        >
-                            <span className="mr-1 text-xs font-medium text-ink-muted">{t.missions.filterMode}:</span>
-                            {modes.map((mode) => (
-                                <button
-                                    key={mode || 'all-mode'}
-                                    type="button"
-                                    aria-pressed={filters.mode === mode}
-                                    onClick={() => applyFilter({ mode })}
-                                    className={cn(
-                                        'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
-                                        filters.mode === mode
-                                            ? 'bg-brand-navy text-white'
-                                            : 'bg-muted text-ink-body hover:bg-secondary',
-                                    )}
+                                <div
+                                    role="group"
+                                    aria-label={t.missions.filterMode}
+                                    className="flex flex-wrap items-center gap-2"
                                 >
-                                    {mode === 'instant'
-                                        ? t.common.instantMode
-                                        : mode === 'admin_review'
-                                          ? t.common.reviewMode
-                                          : t.common.all}
-                                </button>
-                            ))}
-                        </div>
+                                    <span className="mr-1 text-xs font-medium text-ink-muted">
+                                        {t.missions.filterMode}:
+                                    </span>
+                                    {modes.map((mode) => (
+                                        <button
+                                            key={mode || 'all-mode'}
+                                            type="button"
+                                            aria-pressed={filters.mode === mode}
+                                            onClick={() => applyFilter({ mode })}
+                                            className={cn(
+                                                'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
+                                                filters.mode === mode
+                                                    ? 'bg-brand-navy text-white'
+                                                    : 'bg-muted text-ink-body hover:bg-secondary',
+                                            )}
+                                        >
+                                            {mode === 'instant'
+                                                ? t.common.instantMode
+                                                : mode === 'admin_review'
+                                                  ? t.common.reviewMode
+                                                  : t.common.all}
+                                        </button>
+                                    ))}
+                                </div>
 
-                        <p className="w-full text-xs text-ink-muted">{t.missions.modeLegend}</p>
+                                <p className="w-full text-xs text-ink-muted">{t.missions.modeLegend}</p>
+                            </div>
+                        </div>
                     </div>
                 </section>
 

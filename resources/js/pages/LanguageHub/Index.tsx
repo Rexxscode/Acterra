@@ -278,13 +278,14 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                     </div>
                 </div>
 
-                {/* Phrase & Culture Cards Grid (compact scannable cards, collapsible Culture Tip, zero nested boxes) */}
+                {/* Phrase & Culture Cards Grid */}
                 <section
+                    key={activeCategory}
                     id="phrase-deck-panel"
                     role="tabpanel"
                     aria-labelledby={`phrase-tab-${activeCategory}`}
                     aria-label={t.languageHub.deckLabel}
-                    className="mt-6 grid gap-4 md:grid-cols-2"
+                    className="motion-panel mt-6 grid gap-4 md:grid-cols-2"
                 >
                     {visibleCards.length === 0 ? (
                         <div className="rounded-xl border border-border-hairline bg-surface-card p-10 text-center md:col-span-2">
@@ -330,29 +331,32 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                             {pick(card.context_id, card.context_en)}
                                         </p>
 
-                                        {/* Collapsible Culture Tip — hairline divider, no nested card box */}
+                                        {/* Collapsible Culture Tip — smooth grid accordion */}
                                         <div className="mt-3 border-t border-border-hairline pt-2.5">
                                             <button
                                                 type="button"
                                                 aria-expanded={tipOpen}
                                                 onClick={() => toggleTip(card.id)}
-                                                className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-accent-amber-ink hover:underline cursor-pointer"
+                                                className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-accent-amber-ink hover:underline cursor-pointer"
                                             >
-                                                <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                                                <Lightbulb className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                                 {tipOpen ? t.languageHub.hideCultureTip : t.languageHub.showCultureTip}
                                                 <ChevronDown
                                                     className={cn(
-                                                        'h-3.5 w-3.5 transition-transform',
+                                                        'h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
                                                         tipOpen && 'rotate-180',
                                                     )}
+                                                    strokeWidth={1.5}
                                                     aria-hidden="true"
                                                 />
                                             </button>
-                                            {tipOpen && (
-                                                <p className="mt-1.5 text-xs leading-relaxed text-ink-body">
-                                                    {pick(card.culture_tip_id, card.culture_tip_en)}
-                                                </p>
-                                            )}
+                                            <div className="motion-accordion" data-open={tipOpen ? 'true' : 'false'}>
+                                                <div>
+                                                    <p className="pt-1.5 text-xs leading-relaxed text-ink-body">
+                                                        {pick(card.culture_tip_id, card.culture_tip_en)}
+                                                    </p>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -421,7 +425,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                     </div>
 
                     {quizStep !== null && quizStep < QUIZ_QUESTIONS.length && (
-                        <div className="mt-6 border-t border-white/15 pt-6">
+                        <div key={quizStep} className="motion-panel mt-6 border-t border-white/15 pt-6">
                             <span className="font-mono text-xs font-semibold text-accent-amber tabular-nums">
                                 0{quizStep + 1} / 0{QUIZ_QUESTIONS.length}
                             </span>
@@ -465,7 +469,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                 <div
                                     role="status"
                                     aria-live="polite"
-                                    className="mt-4 flex flex-col justify-between gap-3 rounded-lg bg-white/10 p-4 sm:flex-row sm:items-center"
+                                    className="motion-panel mt-4 flex flex-col justify-between gap-3 rounded-lg bg-white/10 p-4 sm:flex-row sm:items-center"
                                 >
                                     <p className="text-xs leading-relaxed text-flap-text">
                                         <strong>
@@ -494,7 +498,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                         <div
                             role="status"
                             aria-live="polite"
-                            className="mt-6 flex flex-col justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center"
+                            className="motion-panel mt-6 flex flex-col justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center"
                         >
                             <div>
                                 <p className="text-sm text-flap-muted">{t.languageHub.quizDone}</p>

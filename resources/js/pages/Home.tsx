@@ -116,7 +116,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                         width={1408}
                         height={768}
                         fetchPriority="high"
-                        className="h-full w-full object-cover object-[right_top] select-none"
+                        className="animate-hero-scene h-full w-full object-cover object-[right_top] select-none"
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-surface-bg via-surface-bg/85 via-55% to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-surface-bg to-transparent" />
@@ -201,9 +201,12 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                     </div>
 
                     <div className="grid grid-cols-2 gap-px bg-white/10 lg:grid-cols-4">
-                        {telemetry.map((item) => (
+                        {telemetry.map((item, idx) => (
                             <div key={item.label} className="bg-flap-bg px-5 py-4">
-                                <div className="flap-tile inline-flex rounded-md bg-flap-tile px-3 py-1 font-mono text-2xl font-medium text-white tabular-nums sm:text-3xl">
+                                <div
+                                    className="flap-tile animate-flap-flip inline-flex rounded-md bg-flap-tile px-3 py-1 font-mono text-2xl font-medium text-white tabular-nums sm:text-3xl"
+                                    style={{ animationDelay: `${idx * 45}ms` }}
+                                >
                                     {item.value}
                                 </div>
                                 <p className="mt-2 text-xs text-flap-muted">{item.label}</p>
@@ -257,7 +260,11 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
 
                                     <span className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-brand-blue group-hover:underline">
                                         {pillar.cta}
-                                        <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                                        <ArrowRight
+                                            className="h-4 w-4 shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+                                            strokeWidth={1.5}
+                                            aria-hidden="true"
+                                        />
                                     </span>
                                 </Link>
                             );

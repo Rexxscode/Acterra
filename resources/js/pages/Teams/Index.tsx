@@ -148,6 +148,8 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                 const isMyTeam = auth.user?.team_id === team.id;
                                 const rank = String(index + 1);
                                 const isBusy = joiningSlug === team.slug;
+                                const flapDelay = `${Math.min(index, 5) * 24}ms`;
+                                const flapCycle = activeTab === 'growth' ? 'alt' : 'base';
 
                                 return (
                                     <li
@@ -158,7 +160,11 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                         )}
                                     >
                                         <div className="flex items-start gap-4">
-                                            <span className="flap-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-flap-tile font-mono text-base font-medium text-accent-amber tabular-nums">
+                                            <span
+                                                data-flap-cycle={flapCycle}
+                                                style={{ animationDelay: flapDelay }}
+                                                className="flap-tile animate-flap-flip flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-flap-tile font-mono text-base font-medium text-accent-amber tabular-nums"
+                                            >
                                                 {rank}
                                             </span>
                                             <div>
@@ -194,13 +200,21 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
 
                                         <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
                                             <div className="flex items-center gap-3">
-                                                <div className="flap-tile rounded-md bg-flap-tile px-3 py-2 text-right">
+                                                <div
+                                                    data-flap-cycle={flapCycle}
+                                                    style={{ animationDelay: flapDelay }}
+                                                    className="flap-tile animate-flap-flip rounded-md bg-flap-tile px-3 py-2 text-right"
+                                                >
                                                     <div className="font-mono text-base font-medium text-white tabular-nums">
                                                         {team.total_points}
                                                     </div>
                                                     <div className="text-xs text-flap-muted">{t.common.points}</div>
                                                 </div>
-                                                <div className="rounded-md bg-status-success-fill/20 px-3 py-2 text-right">
+                                                <div
+                                                    data-flap-cycle={flapCycle}
+                                                    style={{ animationDelay: flapDelay }}
+                                                    className="animate-flap-flip rounded-md bg-status-success-fill/20 px-3 py-2 text-right"
+                                                >
                                                     <div className="font-mono text-sm font-medium text-status-live tabular-nums">
                                                         +{team.points_last_7d}
                                                     </div>
