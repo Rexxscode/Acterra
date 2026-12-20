@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Award, CheckCircle2, Compass, Printer, Share2, Users } from 'lucide-react';
+import { ArrowRight, Award, CheckCircle2, Printer, Share2, Users } from 'lucide-react';
 import { useState } from 'react';
+import { BrandSymbol } from '@/components/brand/Logo';
 import { InkStamp } from '@/components/passport/InkStamp';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -126,7 +127,7 @@ export default function PassportShow({
                                 <span className="font-display text-xs font-medium text-flap-text">
                                     {t.passport.passportHeader}
                                 </span>
-                                <Compass className="h-4 w-4 text-accent-amber" strokeWidth={1.5} aria-hidden="true" />
+                                <BrandSymbol className="h-5 w-5 text-accent-amber" title="ACTERRA" />
                             </div>
 
                             <div className="p-6">
@@ -329,7 +330,7 @@ export default function PassportShow({
                             <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl bg-brand-navy p-5 text-white sm:flex-row sm:items-center">
                                 <div>
                                     <p className="inline-flex items-center gap-2 font-display text-sm font-medium text-accent-amber">
-                                        <Compass className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                        <BrandSymbol className="h-4 w-4" />
                                         {t.passport.starterTitle}
                                     </p>
                                     <p className="mt-1 text-xs text-flap-muted">{t.passport.starterDesc}</p>
@@ -504,7 +505,10 @@ export default function PassportShow({
             >
                 <div className="impact-card-printable rounded-xl bg-brand-navy p-6 text-white">
                     <div className="flex items-center justify-between gap-2">
-                        <span className="font-display text-sm font-medium text-white">{t.common.impactCardLabel}</span>
+                        <span className="inline-flex items-center gap-2 font-display text-sm font-medium text-white">
+                            <BrandSymbol className="h-4 w-4 text-accent-amber" />
+                            {t.common.impactCardLabel}
+                        </span>
                         <span className="font-mono text-xs text-accent-amber">{user.explorer_code}</span>
                     </div>
                     <p className="mt-4 font-display text-xl font-medium">{user.name}</p>

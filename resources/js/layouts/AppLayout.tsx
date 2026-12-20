@@ -3,7 +3,6 @@ import {
     ArrowLeftRight,
     BookOpenCheck,
     Compass,
-    Globe,
     Home,
     Info,
     Languages,
@@ -16,6 +15,7 @@ import {
     X,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { BrandIcon, BrandLockup } from '@/components/brand/Logo';
 import { StampModal } from '@/components/passport/StampModal';
 import { Button } from '@/components/ui/Button';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
@@ -207,15 +207,10 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 sm:gap-x-4 sm:px-6">
                     <Link
                         href="/"
-                        aria-label="ACTERRA"
-                        className="flex min-h-11 shrink-0 items-center gap-2 focus-visible:rounded-md"
+                        aria-label="ACTERRA — Make Actions Matter"
+                        className="flex min-h-11 shrink-0 items-center rounded-md text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                     >
-                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-navy text-white">
-                            <Compass className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                        </span>
-                        <span className="hidden font-display text-base font-semibold tracking-tight text-brand-navy min-[380px]:inline">
-                            ACTERRA
-                        </span>
+                        <BrandLockup className="h-7 w-auto sm:h-8" />
                     </Link>
 
                     {/* Desktop Links */}
@@ -519,9 +514,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <footer className="no-print border-t border-border-hairline bg-surface-card pb-24 lg:pb-8">
                 <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-navy text-white">
-                            <Globe className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                        </span>
+                        <BrandIcon className="h-8 w-8" />
                         <div>
                             <p className="font-display text-sm font-semibold text-brand-navy">
                                 ACTERRA — Make Actions Matter

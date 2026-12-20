@@ -3,6 +3,8 @@
 **Global Student Impact Passport** built for the **Web Design and Development Competition — IDN International Festival 2026** (*"Young Innovators, Global Explorers"* — Technology · Language · Leadership).
 
 > **Full Product Requirements & Architecture Contract:** see [`docs/PRD.md`](docs/PRD.md).
+>
+> **Brand & logo guidelines ("The Terrace"):** see [`docs/brand.md`](docs/brand.md) — assets in `public/images/brand/`.
 
 ---
 
