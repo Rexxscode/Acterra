@@ -70,7 +70,7 @@ export const id = {
     },
     home: {
         title: 'Make Actions Matter',
-        headline: 'Ubah aksi nyata pelajar menjadi paspor dampak terverifikasi',
+        headline: 'Ubah aksi pelajar jadi paspor dampak terverifikasi',
         subheadline:
             'ACTERRA menghubungkan pelajar SMA, SMK, MA, dan sekolah internasional untuk menaklukkan misi teknologi, bahasa, dan kepemimpinan dalam satu paspor digital terverifikasi mentor',
         ctaPrimary: 'Mulai Ekspedisi',

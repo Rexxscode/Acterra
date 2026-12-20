@@ -72,7 +72,7 @@ export const en: TranslationSchema = {
     },
     home: {
         title: 'Make Actions Matter',
-        headline: 'Turn real student actions into a verified impact passport',
+        headline: 'Turn student action into a verified impact passport',
         subheadline:
             'ACTERRA connects high school and international students to complete technology, language, and leadership missions inside one mentor-verified digital passport',
         ctaPrimary: 'Start Expedition',

@@ -122,12 +122,12 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                     <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-surface-bg to-transparent" />
                 </div>
 
-                <div className="relative mx-auto max-w-6xl px-4 pt-12 pb-10 sm:px-6 md:pt-20 md:pb-12">
-                    <div className="animate-hero-rise max-w-2xl">
-                        <h1 className="font-display text-4xl leading-[1.06] font-medium tracking-[-0.025em] text-brand-navy sm:text-5xl lg:text-[54px]">
+                <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-24">
+                    <div className="animate-hero-rise max-w-3xl">
+                        <h1 className="font-display text-3xl leading-[1.08] font-medium tracking-[-0.02em] text-brand-navy sm:text-5xl lg:text-[50px]">
                             {t.home.headline}
                         </h1>
-                        <p className="mt-5 max-w-[36rem] text-base leading-7 text-ink-body sm:text-lg">
+                        <p className="mt-5 max-w-[34rem] text-base leading-7 text-ink-body sm:text-lg">
                             {t.home.subheadline}
                         </p>
 
@@ -172,7 +172,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                     </div>
 
                     {/* Mobile editorial illustration stacked cleanly after actions */}
-                    <div className="mt-6 overflow-hidden rounded-xl border border-border-hairline bg-surface-bg md:hidden">
+                    <div className="mt-8 overflow-hidden rounded-xl border border-border-hairline bg-surface-bg md:hidden">
                         <img
                             src="/images/hero-expedition.jpg"
                             alt={heroAlt}
@@ -182,84 +182,87 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                             className="h-44 w-full object-cover object-right"
                         />
                     </div>
+                </div>
+            </section>
 
-                    {/* Rising Hinged Split-Flap Telemetry Strip */}
-                    <div className="mt-10 overflow-hidden rounded-2xl border border-brand-navy bg-flap-bg text-flap-text md:mt-16">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
-                            <div className="flex items-center gap-3">
-                                <span className="font-display text-sm font-medium text-white">
-                                    {t.home.liveBoardTitle}
-                                </span>
-                                <span className="rounded-md bg-flap-tile px-2 py-0.5 text-xs font-medium text-accent-amber">
-                                    {t.home.cohortBadge}
-                                </span>
-                            </div>
-                            <span className="font-mono text-xs text-flap-muted">ID · JP · MY · SG · AU · PH</span>
+            {/* Live Hinged Split-Flap Telemetry Section (separated from opening hero for 3-second clarity) */}
+            <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+                <div className="overflow-hidden rounded-2xl border border-brand-navy bg-flap-bg text-flap-text">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
+                        <div className="flex items-center gap-3">
+                            <h2 className="font-display text-sm font-medium text-white">
+                                {t.home.liveBoardTitle}
+                            </h2>
+                            <span className="rounded-md bg-flap-tile px-2 py-0.5 text-xs font-medium text-accent-amber">
+                                {t.home.cohortBadge}
+                            </span>
                         </div>
+                        <span className="font-mono text-xs text-flap-muted">ID · JP · MY · SG · AU · PH</span>
+                    </div>
 
-                        <div className="grid grid-cols-2 gap-px bg-white/10 lg:grid-cols-4">
-                            {telemetry.map((item) => (
-                                <div key={item.label} className="bg-flap-bg px-5 py-4">
-                                    <div className="flap-tile inline-flex rounded-md bg-flap-tile px-3 py-1 font-mono text-2xl font-medium text-white tabular-nums sm:text-3xl">
-                                        {item.value}
-                                    </div>
-                                    <p className="mt-2 text-xs text-flap-muted">{item.label}</p>
+                    <div className="grid grid-cols-2 gap-px bg-white/10 lg:grid-cols-4">
+                        {telemetry.map((item) => (
+                            <div key={item.label} className="bg-flap-bg px-5 py-4">
+                                <div className="flap-tile inline-flex rounded-md bg-flap-tile px-3 py-1 font-mono text-2xl font-medium text-white tabular-nums sm:text-3xl">
+                                    {item.value}
                                 </div>
-                            ))}
-                        </div>
+                                <p className="mt-2 text-xs text-flap-muted">{item.label}</p>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </section>
 
-            {/* Three Student Impact Pillars — Expedition Route Directory */}
+            {/* Three Student Impact Pillars — Asymmetric Split Route Directory */}
             <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-                <div className="max-w-2xl">
-                    <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
-                        {t.home.pillarsTitle}
-                    </h2>
-                    <p className="mt-2 text-sm leading-6 text-ink-muted sm:text-base">{t.home.pillarsDesc}</p>
-                </div>
+                <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+                    <div className="lg:col-span-4">
+                        <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
+                            {t.home.pillarsTitle}
+                        </h2>
+                        <p className="mt-3 text-sm leading-6 text-ink-muted sm:text-base">{t.home.pillarsDesc}</p>
+                    </div>
 
-                <div className="mt-6 divide-y divide-border-hairline overflow-hidden rounded-xl border border-border-hairline bg-surface-card">
-                    {pillars.map((pillar) => {
-                        const Icon = pillar.icon;
-                        return (
-                            <Link
-                                key={pillar.key}
-                                href={pillar.href}
-                                className="group grid gap-4 p-5 transition-colors duration-150 hover:bg-surface-bg/70 sm:p-6 md:grid-cols-12 md:items-center"
-                            >
-                                <div className="flex items-center gap-3 md:col-span-4">
-                                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-brand-navy">
-                                        <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                                    </span>
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <span
-                                                className={`h-2 w-2 shrink-0 rounded-full ${pillar.dotClass}`}
-                                                aria-hidden="true"
-                                            />
-                                            <h3 className="font-display text-base font-semibold text-brand-navy group-hover:text-brand-blue">
-                                                {pillar.title}
-                                            </h3>
-                                        </div>
-                                        <span className="font-mono text-xs text-ink-muted tabular-nums">
-                                            {pillar.routeCode} · {pillar.count} {t.home.missionsCountSuffix}
+                    <div className="divide-y divide-border-hairline overflow-hidden rounded-xl border border-border-hairline bg-surface-card lg:col-span-8">
+                        {pillars.map((pillar) => {
+                            const Icon = pillar.icon;
+                            return (
+                                <Link
+                                    key={pillar.key}
+                                    href={pillar.href}
+                                    className="group flex flex-col justify-between gap-4 p-5 transition-colors duration-150 hover:bg-surface-bg/70 sm:flex-row sm:items-center sm:p-6"
+                                >
+                                    <div className="flex items-start gap-3">
+                                        <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-brand-navy">
+                                            <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                         </span>
+                                        <div>
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span
+                                                    className={`h-2 w-2 shrink-0 rounded-full ${pillar.dotClass}`}
+                                                    aria-hidden="true"
+                                                />
+                                                <h3 className="font-display text-base font-semibold text-brand-navy group-hover:text-brand-blue">
+                                                    {pillar.title}
+                                                </h3>
+                                                <span className="font-mono text-xs text-ink-muted tabular-nums">
+                                                    {pillar.count} {t.home.missionsCountSuffix}
+                                                </span>
+                                            </div>
+                                            <p className="mt-1.5 max-w-lg text-sm leading-6 text-ink-muted">
+                                                {pillar.desc}
+                                            </p>
+                                        </div>
                                     </div>
-                                </div>
 
-                                <p className="text-sm leading-6 text-ink-muted md:col-span-5">{pillar.desc}</p>
-
-                                <div className="flex items-center md:col-span-3 md:justify-end">
-                                    <span className="inline-flex items-center gap-2 text-sm font-medium text-brand-blue group-hover:underline">
+                                    <span className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-brand-blue group-hover:underline">
                                         {pillar.cta}
                                         <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                     </span>
-                                </div>
-                            </Link>
-                        );
-                    })}
+                                </Link>
+                            );
+                        })}
+                    </div>
                 </div>
             </section>
 
@@ -352,7 +355,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                 </section>
             )}
 
-            {/* 5-Step Connected Expedition Itinerary */}
+            {/* 5-Step Connected Expedition Itinerary (no decorative 01/02 ordinals) */}
             <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
                 <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy">
                     {t.home.howItWorksTitle}
@@ -360,8 +363,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                 <ol className="mt-6 grid divide-y divide-border-hairline overflow-hidden rounded-xl border border-border-hairline bg-surface-card lg:grid-cols-5 lg:divide-x lg:divide-y-0">
                     {journeySteps.map((item) => (
                         <li key={item.step} className="p-5">
-                            <span className="font-mono text-xs text-ink-muted tabular-nums">{item.step}</span>
-                            <h3 className="mt-2 font-display text-base font-semibold text-brand-navy">{item.title}</h3>
+                            <h3 className="font-display text-base font-semibold text-brand-navy">{item.title}</h3>
                             <p className="mt-2 text-xs leading-5 text-ink-muted">{item.desc}</p>
                         </li>
                     ))}
