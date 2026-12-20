@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
+use App\Models\Mission;
+use App\Models\PassportStamp;
+use App\Models\Submission;
+use App\Models\Team;
+use App\Models\User;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class DashboardController extends Controller
+{
+    public function index(): Response
+    {
+        $fastestTeam = Team::orderByDesc('points_last_7d')->first();
+
+        $pendingSubmissions = Submission::query()
+            ->where('status', 'submitted')
+            ->with(['participation.user:id,name,school_name,country_code,explorer_code', 'participation.mission:id,slug,code,category,title_id,title_en,points,stamp_code'])
+            ->latest()
+            ->get()
+            ->map(fn (Submission $s) => [
+                'id' => $s->id,
+                'reflection_text' => $s->reflection_text,
+                'evidence_url' => $s->evidence_url,
+                'attachment_path' => $s->attachment_path ? '/storage/'.$s->attachment_path : null,
+                'created_at' => $s->created_at?->toIso8601String(),
+                'explorer' => [
+                    'name' => $s->participation->user->name,
+                    'school_name' => $s->participation->user->school_name,
+                    'country_code' => $s->participation->user->country_code,
+                    'explorer_code' => $s->participation->user->explorer_code,
+                ],
+                'mission' => [
+                    'code' => $s->participation->mission->code,
+                    'slug' => $s->participation->mission->slug,
+                    'category' => $s->participation->mission->category,
+                    'title_id' => $s->participation->mission->title_id,
+                    'title_en' => $s->participation->mission->title_en,
+                    'points' => $s->participation->mission->points,
+                    'stamp_code' => $s->participation->mission->stamp_code,
+                ],
+            ]);
+
+        $popularMissions = Mission::query()
+            ->withCount(['participations', 'stamps'])
+            ->orderByDesc('participations_count')
+            ->take(6)
+            ->get()
+            ->map(fn (Mission $m) => [
+                'id' => $m->id,
+                'code' => $m->code,
+                'slug' => $m->slug,
+                'category' => $m->category,
+                'title_id' => $m->title_id,
+                'title_en' => $m->title_en,
+                'participations_count' => $m->participations_count,
+                'stamps_count' => $m->stamps_count,
+            ]);
+
+        $allMissions = Mission::query()
+            ->withCount('participations')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (Mission $m) => [
+                'id' => $m->id,
+                'code' => $m->code,
+                'slug' => $m->slug,
+                'category' => $m->category,
+                'difficulty' => $m->difficulty,
+                'estimated_minutes' => $m->estimated_minutes,
+                'points' => $m->points,
+                'verification_mode' => $m->verification_mode,
+                'title_id' => $m->title_id,
+                'title_en' => $m->title_en,
+                'status' => $m->status,
+                'participations_count' => $m->participations_count,
+            ]);
+
+        $logs = ActivityLog::query()
+            ->with('actor:id,name,role')
+            ->latest()
+            ->take(10)
+            ->get()
+            ->map(fn (ActivityLog $log) => [
+                'id' => $log->id,
+                'action' => $log->action,
+                'actor_name' => $log->actor?->name ?? 'System',
+                'meta' => $log->meta_json ?? [],
+                'created_at' => $log->created_at?->toIso8601String(),
+            ]);
+
+        return Inertia::render('Admin/Dashboard', [
+            'kpis' => [
+                'activeExplorers' => User::where('role', '!=', 'admin')->count(),
+                'pendingReviews' => $pendingSubmissions->count(),
+                'verifiedStamps' => PassportStamp::count(),
+                'fastestTeamName' => $fastestTeam?->name ?? '-',
+                'fastestTeamGrowth' => $fastestTeam?->points_last_7d ?? 0,
+            ],
+            'pendingSubmissions' => $pendingSubmissions,
+            'popularMissions' => $popularMissions,
+            'allMissions' => $allMissions,
+            'logs' => $logs,
+        ]);
+    }
+}

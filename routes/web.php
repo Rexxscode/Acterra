@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\AboutController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\MissionController as AdminMissionController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DemoAuthController;
 use App\Http\Controllers\HomeController;
@@ -50,4 +53,12 @@ Route::middleware('auth')->group(function (): void {
 
     Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
     Route::post('/teams/{team:slug}/join', [TeamController::class, 'join'])->name('teams.join');
+});
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::post('/reviews/{submission}', [AdminReviewController::class, 'review'])->name('reviews.decide');
+    Route::post('/missions', [AdminMissionController::class, 'store'])->name('missions.store');
+    Route::patch('/missions/{mission}/toggle-status', [AdminMissionController::class, 'toggleStatus'])
+        ->name('missions.toggle');
 });

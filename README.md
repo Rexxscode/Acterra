@@ -1,58 +1,107 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ACTERRA — Make Actions Matter
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Global Student Impact Passport** built for the **Web Design and Development Competition — IDN International Festival 2026** (*"Young Innovators, Global Explorers"* — Technology · Language · Leadership).
 
-## About Laravel
+> **Full Product Requirements & Architecture Contract:** see [`docs/PRD.md`](docs/PRD.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Why ACTERRA?
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Student clubs, social actions, and language exchanges often disappear inside group chats with no verifiable record. Meanwhile, shallow *Points–Badges–Leaderboard* apps can trigger click-farming and demotivate new squads.
 
-## Learning Laravel
+**ACTERRA** solves three core student challenges in one cohesive web application:
+1. **Discovery Gap → Expedition Compass & Mission Catalog:** 12 curated bilingual missions across **Technology**, **Language**, and **Leadership** with search, pillar/difficulty/verification filters, duration estimates, and onboarding recommendations.
+2. **Cross-Cultural Friction → Full ID/EN Localization & Language Hub:** 18 interactive **Phrase & Culture Cards** with Web Speech API pronunciation, contextual **Culture Tips**, mastery tracking, and a 3-question cultural quiz.
+3. **Credibility Gap → Impact Over Points & Digital Passport:** **Dual-Track Verification** (instant standard stamps for practice missions, mentor-reviewed **Verified Gold Stamps** for impact missions), an interactive **Impact Passport** booklet with custom SVG ink stamps + MRZ strip + printable summary card, and a **Cross-School Teams Board** featuring both **Top Impact Points** and **Fastest Growing (7 Days)**.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Tech Stack
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Layer | Technology |
+|---|---|
+| Backend | Laravel 13 (PHP 8.3+), Modular Actions & Policies |
+| Bridge | Inertia.js v3 (`inertia-laravel ^3.8` & `@inertiajs/react ^3.12`) |
+| Frontend | React 19, TypeScript (strict), Tailwind CSS v4, Radix UI (`shadcn/ui` conventions), Lucide React |
+| Fonts | `Manrope`, `Inter`, `JetBrains Mono` (bundled via `laravel-vite-plugin` Bunny fonts) |
+| Database | PostgreSQL (Production) / SQLite (Local Development & Testing) |
+| Offline & A11y | Service Worker (`public/sw.js`), Web Manifest, `localStorage` auto-save drafts, WCAG 2.1 AA contrast & keyboard navigation |
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Quick Demo Accounts (1-Click Judge Switcher)
+
+Use the **Judge Demo Mode** floating button (bottom-right) or `/login` to test all roles instantly without registration:
+
+| Account | Email | Password | Role | Highlights |
+|---|---|---|---|---|
+| **Raka Pratama** (SMAN 3 Bandung, ID) | `raka@acterra.demo` | `acterra2026` | `team_leader` | 3 stamps (2 standard + 1 Gold), 1 pending submission, member of *Nusantara Bridges* |
+| **Aiko Tanaka** (Osaka Senior High, JP) | `aiko@acterra.demo` | `acterra2026` | `explorer` | English default UI, 3 stamps, 1 pending submission, member of *Pacific Young Builders* |
+| **Bu Sari Wijaya** (Coordinator, ID) | `mentor@acterra.demo` | `acterra2026` | `admin` | Access to `/admin` Mentor Tower with 3 pending evidence submissions ready to approve |
+
+---
+
+## Local Setup
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/Rexxscode/Acterra.git
+cd Acterra
 
-php artisan boost:install
+composer install
+npm install
+
+cp .env.example .env
+php artisan key:generate
+php artisan storage:link
+
+# Local SQLite quick start (or configure DB_CONNECTION=pgsql in .env for PostgreSQL)
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+php artisan migrate:fresh --seed
+
+# Build assets & start servers
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Verification Commands
 
-## Contributing
+```bash
+npm run typecheck   # Strict TypeScript check
+npm run build       # Production Vite + Tailwind v4 bundle
+php artisan test    # Automated PHPUnit feature tests (RBAC, instant & review stamps, teams, language hub)
+php vendor/bin/pint --test
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Project Structure
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```text
+Acterra/
+├── docs/PRD.md                  # Complete PRD v2.1 & FE-BE contract
+├── app/
+│   ├── Actions/                 # Transactional business logic (CompleteOrSubmitMission, ReviewSubmission, JoinOrCreateTeam)
+│   ├── Http/
+│   │   ├── Controllers/         # Thin Inertia controllers (+ Admin/*)
+│   │   ├── Middleware/          # HandleInertiaRequests, EnsureUserHasRole (RBAC)
+│   │   └── Requests/            # FormRequest validation (including file MIME/size checks)
+│   └── Models/                  # Eloquent models with Laravel 13 PHP attributes
+├── database/
+│   ├── migrations/              # PostgreSQL & SQLite compatible schema
+│   └── seeders/                 # MissionSeeder (12), PhraseCardSeeder (18), CommunitySeeder (6 teams, 18 users)
+├── resources/js/
+│   ├── components/              # ui/, passport/ (InkStamp, StampModal), missions/ (MissionTicketCard)
+│   ├── hooks/                   # useOnlineStatus, useOfflineDraft, useSpeech
+│   ├── i18n/                    # Full ID & EN dictionaries + useT()
+│   ├── layouts/                 # AppLayout (Desktop + 5-tab Mobile bottom nav + Offline banner + Demo switcher)
+│   ├── pages/                   # Home, About, Auth/*, Onboarding, Missions/*, Passport, LanguageHub, Teams/*, Admin
+│   └── types/models.ts          # Shared TypeScript interfaces
+└── tests/Feature/               # End-to-end feature test suite
+```
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## AI Assistance Disclosure
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+In accordance with the IDN International Festival 2026 guidelines, AI coding and strategy tools were used to assist with research synthesis, PRD structuring, boilerplate scaffolding, and code review. All architectural decisions, copy validation, testing, and final curation are reviewed and owned by the team.
