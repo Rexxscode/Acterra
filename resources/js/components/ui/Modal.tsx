@@ -1,6 +1,7 @@
 import { Dialog as RadixDialog } from 'radix-ui';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useT } from '@/i18n/useT';
 import { cn } from '@/lib/utils';
 
 interface ModalProps {
@@ -13,17 +14,19 @@ interface ModalProps {
 }
 
 export function Modal({ open, onOpenChange, title, description, children, className }: ModalProps) {
+    const { t } = useT();
+
     return (
         <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
             <RadixDialog.Portal>
-                <RadixDialog.Overlay className="fixed inset-0 z-50 bg-brand-navy/55 backdrop-blur-[2px]" />
+                <RadixDialog.Overlay className="no-print fixed inset-0 z-50 bg-brand-navy/55 backdrop-blur-[2px]" />
                 <RadixDialog.Content
                     className={cn(
-                        'fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border-hairline bg-surface-card p-6 shadow-xl focus:outline-none',
+                        'fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-surface-card p-6 shadow-2xl focus:outline-none',
                         className,
                     )}
                 >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="no-print flex items-start justify-between gap-4">
                         <div>
                             <RadixDialog.Title className="font-display text-lg font-extrabold text-brand-navy">
                                 {title}
@@ -35,8 +38,8 @@ export function Modal({ open, onOpenChange, title, description, children, classN
                             )}
                         </div>
                         <RadixDialog.Close
-                            aria-label="Close"
-                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-secondary hover:text-brand-navy cursor-pointer"
+                            aria-label={t.common.close}
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-secondary hover:text-brand-navy cursor-pointer"
                         >
                             <X className="h-4 w-4" aria-hidden="true" />
                         </RadixDialog.Close>

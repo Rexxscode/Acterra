@@ -35,6 +35,34 @@ class JoinOrCreateTeamAction
         });
     }
 
+    public function leave(User $user): void
+    {
+        DB::transaction(function () use ($user): void {
+            if (! $user->team_id) {
+                return;
+            }
+
+            $previousTeamId = $user->team_id;
+            $teamName = Team::whereKey($previousTeamId)->value('name');
+
+            $user->update([
+                'team_id' => null,
+                'role' => $user->isAdmin() ? 'admin' : 'explorer',
+            ]);
+
+            ActivityLog::create([
+                'actor_id' => $user->id,
+                'action' => 'team.left',
+                'subject_type' => Team::class,
+                'subject_id' => $previousTeamId,
+                'meta_json' => [
+                    'explorer' => $user->name,
+                    'team' => $teamName,
+                ],
+            ]);
+        });
+    }
+
     public function create(User $user, string $name, string $descriptionId, string $descriptionEn): Team
     {
         return DB::transaction(function () use ($user, $name, $descriptionId, $descriptionEn): Team {

@@ -37,9 +37,11 @@ class ActerraFlowTest extends TestCase
     {
         $this->post('/locale', ['locale' => 'en'])->assertRedirect();
         $this->assertEquals('en', session('locale'));
+        $this->get('/')->assertStatus(200)->assertSee('<html lang="en"', false);
 
         $this->post('/locale', ['locale' => 'id'])->assertRedirect();
         $this->assertEquals('id', session('locale'));
+        $this->get('/')->assertStatus(200)->assertSee('<html lang="id"', false);
     }
 
     public function test_demo_switcher_authenticates_seeded_accounts_and_enforces_rbac(): void
@@ -129,6 +131,13 @@ class ActerraFlowTest extends TestCase
             ->post("/teams/{$targetTeam->slug}/join")
             ->assertRedirect();
         $this->assertEquals($targetTeam->id, $explorer->fresh()->team_id);
+
+        $this->actingAs($explorer)
+            ->delete('/teams/leave')
+            ->assertRedirect();
+        $this->assertNull($explorer->fresh()->team_id);
+
+        $this->get('/missions?max_time=20')->assertStatus(200);
 
         $this->actingAs($explorer)
             ->post("/language-hub/{$card->id}/master")

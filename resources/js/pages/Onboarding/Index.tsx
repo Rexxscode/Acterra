@@ -1,4 +1,4 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Check, Compass, Cpu, Languages } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -67,17 +67,22 @@ export default function Onboarding() {
                             <span className="block text-sm font-semibold text-brand-navy">
                                 {t.onboarding.languageLabel}
                             </span>
-                            <div className="mt-2 grid grid-cols-2 gap-3">
+                            <div
+                                role="group"
+                                aria-label={t.onboarding.languageLabel}
+                                className="mt-2 grid grid-cols-2 gap-3"
+                            >
                                 {(['id', 'en'] as const).map((lang) => (
                                     <button
                                         key={lang}
                                         type="button"
+                                        aria-pressed={data.locale === lang}
                                         onClick={() => setData('locale', lang)}
                                         className={cn(
-                                            'rounded-lg border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer',
+                                            'min-h-[44px] rounded-lg border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer',
                                             data.locale === lang
-                                                ? 'border-brand-blue bg-blue-50 text-brand-blue'
-                                                : 'border-border-hairline bg-white text-ink-body hover:bg-muted',
+                                                ? 'border-brand-blue bg-info-soft text-brand-blue'
+                                                : 'border-border-hairline bg-surface-card text-ink-body hover:bg-muted',
                                         )}
                                     >
                                         {lang === 'id' ? 'Bahasa Indonesia (ID)' : 'English (EN)'}
@@ -95,10 +100,16 @@ export default function Onboarding() {
                                     id="school_name"
                                     type="text"
                                     required
+                                    aria-invalid={Boolean(errors.school_name)}
                                     value={data.school_name}
                                     onChange={(e) => setData('school_name', e.target.value)}
-                                    className="mt-1.5 w-full rounded-lg border border-input bg-white px-3 py-2 text-sm"
+                                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 py-2 text-sm"
                                 />
+                                {errors.school_name && (
+                                    <p role="alert" className="mt-1 text-xs font-medium text-destructive">
+                                        {errors.school_name}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label htmlFor="city" className="block text-sm font-semibold text-brand-navy">
@@ -108,10 +119,16 @@ export default function Onboarding() {
                                     id="city"
                                     type="text"
                                     required
+                                    aria-invalid={Boolean(errors.city)}
                                     value={data.city}
                                     onChange={(e) => setData('city', e.target.value)}
-                                    className="mt-1.5 w-full rounded-lg border border-input bg-white px-3 py-2 text-sm"
+                                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 py-2 text-sm"
                                 />
+                                {errors.city && (
+                                    <p role="alert" className="mt-1 text-xs font-medium text-destructive">
+                                        {errors.city}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label htmlFor="country_code" className="block text-sm font-semibold text-brand-navy">
@@ -121,7 +138,7 @@ export default function Onboarding() {
                                     id="country_code"
                                     value={data.country_code}
                                     onChange={(e) => setData('country_code', e.target.value)}
-                                    className="mt-1.5 w-full rounded-lg border border-input bg-white px-3 py-2 text-sm"
+                                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 py-2 text-sm"
                                 >
                                     <option value="ID">Indonesia</option>
                                     <option value="MY">Malaysia</option>
@@ -137,7 +154,11 @@ export default function Onboarding() {
                             <span className="block text-sm font-semibold text-brand-navy">
                                 {t.onboarding.interestsLabel}
                             </span>
-                            <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                            <div
+                                role="group"
+                                aria-label={t.onboarding.interestsLabel}
+                                className="mt-2 grid gap-3 sm:grid-cols-3"
+                            >
                                 {pillarOptions.map(({ key, label, icon: Icon }) => {
                                     const selected = data.interests.includes(key);
                                     return (
@@ -147,10 +168,10 @@ export default function Onboarding() {
                                             aria-pressed={selected}
                                             onClick={() => toggleInterest(key)}
                                             className={cn(
-                                                'flex items-center justify-between rounded-lg border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer',
+                                                'flex min-h-[44px] items-center justify-between rounded-lg border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer',
                                                 selected
                                                     ? 'border-brand-navy bg-brand-navy text-white'
-                                                    : 'border-border-hairline bg-white text-brand-navy hover:bg-muted',
+                                                    : 'border-border-hairline bg-surface-card text-brand-navy hover:bg-muted',
                                             )}
                                         >
                                             <span className="inline-flex items-center gap-2">
@@ -163,13 +184,26 @@ export default function Onboarding() {
                                 })}
                             </div>
                             {errors.interests && (
-                                <p className="mt-1 text-xs font-medium text-destructive">{errors.interests}</p>
+                                <p role="alert" className="mt-1 text-xs font-medium text-destructive">
+                                    {errors.interests}
+                                </p>
                             )}
                         </div>
 
-                        <Button type="submit" variant="primary" size="lg" className="w-full" disabled={processing}>
-                            {processing ? t.common.loading : t.onboarding.saveAndContinue}
-                        </Button>
+                        <div className="flex flex-col gap-3 sm:flex-row">
+                            <Button
+                                type="submit"
+                                variant="primary"
+                                size="lg"
+                                className="flex-1"
+                                disabled={processing}
+                            >
+                                {processing ? t.common.loading : t.onboarding.saveAndContinue}
+                            </Button>
+                            <Button asChild variant="outline" size="lg" className="sm:w-auto">
+                                <Link href="/missions">{t.onboarding.skipToMissions}</Link>
+                            </Button>
+                        </div>
                     </form>
                 </section>
             </div>

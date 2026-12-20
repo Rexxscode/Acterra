@@ -56,12 +56,24 @@ class HomeController extends Controller
             ? PhraseCard::skip(now()->dayOfYear % $totalCards)->first()
             : null;
 
+        $pillarCounts = Mission::query()
+            ->where('status', 'published')
+            ->selectRaw('category, COUNT(*) as aggregate')
+            ->groupBy('category')
+            ->pluck('aggregate', 'category')
+            ->all();
+
         return Inertia::render('Home', [
             'stats' => [
                 'explorers' => User::where('role', '!=', 'admin')->count(),
                 'stamps' => PassportStamp::count(),
                 'teams' => Team::count(),
                 'countries' => User::where('role', '!=', 'admin')->distinct('country_code')->count('country_code'),
+            ],
+            'pillarCounts' => [
+                'technology' => (int) ($pillarCounts['technology'] ?? 0),
+                'language' => (int) ($pillarCounts['language'] ?? 0),
+                'leadership' => (int) ($pillarCounts['leadership'] ?? 0),
             ],
             'featuredMissions' => $missionsPayload,
             'dailyPhrase' => $dailyPhrase,

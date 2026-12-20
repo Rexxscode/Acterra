@@ -1,9 +1,8 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Compass, RotateCcw, Search } from 'lucide-react';
+import { ArrowRight, Compass, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { MissionTicketCard } from '@/components/missions/MissionTicketCard';
 import { Button } from '@/components/ui/Button';
-import { CategoryBadge } from '@/components/ui/CategoryBadge';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
@@ -17,6 +16,7 @@ interface MissionsIndexProps {
         category: string;
         difficulty: string;
         mode: string;
+        max_time?: string;
     };
 }
 
@@ -24,6 +24,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
     const { auth } = usePage<SharedProps>().props;
     const { t, pick } = useT();
     const [searchText, setSearchText] = useState(filters.q);
+    const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
     useEffect(() => {
         setSearchText(filters.q);
@@ -49,15 +50,32 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
         if (merged.category) params.category = merged.category;
         if (merged.difficulty) params.difficulty = merged.difficulty;
         if (merged.mode) params.mode = merged.mode;
+        if (merged.max_time) params.max_time = merged.max_time;
 
         router.get('/missions', params, { preserveState: true, preserveScroll: true, replace: true });
     };
 
-    const hasActiveFilters = Boolean(filters.q || filters.category || filters.difficulty || filters.mode);
+    const resetAllFilters = () => {
+        setSearchText('');
+        router.get('/missions', {}, { preserveState: true, replace: true });
+    };
+
+    const currentMaxTime = filters.max_time ?? '';
+    const secondaryFilterCount =
+        (filters.difficulty ? 1 : 0) + (filters.mode ? 1 : 0) + (currentMaxTime ? 1 : 0);
+    const hasActiveFilters = Boolean(
+        filters.q || filters.category || filters.difficulty || filters.mode || currentMaxTime,
+    );
 
     const categories: Array<'' | MissionCategory> = ['', 'technology', 'language', 'leadership'];
     const difficulties: Array<'' | MissionDifficulty> = ['', 'beginner', 'intermediate', 'advanced'];
     const modes: Array<'' | VerificationMode> = ['', 'instant', 'admin_review'];
+    const durations: Array<{ value: string; label: string }> = [
+        { value: '', label: t.common.all },
+        { value: '20', label: t.missions.durationUnder20 },
+        { value: '45', label: t.missions.durationUnder45 },
+        { value: '60', label: t.missions.durationUnder60 },
+    ];
 
     return (
         <AppLayout>
@@ -69,22 +87,26 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                         <h1 className="font-display text-3xl font-extrabold text-brand-navy">{t.missions.title}</h1>
                         <p className="mt-1.5 text-sm text-ink-muted">{t.missions.subtitle}</p>
                     </div>
-                    <div className="font-mono text-xs font-semibold text-ink-muted tabular-nums">
+                    <div
+                        role="status"
+                        aria-live="polite"
+                        className="font-mono text-xs font-semibold text-ink-muted tabular-nums"
+                    >
                         {missions.length} {t.nav.missions.toLowerCase()}
                     </div>
                 </header>
 
-                {/* Expedition Compass Recommendation Strip */}
+                {/* Compact Expedition Compass Strip (hairline divided, zero nested cards) */}
                 {auth.user && compassMissions.length > 0 && !hasActiveFilters && (
-                    <section className="mt-6 rounded-xl border border-brand-navy/15 bg-brand-navy p-5 text-white sm:p-6">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
+                    <section className="mt-6 overflow-hidden rounded-xl bg-brand-navy text-white">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
                             <div className="flex items-center gap-2.5">
-                                <Compass className="h-5 w-5 text-accent-amber" aria-hidden="true" />
+                                <Compass className="h-5 w-5 shrink-0 text-accent-amber" aria-hidden="true" />
                                 <div>
                                     <h2 className="font-display text-base font-extrabold text-white">
                                         {t.missions.compassBannerTitle}
                                     </h2>
-                                    <p className="text-xs text-slate-300">
+                                    <p className="text-xs text-flap-muted">
                                         {t.missions.compassBannerSub}{' '}
                                         {auth.user.interests.map((c) => t.categories[c]).join(' · ')}
                                     </p>
@@ -92,33 +114,34 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                             </div>
                             <Link
                                 href="/onboarding"
-                                className="inline-flex min-h-[44px] items-center rounded-lg px-2 text-xs font-semibold text-accent-amber hover:underline md:min-h-[32px]"
+                                className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-accent-amber hover:underline md:min-h-[32px]"
                             >
-                                {t.onboarding.title} →
+                                {t.onboarding.title}
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
                         </div>
 
-                        <div className="mt-4 grid gap-3 md:grid-cols-3">
+                        <div className="grid divide-y divide-white/10 md:grid-cols-3 md:divide-x md:divide-y-0">
                             {compassMissions.map((m) => (
                                 <Link
                                     key={m.id}
                                     href={`/missions/${m.slug}`}
-                                    className="flex flex-col justify-between rounded-lg border border-white/15 bg-white/8 p-4 transition-colors hover:bg-white/15"
+                                    className="flex flex-col justify-between px-5 py-4 transition-colors hover:bg-white/10"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="font-mono text-[11px] font-semibold text-accent-amber">
+                                            <span className="font-mono text-xs font-semibold text-accent-amber">
                                                 {m.code}
                                             </span>
-                                            <span className="font-mono text-xs font-semibold text-emerald-300 tabular-nums">
+                                            <span className="font-mono text-xs font-semibold text-status-live tabular-nums">
                                                 +{m.points} {t.common.points}
                                             </span>
                                         </div>
-                                        <p className="mt-2 font-display text-sm font-bold text-white">
+                                        <p className="mt-1.5 font-display text-sm font-bold text-white">
                                             {pick(m.title_id, m.title_en)}
                                         </p>
                                     </div>
-                                    <div className="mt-3 flex items-center justify-between text-[11px] text-slate-300">
+                                    <div className="mt-2.5 flex items-center justify-between text-xs text-flap-muted">
                                         <span>{t.difficulties[m.difficulty]}</span>
                                         <span className="font-mono tabular-nums">
                                             {m.estimated_minutes} {t.common.minutes}
@@ -130,12 +153,12 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                     </section>
                 )}
 
-                {/* Search & Filters */}
+                {/* Search & Progressive-Disclosure Filters */}
                 <section
-                    aria-label="Mission filters"
+                    aria-label={t.missions.filtersLabel}
                     className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5"
                 >
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="relative flex-1">
                             <Search
                                 className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
@@ -151,45 +174,79 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                             />
                         </div>
 
-                        {hasActiveFilters && (
+                        <div className="flex items-center gap-2">
                             <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                onClick={() => {
-                                    setSearchText('');
-                                    router.get('/missions', {}, { preserveState: true, replace: true });
-                                }}
+                                aria-expanded={mobileFiltersOpen}
+                                aria-controls="secondary-mission-filters"
+                                onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                                className="min-h-[44px] flex-1 sm:flex-none md:hidden"
                             >
-                                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                                {t.missions.resetFilters}
+                                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                                {t.missions.filtersButton}
+                                {secondaryFilterCount > 0 && (
+                                    <span className="rounded-full bg-brand-navy px-1.5 py-0.5 font-mono text-xs text-white">
+                                        {secondaryFilterCount}
+                                    </span>
+                                )}
                             </Button>
-                        )}
+
+                            {hasActiveFilters && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={resetAllFilters}
+                                    className="min-h-[44px] md:min-h-[38px]"
+                                >
+                                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                                    {t.missions.resetFilters}
+                                </Button>
+                            )}
+                        </div>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border-hairline pt-4">
-                        {/* Category Pills */}
-                        <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="mr-1 text-xs font-semibold text-ink-muted">{t.missions.filterCategory}:</span>
-                            {categories.map((cat) => (
-                                <button
-                                    key={cat || 'all-cat'}
-                                    type="button"
-                                    onClick={() => applyFilter({ category: cat })}
-                                    className={cn(
-                                        'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
-                                        filters.category === cat
-                                            ? 'bg-brand-navy text-white'
-                                            : 'bg-muted text-ink-body hover:bg-secondary',
-                                    )}
-                                >
-                                    {cat ? t.categories[cat] : t.common.all}
-                                </button>
-                            ))}
-                        </div>
+                    {/* Primary Pillar Row — always visible */}
+                    <div
+                        role="group"
+                        aria-label={t.missions.filterCategory}
+                        className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border-hairline pt-4"
+                    >
+                        <span className="mr-1 text-xs font-semibold text-ink-muted">{t.missions.filterCategory}:</span>
+                        {categories.map((cat) => (
+                            <button
+                                key={cat || 'all-cat'}
+                                type="button"
+                                aria-pressed={filters.category === cat}
+                                onClick={() => applyFilter({ category: cat })}
+                                className={cn(
+                                    'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
+                                    filters.category === cat
+                                        ? 'bg-brand-navy text-white'
+                                        : 'bg-muted text-ink-body hover:bg-secondary',
+                                )}
+                            >
+                                {cat ? t.categories[cat] : t.common.all}
+                            </button>
+                        ))}
+                    </div>
 
+                    {/* Secondary Filters (collapsed on mobile by default to eliminate 416px filter wall) */}
+                    <div
+                        id="secondary-mission-filters"
+                        className={cn(
+                            'mt-3 flex-wrap items-center gap-x-6 gap-y-3 border-t border-border-hairline pt-3',
+                            mobileFiltersOpen ? 'flex' : 'hidden md:flex',
+                        )}
+                    >
                         {/* Difficulty Pills */}
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div
+                            role="group"
+                            aria-label={t.missions.filterDifficulty}
+                            className="flex flex-wrap items-center gap-1.5"
+                        >
                             <span className="mr-1 text-xs font-semibold text-ink-muted">
                                 {t.missions.filterDifficulty}:
                             </span>
@@ -197,11 +254,12 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                 <button
                                     key={diff || 'all-diff'}
                                     type="button"
+                                    aria-pressed={filters.difficulty === diff}
                                     onClick={() => applyFilter({ difficulty: diff })}
                                     className={cn(
                                         'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
                                         filters.difficulty === diff
-                                            ? 'bg-brand-blue text-white'
+                                            ? 'bg-brand-navy text-white'
                                             : 'bg-muted text-ink-body hover:bg-secondary',
                                     )}
                                 >
@@ -210,18 +268,50 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                             ))}
                         </div>
 
+                        {/* Duration Pills (FR-02) */}
+                        <div
+                            role="group"
+                            aria-label={t.missions.filterDuration}
+                            className="flex flex-wrap items-center gap-1.5"
+                        >
+                            <span className="mr-1 text-xs font-semibold text-ink-muted">
+                                {t.missions.filterDuration}:
+                            </span>
+                            {durations.map((dur) => (
+                                <button
+                                    key={dur.value || 'all-dur'}
+                                    type="button"
+                                    aria-pressed={currentMaxTime === dur.value}
+                                    onClick={() => applyFilter({ max_time: dur.value })}
+                                    className={cn(
+                                        'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
+                                        currentMaxTime === dur.value
+                                            ? 'bg-brand-navy text-white'
+                                            : 'bg-muted text-ink-body hover:bg-secondary',
+                                    )}
+                                >
+                                    {dur.label}
+                                </button>
+                            ))}
+                        </div>
+
                         {/* Verification Mode Pills */}
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div
+                            role="group"
+                            aria-label={t.missions.filterMode}
+                            className="flex flex-wrap items-center gap-1.5"
+                        >
                             <span className="mr-1 text-xs font-semibold text-ink-muted">{t.missions.filterMode}:</span>
                             {modes.map((mode) => (
                                 <button
                                     key={mode || 'all-mode'}
                                     type="button"
+                                    aria-pressed={filters.mode === mode}
                                     onClick={() => applyFilter({ mode })}
                                     className={cn(
                                         'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
                                         filters.mode === mode
-                                            ? 'bg-accent-amber text-brand-navy'
+                                            ? 'bg-brand-navy text-white'
                                             : 'bg-muted text-ink-body hover:bg-secondary',
                                     )}
                                 >
@@ -233,24 +323,32 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                 </button>
                             ))}
                         </div>
+
+                        <p className="w-full text-xs text-ink-muted">{t.missions.modeLegend}</p>
                     </div>
                 </section>
 
-                {/* Mission Ticket List */}
-                <section className="mt-6 flex flex-col gap-4" aria-label="Mission list">
+                {/* Mission Ticket List — explicit h2 prevents skipped-heading h1->h3 */}
+                <section className="mt-6 flex flex-col gap-4" aria-labelledby="mission-list-heading">
+                    <h2 id="mission-list-heading" className="sr-only">
+                        {t.missions.listHeading}
+                    </h2>
                     {missions.length === 0 ? (
                         <div className="rounded-xl border border-border-hairline bg-surface-card p-10 text-center">
                             <p className="text-sm font-medium text-ink-muted">{t.missions.emptyState}</p>
+                            {hasActiveFilters && (
+                                <div className="mt-4">
+                                    <Button type="button" variant="outline" size="sm" onClick={resetAllFilters}>
+                                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                                        {t.missions.resetFilters}
+                                    </Button>
+                                </div>
+                            )}
                         </div>
                     ) : (
                         missions.map((mission) => <MissionTicketCard key={mission.id} mission={mission} />)
                     )}
                 </section>
-
-                {/* Hidden helper to ensure CategoryBadge tree-shaking stays clean */}
-                <div className="sr-only">
-                    <CategoryBadge category="technology" />
-                </div>
             </div>
         </AppLayout>
     );

@@ -53,6 +53,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
     Route::post('/teams/{team:slug}/join', [TeamController::class, 'join'])->name('teams.join');
+    Route::delete('/teams/leave', [TeamController::class, 'leave'])->name('teams.leave');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {

@@ -2,21 +2,25 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     AlertCircle,
     ArrowLeft,
+    ArrowRight,
     CheckCircle2,
     Clock,
     ExternalLink,
     FileCheck2,
+    Info,
     Save,
     ShieldCheck,
     Upload,
+    X,
     Zap,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { CategoryBadge } from '@/components/ui/CategoryBadge';
 import { useOfflineDraft } from '@/hooks/useOfflineDraft';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
@@ -27,17 +31,90 @@ interface MissionShowProps {
     participation: Participation | null;
 }
 
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+
 export default function MissionShow({ mission, participation }: MissionShowProps) {
     const { auth } = usePage<SharedProps>().props;
     const { t, pick } = useT();
+    const isOnline = useOnlineStatus();
 
+    const userId = auth.user?.id ?? 'guest';
     const steps = mission.steps ?? [];
     const serverStepIds = participation?.completed_step_ids ?? [];
-    const [completedStepIds, setCompletedStepIds] = useState<number[]>(serverStepIds);
+    const serverStepKey = serverStepIds.join(',');
+    const offlineStepsKey = `acterra_steps_u${userId}_${mission.slug}`;
+    const pendingSyncKey = `acterra_steps_pending_u${userId}_${mission.slug}`;
+
+    const [completedStepIds, setCompletedStepIds] = useState<number[]>(() => {
+        if (typeof window === 'undefined') {
+            return serverStepIds;
+        }
+        try {
+            const pendingRaw = window.localStorage.getItem(pendingSyncKey);
+            const pending: number[] = pendingRaw ? (JSON.parse(pendingRaw) as number[]) : [];
+            if (pending.length > 0) {
+                const cachedRaw = window.localStorage.getItem(offlineStepsKey);
+                if (cachedRaw) {
+                    return JSON.parse(cachedRaw) as number[];
+                }
+            }
+        } catch {
+            // Ignore storage errors
+        }
+        return serverStepIds;
+    });
+    const [pendingSyncSteps, setPendingSyncSteps] = useState<number[]>(() => {
+        if (typeof window === 'undefined') {
+            return [];
+        }
+        try {
+            const raw = window.localStorage.getItem(pendingSyncKey);
+            return raw ? (JSON.parse(raw) as number[]) : [];
+        } catch {
+            return [];
+        }
+    });
+    const [startingMission, setStartingMission] = useState(false);
+    const [fileSizeError, setFileSizeError] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     useEffect(() => {
-        setCompletedStepIds(participation?.completed_step_ids ?? []);
-    }, [participation?.id, JSON.stringify(participation?.completed_step_ids ?? [])]);
+        if (pendingSyncSteps.length === 0) {
+            setCompletedStepIds(serverStepIds);
+        }
+    }, [participation?.id, serverStepKey, pendingSyncSteps.length]);
+
+    // Auto-replay queued offline checklist toggles when connection returns
+    useEffect(() => {
+        if (!isOnline || pendingSyncSteps.length === 0 || !auth.user || !participation) {
+            return;
+        }
+        const nextStepId = pendingSyncSteps[0];
+        router.patch(
+            `/missions/${mission.slug}/steps`,
+            { step_id: nextStepId },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => {
+                    setPendingSyncSteps((prev) => {
+                        const remaining = prev.slice(1);
+                        try {
+                            if (remaining.length === 0) {
+                                window.localStorage.removeItem(pendingSyncKey);
+                                window.localStorage.removeItem(offlineStepsKey);
+                            } else {
+                                window.localStorage.setItem(pendingSyncKey, JSON.stringify(remaining));
+                            }
+                        } catch {
+                            // Ignore
+                        }
+                        return remaining;
+                    });
+                },
+            },
+        );
+    }, [isOnline, pendingSyncSteps, auth.user, participation, mission.slug, pendingSyncKey, offlineStepsKey]);
 
     const allStepsDone = steps.length > 0 && steps.every((s) => completedStepIds.includes(s.id));
     const isApproved = participation?.status === 'approved';
@@ -45,7 +122,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
     const isRevision = participation?.status === 'revision_requested';
     const canSubmit = Boolean(auth.user && participation && !isApproved && !isUnderReview);
 
-    const draftKey = `acterra_draft_${mission.slug}`;
+    const draftKey = `acterra_draft_u${userId}_${mission.slug}`;
     const { value: draft, setValue: setDraft, savedAt, clearDraft } = useOfflineDraft(draftKey, {
         reflection_text: participation?.latest_submission?.reflection_text ?? '',
         evidence_url: participation?.latest_submission?.evidence_url ?? '',
@@ -61,24 +138,106 @@ export default function MissionShow({ mission, participation }: MissionShowProps
         attachment: null,
     });
 
+    // Re-sync form values if account changes (e.g. Judge switching Demo accounts)
+    const prevDraftKeyRef = useRef(draftKey);
     useEffect(() => {
+        if (prevDraftKeyRef.current !== draftKey) {
+            prevDraftKeyRef.current = draftKey;
+            form.setData({
+                reflection_text: draft.reflection_text,
+                evidence_url: draft.evidence_url,
+                attachment: null,
+            });
+        }
+    }, [draftKey, draft.reflection_text, draft.evidence_url]);
+
+    const updateReflection = (nextVal: string) => {
+        form.setData('reflection_text', nextVal);
         setDraft({
-            reflection_text: form.data.reflection_text,
+            reflection_text: nextVal,
             evidence_url: form.data.evidence_url,
         });
-    }, [form.data.reflection_text, form.data.evidence_url]);
+    };
+
+    const updateEvidenceUrl = (nextVal: string) => {
+        form.setData('evidence_url', nextVal);
+        setDraft({
+            reflection_text: form.data.reflection_text,
+            evidence_url: nextVal,
+        });
+    };
+
+    const handleFileChange = (file: File | null) => {
+        if (file && file.size > MAX_ATTACHMENT_BYTES) {
+            setFileSizeError(t.missions.fileTooLarge);
+            form.setData('attachment', null);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+            return;
+        }
+        setFileSizeError(null);
+        form.setData('attachment', file);
+    };
+
+    const clearSelectedFile = () => {
+        setFileSizeError(null);
+        form.setData('attachment', null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+    };
+
+    const queueOfflineStep = (stepId: number, nextIds: number[]) => {
+        setPendingSyncSteps((prev) => {
+            const nextQueue = prev.includes(stepId) ? prev.filter((id) => id !== stepId) : [...prev, stepId];
+            try {
+                window.localStorage.setItem(offlineStepsKey, JSON.stringify(nextIds));
+                window.localStorage.setItem(pendingSyncKey, JSON.stringify(nextQueue));
+            } catch {
+                // Ignore
+            }
+            return nextQueue;
+        });
+    };
 
     const handleToggleStep = (stepId: number) => {
         if (!auth.user || isApproved || isUnderReview) {
             return;
         }
-        setCompletedStepIds((prev) =>
-            prev.includes(stepId) ? prev.filter((id) => id !== stepId) : [...prev, stepId],
-        );
+        const nextIds = completedStepIds.includes(stepId)
+            ? completedStepIds.filter((id) => id !== stepId)
+            : [...completedStepIds, stepId];
+
+        setCompletedStepIds(nextIds);
+
+        if (!isOnline) {
+            queueOfflineStep(stepId, nextIds);
+            return;
+        }
+
         router.patch(
             `/missions/${mission.slug}/steps`,
             { step_id: stepId },
-            { preserveScroll: true, preserveState: true },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onError: () => {
+                    queueOfflineStep(stepId, nextIds);
+                },
+            },
+        );
+    };
+
+    const handleStartMission = () => {
+        setStartingMission(true);
+        router.post(
+            `/missions/${mission.slug}/start`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setStartingMission(false),
+            },
         );
     };
 
@@ -91,6 +250,9 @@ export default function MissionShow({ mission, participation }: MissionShowProps
         });
     };
 
+    const progressPct = steps.length ? Math.round((completedStepIds.length / steps.length) * 100) : 0;
+    const reflectionLen = form.data.reflection_text.trim().length;
+
     return (
         <AppLayout>
             <Head title={pick(mission.title_id, mission.title_en)} />
@@ -98,14 +260,14 @@ export default function MissionShow({ mission, participation }: MissionShowProps
             <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10">
                 <Link
                     href="/missions"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand-navy"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand-navy"
                 >
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     {t.common.back} · {t.missions.title}
                 </Link>
 
                 {/* Mission Header Ticket */}
-                <section className="mt-4 overflow-hidden rounded-xl border border-border-hairline bg-surface-card">
+                <section className="mt-2 overflow-hidden rounded-xl border border-border-hairline bg-surface-card">
                     <div className="p-6 sm:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="flex flex-wrap items-center gap-2">
@@ -115,7 +277,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                             </div>
                             <div className="font-mono text-xl font-bold text-brand-navy tabular-nums">
                                 +{mission.points}{' '}
-                                <span className="text-xs font-medium text-ink-muted">{t.common.points}</span>
+                                <span className="font-sans text-xs font-medium text-ink-muted">{t.common.points}</span>
                             </div>
                         </div>
 
@@ -136,15 +298,19 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 {mission.verification_mode === 'admin_review' ? (
                                     <>
                                         <ShieldCheck className="h-4 w-4 text-accent-amber-ink" aria-hidden="true" />
-                                        <span className="text-accent-amber-ink">
-                                            {t.common.reviewMode} → {t.common.verifiedGold}
+                                        <span className="inline-flex items-center gap-1 text-accent-amber-ink">
+                                            {t.common.reviewMode}
+                                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                            {t.common.verifiedGold}
                                         </span>
                                     </>
                                 ) : (
                                     <>
                                         <Zap className="h-4 w-4 text-status-success-text" aria-hidden="true" />
-                                        <span className="text-status-success-text">
-                                            {t.common.instantMode} → {t.common.standardStamp}
+                                        <span className="inline-flex items-center gap-1 text-status-success-text">
+                                            {t.common.instantMode}
+                                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                            {t.common.standardStamp}
                                         </span>
                                     </>
                                 )}
@@ -162,7 +328,10 @@ export default function MissionShow({ mission, participation }: MissionShowProps
 
                 {/* Status Notices */}
                 {isApproved && (
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-status-success-soft px-5 py-4 text-sm font-medium text-status-success-text">
+                    <div
+                        role="status"
+                        className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-success-border bg-status-success-soft px-5 py-4 text-sm font-medium text-status-success-text"
+                    >
                         <span className="inline-flex items-center gap-2">
                             <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
                             {t.missions.approvedNotice}
@@ -174,16 +343,26 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                 )}
 
                 {isUnderReview && (
-                    <div className="mt-5 rounded-xl border border-amber-300 bg-accent-amber-soft px-5 py-4 text-sm font-medium text-accent-amber-ink">
-                        <p className="flex items-start gap-2">
+                    <div
+                        role="status"
+                        className="mt-5 rounded-xl border border-accent-amber/50 bg-accent-amber-soft px-5 py-4 text-sm text-accent-amber-ink"
+                    >
+                        <p className="flex items-start gap-2 font-medium">
                             <FileCheck2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                             <span>{t.missions.underReviewNotice}</span>
+                        </p>
+                        <p className="mt-2 flex items-start gap-1.5 border-t border-accent-amber-ink/15 pt-2 text-xs">
+                            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{t.missions.underReviewJudgeHint}</span>
                         </p>
                     </div>
                 )}
 
                 {isRevision && participation?.latest_submission?.reviewer_feedback && (
-                    <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-destructive">
+                    <div
+                        role="alert"
+                        className="mt-5 rounded-xl border border-status-danger-border bg-status-danger-soft px-5 py-4 text-sm text-destructive"
+                    >
                         <p className="flex items-center gap-2 font-bold">
                             <AlertCircle className="h-4 w-4" aria-hidden="true" />
                             {t.missions.mentorFeedbackTitle}
@@ -192,7 +371,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                     </div>
                 )}
 
-                {/* Action Steps Checklist */}
+                {/* Action Steps Checklist (flattened hairline list, zero nested cards) */}
                 <section className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <h2 className="font-display text-xl font-extrabold text-brand-navy">{t.missions.stepsTitle}</h2>
@@ -201,25 +380,33 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         </span>
                     </div>
 
-                    {/* Progress bar */}
-                    <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
+                    {/* GPU-composited progress bar */}
+                    <div
+                        role="progressbar"
+                        aria-label={t.missions.stepsTitle}
+                        aria-valuenow={progressPct}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted"
+                    >
                         <div
-                            className="h-full rounded-full bg-brand-blue transition-all duration-150"
-                            style={{
-                                width: `${steps.length ? Math.round((completedStepIds.length / steps.length) * 100) : 0}%`,
-                            }}
+                            className="h-full w-full origin-left rounded-full bg-brand-blue transition-transform duration-150"
+                            style={{ transform: `scaleX(${progressPct / 100})` }}
                         />
                     </div>
 
+                    {pendingSyncSteps.length > 0 && (
+                        <p role="status" aria-live="polite" className="mt-2.5 text-xs font-medium text-accent-amber-ink">
+                            {t.missions.offlineChecklistPending}
+                        </p>
+                    )}
+
                     {!auth.user ? (
-                        <div className="mt-6">
-                            <ol className="space-y-3">
+                        <div className="mt-5">
+                            <ol className="divide-y divide-border-hairline border-y border-border-hairline">
                                 {steps.map((step) => (
-                                    <li
-                                        key={step.id}
-                                        className="flex items-start gap-3 rounded-lg border border-border-hairline bg-surface-bg p-3.5 text-sm text-ink-body"
-                                    >
-                                        <span className="font-mono text-xs font-bold text-brand-blue">
+                                    <li key={step.id} className="flex items-start gap-3 py-3.5 text-sm text-ink-body">
+                                        <span className="font-mono text-xs font-bold text-brand-blue tabular-nums">
                                             0{step.step_order}
                                         </span>
                                         <span>{pick(step.text_id, step.text_en)}</span>
@@ -228,19 +415,18 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                             </ol>
                             <div className="mt-5">
                                 <Button asChild variant="primary">
-                                    <Link href="/login">{t.missions.loginToStart}</Link>
+                                    <Link href={`/login?redirect=${encodeURIComponent(`/missions/${mission.slug}`)}`}>
+                                        {t.missions.loginToStart}
+                                    </Link>
                                 </Button>
                             </div>
                         </div>
                     ) : !participation ? (
-                        <div className="mt-6">
-                            <ol className="space-y-3">
+                        <div className="mt-5">
+                            <ol className="divide-y divide-border-hairline border-y border-border-hairline">
                                 {steps.map((step) => (
-                                    <li
-                                        key={step.id}
-                                        className="flex items-start gap-3 rounded-lg border border-border-hairline bg-surface-bg p-3.5 text-sm text-ink-body"
-                                    >
-                                        <span className="font-mono text-xs font-bold text-brand-blue">
+                                    <li key={step.id} className="flex items-start gap-3 py-3.5 text-sm text-ink-body">
+                                        <span className="font-mono text-xs font-bold text-brand-blue tabular-nums">
                                             0{step.step_order}
                                         </span>
                                         <span>{pick(step.text_id, step.text_en)}</span>
@@ -252,24 +438,25 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                     type="button"
                                     variant="primary"
                                     size="lg"
-                                    onClick={() => router.post(`/missions/${mission.slug}/start`, {}, { preserveScroll: true })}
+                                    disabled={startingMission}
+                                    onClick={handleStartMission}
                                 >
-                                    {t.missions.startMissionBtn}
+                                    {startingMission ? t.common.processing : t.missions.startMissionBtn}
                                 </Button>
                             </div>
                         </div>
                     ) : (
-                        <ul className="mt-5 space-y-2.5">
+                        <ul className="mt-5 divide-y divide-border-hairline border-y border-border-hairline">
                             {steps.map((step) => {
                                 const checked = completedStepIds.includes(step.id);
                                 return (
                                     <li key={step.id}>
                                         <label
                                             className={cn(
-                                                'flex min-h-[48px] cursor-pointer items-start gap-3 rounded-lg border p-3.5 text-sm transition-colors',
+                                                'flex min-h-[48px] cursor-pointer items-start gap-3 px-2 py-3.5 text-sm transition-colors',
                                                 checked
-                                                    ? 'border-emerald-200 bg-status-success-soft/60 text-brand-navy'
-                                                    : 'border-border-hairline bg-surface-bg hover:border-brand-blue/50',
+                                                    ? 'bg-status-success-soft/50 text-brand-navy'
+                                                    : 'hover:bg-surface-bg/70',
                                                 isApproved && 'cursor-default',
                                             )}
                                         >
@@ -278,7 +465,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                                 checked={checked}
                                                 disabled={isApproved || isUnderReview}
                                                 onChange={() => handleToggleStep(step.id)}
-                                                className="mt-0.5 h-5 w-5 rounded border-input accent-brand-blue"
+                                                className="mt-0.5 h-5 w-5 shrink-0 rounded border-input accent-brand-blue"
                                             />
                                             <span className={cn(checked && 'line-through opacity-80')}>
                                                 {pick(step.text_id, step.text_en)}
@@ -299,7 +486,11 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 {t.missions.evidenceTitle}
                             </h2>
                             {savedAt && (
-                                <span className="inline-flex items-center gap-1 text-xs font-medium text-status-success-text">
+                                <span
+                                    role="status"
+                                    aria-live="polite"
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-status-success-text"
+                                >
                                     <Save className="h-3.5 w-3.5" aria-hidden="true" />
                                     {t.missions.draftSavedLocally} ({savedAt})
                                 </span>
@@ -312,21 +503,36 @@ export default function MissionShow({ mission, participation }: MissionShowProps
 
                         <form onSubmit={handleSubmitEvidence} className="mt-5 space-y-4">
                             <div>
-                                <label htmlFor="reflection_text" className="block text-sm font-semibold text-brand-navy">
-                                    {t.missions.reflectionLabel}
-                                </label>
+                                <div className="flex items-center justify-between gap-2">
+                                    <label
+                                        htmlFor="reflection_text"
+                                        className="block text-sm font-semibold text-brand-navy"
+                                    >
+                                        {t.missions.reflectionLabel}
+                                    </label>
+                                    <span
+                                        className={cn(
+                                            'font-mono text-xs font-semibold tabular-nums',
+                                            reflectionLen >= 20 ? 'text-status-success-text' : 'text-ink-muted',
+                                        )}
+                                    >
+                                        {reflectionLen} / 20 {t.missions.charsCount}
+                                    </span>
+                                </div>
                                 <textarea
                                     id="reflection_text"
                                     rows={4}
                                     required
                                     minLength={20}
+                                    aria-invalid={Boolean(form.errors.reflection_text)}
+                                    aria-describedby={form.errors.reflection_text ? 'reflection-error' : undefined}
                                     value={form.data.reflection_text}
-                                    onChange={(e) => form.setData('reflection_text', e.target.value)}
+                                    onChange={(e) => updateReflection(e.target.value)}
                                     placeholder={t.missions.reflectionPlaceholder}
-                                    className="mt-1.5 w-full rounded-lg border border-input bg-white p-3.5 text-sm text-ink-body"
+                                    className="mt-1.5 w-full rounded-lg border border-input bg-surface-card p-3.5 text-sm text-ink-body"
                                 />
                                 {form.errors.reflection_text && (
-                                    <p className="mt-1 text-xs font-medium text-destructive">
+                                    <p id="reflection-error" role="alert" className="mt-1 text-xs font-medium text-destructive">
                                         {form.errors.reflection_text}
                                     </p>
                                 )}
@@ -345,40 +551,59 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                             id="evidence_url"
                                             type="url"
                                             placeholder="https://..."
+                                            aria-invalid={Boolean(form.errors.evidence_url)}
+                                            aria-describedby={form.errors.evidence_url ? 'evidence-url-error' : undefined}
                                             value={form.data.evidence_url}
-                                            onChange={(e) => form.setData('evidence_url', e.target.value)}
-                                            className="mt-1.5 w-full rounded-lg border border-input bg-white px-3.5 py-2.5 text-sm"
+                                            onChange={(e) => updateEvidenceUrl(e.target.value)}
+                                            className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3.5 py-2.5 text-sm"
                                         />
                                         {form.errors.evidence_url && (
-                                            <p className="mt-1 text-xs text-destructive">{form.errors.evidence_url}</p>
+                                            <p id="evidence-url-error" role="alert" className="mt-1 text-xs text-destructive">
+                                                {form.errors.evidence_url}
+                                            </p>
                                         )}
                                     </div>
 
                                     <div>
-                                        <label
-                                            htmlFor="attachment"
-                                            className="block text-sm font-semibold text-brand-navy"
-                                        >
+                                        <span className="block text-sm font-semibold text-brand-navy">
                                             {t.missions.attachmentLabel}
-                                        </label>
-                                        <label
-                                            htmlFor="attachment"
-                                            className="mt-1.5 flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-dashed border-input bg-surface-bg px-3.5 py-2 text-xs font-medium text-ink-muted hover:border-brand-blue"
-                                        >
-                                            <Upload className="h-4 w-4 text-brand-blue" aria-hidden="true" />
-                                            <span className="truncate">
-                                                {form.data.attachment ? form.data.attachment.name : 'JPG, PNG, WEBP, PDF'}
-                                            </span>
-                                            <input
-                                                id="attachment"
-                                                type="file"
-                                                accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                                className="sr-only"
-                                                onChange={(e) => form.setData('attachment', e.target.files?.[0] ?? null)}
-                                            />
-                                        </label>
-                                        {form.errors.attachment && (
-                                            <p className="mt-1 text-xs text-destructive">{form.errors.attachment}</p>
+                                        </span>
+                                        <div className="mt-1.5 flex items-center gap-2">
+                                            <label
+                                                htmlFor="attachment"
+                                                className="flex min-h-[44px] flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-input bg-surface-bg px-3.5 py-2 text-xs font-medium text-ink-muted hover:border-brand-blue focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-blue"
+                                            >
+                                                <Upload className="h-4 w-4 shrink-0 text-brand-blue" aria-hidden="true" />
+                                                <span className="truncate">
+                                                    {form.data.attachment
+                                                        ? form.data.attachment.name
+                                                        : 'JPG, PNG, WEBP, PDF'}
+                                                </span>
+                                                <input
+                                                    ref={fileInputRef}
+                                                    id="attachment"
+                                                    type="file"
+                                                    accept=".jpg,.jpeg,.png,.webp,.pdf"
+                                                    className="sr-only"
+                                                    onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
+                                                />
+                                            </label>
+                                            {form.data.attachment && (
+                                                <button
+                                                    type="button"
+                                                    onClick={clearSelectedFile}
+                                                    aria-label={t.missions.removeFile}
+                                                    title={t.missions.removeFile}
+                                                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border-hairline bg-surface-card text-ink-muted hover:bg-status-danger-soft hover:text-destructive cursor-pointer"
+                                                >
+                                                    <X className="h-4 w-4" aria-hidden="true" />
+                                                </button>
+                                            )}
+                                        </div>
+                                        {(fileSizeError || form.errors.attachment) && (
+                                            <p role="alert" className="mt-1 text-xs font-medium text-destructive">
+                                                {fileSizeError || form.errors.attachment}
+                                            </p>
                                         )}
                                     </div>
                                 </div>
@@ -421,7 +646,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 href={participation.latest_submission.evidence_url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:underline"
+                                className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-brand-blue hover:underline sm:min-h-0"
                             >
                                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                                 {participation.latest_submission.evidence_url}

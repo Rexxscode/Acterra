@@ -22,6 +22,9 @@ export default function Register() {
         post('/register');
     };
 
+    const showMismatch =
+        data.password_confirmation.length > 0 && data.password !== data.password_confirmation;
+
     return (
         <AppLayout>
             <Head title={t.auth.registerTitle} />
@@ -40,11 +43,17 @@ export default function Register() {
                                 id="name"
                                 type="text"
                                 required
+                                aria-invalid={Boolean(errors.name)}
+                                aria-describedby={errors.name ? 'reg-name-error' : undefined}
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="mt-1.5 w-full rounded-lg border border-input bg-white px-3.5 py-2.5 text-sm"
+                                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3.5 py-2.5 text-sm"
                             />
-                            {errors.name && <p className="mt-1 text-xs text-destructive">{errors.name}</p>}
+                            {errors.name && (
+                                <p id="reg-name-error" role="alert" className="mt-1 text-xs text-destructive">
+                                    {errors.name}
+                                </p>
+                            )}
                         </div>
 
                         <div>
@@ -55,11 +64,17 @@ export default function Register() {
                                 id="email"
                                 type="email"
                                 required
+                                aria-invalid={Boolean(errors.email)}
+                                aria-describedby={errors.email ? 'reg-email-error' : undefined}
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
-                                className="mt-1.5 w-full rounded-lg border border-input bg-white px-3.5 py-2.5 text-sm"
+                                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3.5 py-2.5 text-sm"
                             />
-                            {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email}</p>}
+                            {errors.email && (
+                                <p id="reg-email-error" role="alert" className="mt-1 text-xs text-destructive">
+                                    {errors.email}
+                                </p>
+                            )}
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">
@@ -71,12 +86,16 @@ export default function Register() {
                                     id="school_name"
                                     type="text"
                                     required
+                                    aria-invalid={Boolean(errors.school_name)}
+                                    aria-describedby={errors.school_name ? 'reg-school-error' : undefined}
                                     value={data.school_name}
                                     onChange={(e) => setData('school_name', e.target.value)}
-                                    className="mt-1.5 w-full rounded-lg border border-input bg-white px-3.5 py-2.5 text-sm"
+                                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3.5 py-2.5 text-sm"
                                 />
                                 {errors.school_name && (
-                                    <p className="mt-1 text-xs text-destructive">{errors.school_name}</p>
+                                    <p id="reg-school-error" role="alert" className="mt-1 text-xs text-destructive">
+                                        {errors.school_name}
+                                    </p>
                                 )}
                             </div>
                             <div>
@@ -87,11 +106,17 @@ export default function Register() {
                                     id="city"
                                     type="text"
                                     required
+                                    aria-invalid={Boolean(errors.city)}
+                                    aria-describedby={errors.city ? 'reg-city-error' : undefined}
                                     value={data.city}
                                     onChange={(e) => setData('city', e.target.value)}
-                                    className="mt-1.5 w-full rounded-lg border border-input bg-white px-3.5 py-2.5 text-sm"
+                                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3.5 py-2.5 text-sm"
                                 />
-                                {errors.city && <p className="mt-1 text-xs text-destructive">{errors.city}</p>}
+                                {errors.city && (
+                                    <p id="reg-city-error" role="alert" className="mt-1 text-xs text-destructive">
+                                        {errors.city}
+                                    </p>
+                                )}
                             </div>
                         </div>
 
@@ -103,7 +128,7 @@ export default function Register() {
                                 id="country_code"
                                 value={data.country_code}
                                 onChange={(e) => setData('country_code', e.target.value)}
-                                className="mt-1.5 w-full rounded-lg border border-input bg-white px-3.5 py-2.5 text-sm"
+                                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3.5 py-2.5 text-sm"
                             >
                                 <option value="ID">Indonesia (ID)</option>
                                 <option value="MY">Malaysia (MY)</option>
@@ -124,11 +149,17 @@ export default function Register() {
                                     type="password"
                                     required
                                     minLength={6}
+                                    aria-invalid={Boolean(errors.password)}
+                                    aria-describedby={errors.password ? 'reg-password-error' : undefined}
                                     value={data.password}
                                     onChange={(e) => setData('password', e.target.value)}
-                                    className="mt-1.5 w-full rounded-lg border border-input bg-white px-3.5 py-2.5 text-sm"
+                                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3.5 py-2.5 text-sm"
                                 />
-                                {errors.password && <p className="mt-1 text-xs text-destructive">{errors.password}</p>}
+                                {errors.password && (
+                                    <p id="reg-password-error" role="alert" className="mt-1 text-xs text-destructive">
+                                        {errors.password}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label
@@ -142,14 +173,25 @@ export default function Register() {
                                     type="password"
                                     required
                                     minLength={6}
+                                    aria-invalid={showMismatch}
                                     value={data.password_confirmation}
                                     onChange={(e) => setData('password_confirmation', e.target.value)}
-                                    className="mt-1.5 w-full rounded-lg border border-input bg-white px-3.5 py-2.5 text-sm"
+                                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3.5 py-2.5 text-sm"
                                 />
+                                {showMismatch && (
+                                    <p role="alert" className="mt-1 text-xs text-destructive">
+                                        {t.auth.passwordConfirm} ≠ {t.auth.password}
+                                    </p>
+                                )}
                             </div>
                         </div>
 
-                        <Button type="submit" variant="primary" className="w-full" disabled={processing}>
+                        <Button
+                            type="submit"
+                            variant="primary"
+                            className="w-full"
+                            disabled={processing || showMismatch}
+                        >
                             {processing ? t.common.loading : t.auth.submitRegister}
                         </Button>
                     </form>

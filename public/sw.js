@@ -1,5 +1,6 @@
-const CACHE_NAME = 'acterra-shell-v1';
-const SHELL_ASSETS = ['/', '/manifest.webmanifest'];
+const CACHE_NAME = 'acterra-shell-v2';
+const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/language-hub', '/missions'];
+const PUBLIC_CACHEABLE_PATHS = new Set(['/', '/missions', '/language-hub', '/teams', '/about']);
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -23,16 +24,29 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Network-first strategy: fresh Inertia data online, cached fallback on weak/lost signal
+    // Never intercept Inertia JSON/XHR visits with HTML cache fallbacks
+    if (request.headers.get('X-Inertia')) {
+        return;
+    }
+
+    const url = new URL(request.url);
+    const isPublicNavigate = request.mode === 'navigate' && PUBLIC_CACHEABLE_PATHS.has(url.pathname);
+    const isStaticAsset =
+        request.destination === 'style' ||
+        request.destination === 'script' ||
+        request.destination === 'font' ||
+        request.destination === 'image';
+
+    // Network-first strategy: cache static assets and public pages only (never authenticated HTML)
     event.respondWith(
         fetch(request)
             .then((response) => {
-                if (response.ok && (request.destination === 'style' || request.destination === 'script' || request.destination === 'font' || request.mode === 'navigate')) {
+                if (response.ok && (isStaticAsset || isPublicNavigate)) {
                     const copy = response.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
                 }
                 return response;
             })
-            .catch(() => caches.match(request).then((cached) => cached || caches.match('/'))),
+            .catch(() => caches.match(request).then((cached) => cached || (isPublicNavigate ? caches.match('/') : Response.error()))),
     );
 });
