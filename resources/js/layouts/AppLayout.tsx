@@ -202,17 +202,18 @@ export function AppLayout({ children }: AppLayoutProps) {
                 </div>
             )}
 
-            {/* Quiet Top Header (unslop: calm chrome, 4px grid, single accent CTA) */}
+            {/* Quiet Top Header (320px & 200% zoom reflow-safe) */}
             <header className="no-print sticky top-0 z-40 border-b border-border-hairline bg-surface-card/95 backdrop-blur-sm">
-                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+                <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 sm:gap-x-4 sm:px-6">
                     <Link
                         href="/"
-                        className="flex min-h-11 shrink-0 items-center gap-2.5 focus-visible:rounded-md"
+                        aria-label="ACTERRA"
+                        className="flex min-h-11 shrink-0 items-center gap-2 focus-visible:rounded-md"
                     >
                         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-navy text-white">
                             <Compass className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         </span>
-                        <span className="font-display text-base font-semibold tracking-tight text-brand-navy">
+                        <span className="hidden font-display text-base font-semibold tracking-tight text-brand-navy min-[380px]:inline">
                             ACTERRA
                         </span>
                     </Link>
@@ -255,7 +256,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     </nav>
 
                     {/* Right Controls: Quiet Demo Switcher + Language + User/Auth */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                         {/* Quiet Docked Demo Switcher */}
                         <div ref={demoMenuRef} className="relative">
                             <button
@@ -266,7 +267,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     setAccountMenuOpen(false);
                                     setDemoOpen((prev) => !prev);
                                 }}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-hairline bg-surface-card px-3 text-xs font-medium text-ink-body transition-colors duration-150 hover:bg-secondary hover:text-brand-navy lg:min-h-9 cursor-pointer"
+                                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-hairline bg-surface-card px-2.5 text-xs font-medium text-ink-body transition-colors duration-150 hover:bg-secondary hover:text-brand-navy sm:px-3 lg:min-h-9 cursor-pointer"
                             >
                                 <ArrowLeftRight className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                 <span className="sm:hidden">{t.common.demoShort}</span>
@@ -332,7 +333,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                             )}
                         </div>
 
-                        {/* Language Switcher (4px scale, >=44px mobile touch targets) */}
+                        {/* Language Switcher (320px & 200% zoom safe) */}
                         <div
                             role="group"
                             aria-label={t.nav.langSwitcherLabel}
@@ -343,7 +344,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 onClick={() => switchLocale('id')}
                                 aria-pressed={locale === 'id'}
                                 className={cn(
-                                    'min-h-10 min-w-10 rounded-md px-2 text-xs font-medium transition-colors duration-150 lg:min-h-8 lg:min-w-8 cursor-pointer',
+                                    'min-h-10 min-w-8 rounded-md px-2 text-xs font-medium transition-colors duration-150 sm:min-w-10 lg:min-h-8 lg:min-w-8 cursor-pointer',
                                     locale === 'id'
                                         ? 'bg-surface-card text-brand-navy shadow-[0_1px_2px_rgba(16,38,76,0.08)]'
                                         : 'text-ink-muted hover:text-brand-navy',
@@ -356,7 +357,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 onClick={() => switchLocale('en')}
                                 aria-pressed={locale === 'en'}
                                 className={cn(
-                                    'min-h-10 min-w-10 rounded-md px-2 text-xs font-medium transition-colors duration-150 lg:min-h-8 lg:min-w-8 cursor-pointer',
+                                    'min-h-10 min-w-8 rounded-md px-2 text-xs font-medium transition-colors duration-150 sm:min-w-10 lg:min-h-8 lg:min-w-8 cursor-pointer',
                                     locale === 'en'
                                         ? 'bg-surface-card text-brand-navy shadow-[0_1px_2px_rgba(16,38,76,0.08)]'
                                         : 'text-ink-muted hover:text-brand-navy',
@@ -467,10 +468,10 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 )}
                             </div>
                         ) : (
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5 sm:gap-2">
                                 <Link
                                     href="/login"
-                                    className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-body transition-colors duration-150 hover:bg-secondary hover:text-brand-navy lg:min-h-9"
+                                    className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-ink-body transition-colors duration-150 hover:bg-secondary hover:text-brand-navy sm:px-3 lg:min-h-9"
                                 >
                                     {t.nav.login}
                                 </Link>
