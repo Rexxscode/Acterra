@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Sparkles } from 'lucide-react';
+import { Award } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useT } from '@/i18n/useT';
@@ -38,8 +38,8 @@ export function StampModal({ stamp, onClose }: StampModalProps) {
                     size="lg"
                 />
 
-                <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-status-success-soft px-4 py-1.5 text-sm font-semibold text-status-success-text">
-                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <div className="mt-5 inline-flex items-center gap-2 rounded-md border border-status-success-border bg-status-success-soft px-3 py-1 text-sm font-medium text-status-success-text">
+                    <Award className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     <span className="font-mono tabular-nums">+{stamp.points_awarded}</span>
                     <span>{t.common.points}</span>
                 </div>

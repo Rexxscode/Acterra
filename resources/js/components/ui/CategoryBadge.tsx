@@ -1,4 +1,3 @@
-import { Compass, Cpu, Languages } from 'lucide-react';
 import { useT } from '@/i18n/useT';
 import type { MissionCategory } from '@/types/models';
 import { Badge } from './Badge';
@@ -8,8 +7,8 @@ export function CategoryBadge({ category }: { category: MissionCategory }) {
 
     if (category === 'technology') {
         return (
-            <Badge variant="blue">
-                <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
+            <Badge variant="neutral" className="text-brand-navy">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-blue" aria-hidden="true" />
                 {t.categories.technology}
             </Badge>
         );
@@ -17,16 +16,16 @@ export function CategoryBadge({ category }: { category: MissionCategory }) {
 
     if (category === 'language') {
         return (
-            <Badge variant="teal">
-                <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+            <Badge variant="neutral" className="text-brand-navy">
+                <span className="h-1.5 w-1.5 rounded-full bg-status-teal" aria-hidden="true" />
                 {t.categories.language}
             </Badge>
         );
     }
 
     return (
-        <Badge variant="amber">
-            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+        <Badge variant="neutral" className="text-brand-navy">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent-amber" aria-hidden="true" />
             {t.categories.leadership}
         </Badge>
     );

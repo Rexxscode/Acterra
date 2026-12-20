@@ -24,7 +24,7 @@ function TicketBarcode({ seed }: { seed: string }) {
         <svg
             aria-hidden="true"
             viewBox={`0 0 ${Math.max(x, 48)} 16`}
-            className="hidden h-4 w-28 text-brand-navy/45 md:block"
+            className="hidden h-4 w-28 text-brand-navy/35 md:block"
             fill="currentColor"
         >
             {bars.map((bar, idx) => (
@@ -45,7 +45,7 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
     const statusBadge =
         status === 'approved' ? (
             <Badge variant="success">
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                 {t.statuses.approved}
             </Badge>
         ) : status === 'under_review' ? (
@@ -64,19 +64,19 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
               : t.missions.openMission;
 
     return (
-        <article className="group relative flex flex-col overflow-hidden rounded-xl border border-border-hairline bg-surface-card transition-colors duration-100 hover:border-brand-blue/60 focus-within:border-brand-blue md:flex-row">
+        <article className="group relative flex flex-col overflow-hidden rounded-xl border border-border-hairline bg-surface-card transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-brand-blue/50 focus-within:border-brand-blue md:flex-row">
             {/* Main ticket body */}
             <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                             <CategoryBadge category={mission.category} />
-                            <span className="font-mono text-xs font-semibold text-ink-muted">{mission.code}</span>
+                            <span className="font-mono text-xs text-ink-muted">{mission.code}</span>
                         </div>
                         {statusBadge}
                     </div>
 
-                    <Heading className="mt-3 font-display text-lg leading-snug font-bold text-brand-navy">
+                    <Heading className="mt-3 font-display text-lg leading-snug font-semibold text-brand-navy">
                         <Link
                             href={`/missions/${mission.slug}`}
                             className="after:absolute after:inset-0 hover:text-brand-blue focus-visible:outline-none"
@@ -84,26 +84,26 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
                             {title}
                         </Link>
                     </Heading>
-                    <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{summary}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">{summary}</p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-ink-muted">
-                    <span className="inline-flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5 text-brand-navy" aria-hidden="true" />
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted">
+                    <span className="inline-flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                         <span className="font-mono tabular-nums">{mission.estimated_minutes}</span> {t.common.minutes}
                     </span>
-                    <span className="rounded bg-muted px-2 py-0.5 text-brand-navy">
+                    <span className="rounded-md bg-muted px-2 py-0.5 font-medium text-brand-navy">
                         {t.difficulties[mission.difficulty]}
                     </span>
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1.5">
                         {mission.verification_mode === 'admin_review' ? (
                             <>
-                                <ShieldCheck className="h-3.5 w-3.5 text-accent-amber-ink" aria-hidden="true" />
+                                <ShieldCheck className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                 <span className="text-accent-amber-ink">{t.common.reviewMode}</span>
                             </>
                         ) : (
                             <>
-                                <Zap className="h-3.5 w-3.5 text-status-success-text" aria-hidden="true" />
+                                <Zap className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                 <span className="text-status-success-text">{t.common.instantMode}</span>
                             </>
                         )}
@@ -111,35 +111,35 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
                 </div>
             </div>
 
-            {/* Perforated boarding-pass stub */}
-            <div className="relative flex items-center justify-between gap-4 border-t-[1.5px] border-dashed border-border-hairline bg-surface-bg/60 px-5 py-4 transition-colors duration-100 group-hover:border-brand-blue/50 md:w-52 md:shrink-0 md:flex-col md:items-stretch md:justify-between md:border-t-0 md:border-l-[1.5px] md:p-5">
+            {/* Perforated boarding-pass stub (signature detail) */}
+            <div className="relative flex items-center justify-between gap-4 border-t border-dashed border-border-hairline bg-surface-bg/60 px-5 py-4 transition-colors duration-150 group-hover:border-brand-blue/40 md:w-52 md:shrink-0 md:flex-col md:items-stretch md:justify-between md:border-t-0 md:border-l md:p-5">
                 {/* Mobile horizontal semicircular perforation notches */}
                 <span
                     aria-hidden="true"
-                    className="absolute -top-2 -left-2 h-4 w-4 rounded-full border border-border-hairline bg-surface-bg transition-colors duration-100 group-hover:border-brand-blue/50 md:hidden"
+                    className="absolute -top-2 -left-2 h-4 w-4 rounded-full border border-border-hairline bg-surface-bg transition-colors duration-150 group-hover:border-brand-blue/40 md:hidden"
                 />
                 <span
                     aria-hidden="true"
-                    className="absolute -top-2 -right-2 h-4 w-4 rounded-full border border-border-hairline bg-surface-bg transition-colors duration-100 group-hover:border-brand-blue/50 md:hidden"
+                    className="absolute -top-2 -right-2 h-4 w-4 rounded-full border border-border-hairline bg-surface-bg transition-colors duration-150 group-hover:border-brand-blue/40 md:hidden"
                 />
 
                 {/* Desktop vertical semicircular perforation notches */}
                 <span
                     aria-hidden="true"
-                    className="hidden md:block absolute -top-2 -left-2 h-4 w-4 rounded-full border border-border-hairline bg-surface-bg transition-colors duration-100 group-hover:border-brand-blue/50"
+                    className="hidden md:block absolute -top-2 -left-2 h-4 w-4 rounded-full border border-border-hairline bg-surface-bg transition-colors duration-150 group-hover:border-brand-blue/40"
                 />
                 <span
                     aria-hidden="true"
-                    className="hidden md:block absolute -bottom-2 -left-2 h-4 w-4 rounded-full border border-border-hairline bg-surface-bg transition-colors duration-100 group-hover:border-brand-blue/50"
+                    className="hidden md:block absolute -bottom-2 -left-2 h-4 w-4 rounded-full border border-border-hairline bg-surface-bg transition-colors duration-150 group-hover:border-brand-blue/40"
                 />
 
                 <div>
-                    <div className="font-mono text-2xl font-semibold tracking-tight text-brand-navy tabular-nums">
+                    <div className="font-mono text-2xl font-medium tracking-tight text-brand-navy tabular-nums">
                         +{mission.points}
-                        <span className="ml-1 font-sans text-xs font-medium text-ink-muted">{t.common.points}</span>
+                        <span className="ml-1 font-sans text-xs text-ink-muted">{t.common.points}</span>
                     </div>
                     <div className="mt-1 font-mono text-xs text-ink-muted">{mission.stamp_code}</div>
-                    <div className="mt-2.5">
+                    <div className="mt-3">
                         <TicketBarcode seed={`${mission.code}-${mission.stamp_code}`} />
                     </div>
                 </div>
@@ -147,14 +147,14 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
                 <span
                     aria-hidden="true"
                     className={cn(
-                        'inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors md:min-h-[38px] md:w-full',
+                        'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 md:w-full',
                         status === 'approved'
                             ? 'border border-border-hairline bg-surface-card text-brand-navy group-hover:bg-secondary'
                             : 'bg-brand-blue text-white group-hover:bg-brand-blue-hover',
                     )}
                 >
                     {ctaLabel}
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 </span>
             </div>
         </article>

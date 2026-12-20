@@ -3,18 +3,18 @@ import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5 whitespace-nowrap',
+    'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium leading-5 whitespace-nowrap',
     {
         variants: {
             variant: {
                 navy: 'bg-brand-navy text-white',
-                blue: 'bg-blue-50 text-brand-blue border border-blue-200',
-                teal: 'bg-status-teal-soft text-status-teal border border-teal-200',
-                amber: 'bg-accent-amber-soft text-accent-amber-ink border border-amber-300',
+                blue: 'bg-info-soft text-brand-blue border border-info-border',
+                teal: 'bg-status-teal-soft text-status-teal border border-status-teal-border',
+                amber: 'bg-accent-amber-soft text-accent-amber-ink border border-accent-amber/40',
                 gold: 'bg-accent-amber text-brand-navy',
-                success: 'bg-status-success-soft text-status-success-text border border-emerald-200',
+                success: 'bg-status-success-soft text-status-success-text border border-status-success-border',
                 neutral: 'bg-muted text-ink-muted border border-border-hairline',
-                danger: 'bg-red-50 text-destructive border border-red-200',
+                danger: 'bg-status-danger-soft text-destructive border border-status-danger-border',
             },
         },
         defaultVariants: {
