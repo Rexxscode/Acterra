@@ -321,7 +321,7 @@ export default function AdminDashboard({
                         id="admin-panel-reviews"
                         role="tabpanel"
                         aria-labelledby="admin-tab-reviews"
-                        className="mt-6 space-y-4"
+                        className="motion-panel mt-6 space-y-4"
                     >
                         {pendingSubmissions.length === 0 ? (
                             <div className="rounded-xl border border-border-hairline bg-surface-card p-10 text-center">
@@ -455,7 +455,7 @@ export default function AdminDashboard({
                         id="admin-panel-overview"
                         role="tabpanel"
                         aria-labelledby="admin-tab-overview"
-                        className="mt-6 grid gap-6 lg:grid-cols-12"
+                        className="motion-panel mt-6 grid gap-6 lg:grid-cols-12"
                     >
                         <section className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-7">
                             <h2 className="font-display text-base font-semibold text-brand-navy">
@@ -518,7 +518,7 @@ export default function AdminDashboard({
                         id="admin-panel-missions"
                         role="tabpanel"
                         aria-labelledby="admin-tab-missions"
-                        className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5"
+                        className="motion-panel mt-6 rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5"
                     >
                         {/* Mobile stacked rows (< md) — hairline dividers, zero nested cards */}
                         <ul className="divide-y divide-border-hairline md:hidden">

@@ -181,7 +181,10 @@ export default function TeamShow({ team }: TeamShowProps) {
                                             aria-valuemax={100}
                                             className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"
                                         >
-                                            <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
+                                            <div
+                                                className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${color}`}
+                                                style={{ transform: `scaleX(${pct / 100})` }}
+                                            />
                                         </div>
                                     </div>
                                 );

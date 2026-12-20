@@ -183,7 +183,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <div
                     role="status"
                     aria-live="polite"
-                    className="no-print flex items-center justify-center gap-2 bg-accent-amber px-4 py-2 text-center text-xs font-medium text-brand-navy"
+                    className="no-print motion-flash flex items-center justify-center gap-2 bg-accent-amber px-4 py-2 text-center text-xs font-medium text-brand-navy"
                 >
                     <WifiOff className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>{t.common.offlineBanner}</span>
@@ -195,7 +195,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <div
                     role="status"
                     aria-live="polite"
-                    className="no-print flex items-center justify-center gap-2 bg-status-success-fill px-4 py-2 text-center text-xs font-medium text-white"
+                    className="no-print motion-flash flex items-center justify-center gap-2 bg-status-success-fill px-4 py-2 text-center text-xs font-medium text-white"
                 >
                     <Wifi className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>{t.common.onlineRestored}</span>
@@ -278,7 +278,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 <div
                                     role="dialog"
                                     aria-label={t.common.demoBarTitle}
-                                    className="fixed inset-x-4 top-16 z-50 rounded-2xl bg-brand-navy p-4 text-white shadow-[0_8px_24px_rgba(16,38,76,0.22)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-80"
+                                    className="motion-popover fixed inset-x-4 top-16 z-50 rounded-2xl bg-brand-navy p-4 text-white shadow-[0_8px_24px_rgba(16,38,76,0.22)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-80"
                                 >
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="font-display text-sm font-semibold">{t.common.demoBarTitle}</span>
@@ -401,7 +401,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     <div
                                         role="dialog"
                                         aria-label={t.nav.accountMenuLabel}
-                                        className="fixed inset-x-4 top-16 z-50 rounded-2xl bg-surface-card p-3 text-ink-body shadow-[0_8px_24px_rgba(16,38,76,0.12)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-64"
+                                        className="motion-popover fixed inset-x-4 top-16 z-50 rounded-2xl bg-surface-card p-3 text-ink-body shadow-[0_8px_24px_rgba(16,38,76,0.12)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-64"
                                     >
                                         <div className="border-b border-border-hairline px-2 pb-3">
                                             <p className="font-display text-sm font-semibold text-brand-navy">
@@ -486,7 +486,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             {/* Flash Banner */}
             {flashMessage && dismissedFlash !== flashMessage && (
-                <div className="no-print mx-auto mt-4 w-full max-w-6xl px-4 sm:px-6">
+                <div className="no-print motion-flash mx-auto mt-4 w-full max-w-6xl px-4 sm:px-6">
                     <div
                         role={isErrorFlash ? 'alert' : 'status'}
                         aria-live={isErrorFlash ? 'assertive' : 'polite'}
@@ -510,8 +510,8 @@ export function AppLayout({ children }: AppLayoutProps) {
                 </div>
             )}
 
-            {/* Main Content */}
-            <main id="main-content" className="flex-1 pb-24 lg:pb-12">
+            {/* Main Content with gentle route continuity */}
+            <main id="main-content" key={url.split('?')[0]} className="motion-panel flex-1 pb-24 lg:pb-12">
                 {children}
             </main>
 
