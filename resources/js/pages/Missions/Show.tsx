@@ -84,7 +84,6 @@ export default function MissionShow({ mission, participation }: MissionShowProps
         }
     }, [participation?.id, serverStepKey, pendingSyncSteps.length]);
 
-    // Auto-replay queued offline checklist toggles when connection returns
     useEffect(() => {
         if (!isOnline || pendingSyncSteps.length === 0 || !auth.user || !participation) {
             return;
@@ -138,7 +137,6 @@ export default function MissionShow({ mission, participation }: MissionShowProps
         attachment: null,
     });
 
-    // Re-sync form values if account changes (e.g. Judge switching Demo accounts)
     const prevDraftKeyRef = useRef(draftKey);
     useEffect(() => {
         if (prevDraftKeyRef.current !== draftKey) {
@@ -260,9 +258,9 @@ export default function MissionShow({ mission, participation }: MissionShowProps
             <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10">
                 <Link
                     href="/missions"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand-navy"
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-muted hover:text-brand-navy"
                 >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                    <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     {t.common.back} · {t.missions.title}
                 </Link>
 
@@ -272,44 +270,44 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="flex flex-wrap items-center gap-2">
                                 <CategoryBadge category={mission.category} />
-                                <span className="font-mono text-xs font-semibold text-ink-muted">{mission.code}</span>
+                                <span className="font-mono text-xs text-ink-muted">{mission.code}</span>
                                 <Badge variant="neutral">{t.difficulties[mission.difficulty]}</Badge>
                             </div>
-                            <div className="font-mono text-xl font-bold text-brand-navy tabular-nums">
+                            <div className="font-mono text-xl font-medium text-brand-navy tabular-nums">
                                 +{mission.points}{' '}
-                                <span className="font-sans text-xs font-medium text-ink-muted">{t.common.points}</span>
+                                <span className="font-sans text-xs text-ink-muted">{t.common.points}</span>
                             </div>
                         </div>
 
-                        <h1 className="mt-4 font-display text-2xl font-extrabold text-brand-navy sm:text-3xl">
+                        <h1 className="mt-4 font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
                             {pick(mission.title_id, mission.title_en)}
                         </h1>
-                        <p className="mt-2 text-sm leading-relaxed text-ink-body sm:text-base">
+                        <p className="mt-2 text-sm leading-6 text-ink-body sm:text-base">
                             {pick(mission.summary_id, mission.summary_en)}
                         </p>
 
-                        <div className="mt-5 flex flex-wrap items-center gap-4 text-xs font-semibold text-ink-muted">
-                            <span className="inline-flex items-center gap-1.5">
-                                <Clock className="h-4 w-4 text-brand-navy" aria-hidden="true" />
+                        <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-ink-muted">
+                            <span className="inline-flex items-center gap-2">
+                                <Clock className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                 <span className="font-mono tabular-nums">{mission.estimated_minutes}</span>{' '}
                                 {t.common.minutes}
                             </span>
-                            <span className="inline-flex items-center gap-1.5">
+                            <span className="inline-flex items-center gap-2">
                                 {mission.verification_mode === 'admin_review' ? (
                                     <>
-                                        <ShieldCheck className="h-4 w-4 text-accent-amber-ink" aria-hidden="true" />
-                                        <span className="inline-flex items-center gap-1 text-accent-amber-ink">
+                                        <ShieldCheck className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                                        <span className="inline-flex items-center gap-1.5 text-accent-amber-ink">
                                             {t.common.reviewMode}
-                                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                                             {t.common.verifiedGold}
                                         </span>
                                     </>
                                 ) : (
                                     <>
-                                        <Zap className="h-4 w-4 text-status-success-text" aria-hidden="true" />
-                                        <span className="inline-flex items-center gap-1 text-status-success-text">
+                                        <Zap className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                                        <span className="inline-flex items-center gap-1.5 text-status-success-text">
                                             {t.common.instantMode}
-                                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                                             {t.common.standardStamp}
                                         </span>
                                     </>
@@ -319,8 +317,10 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                     </div>
 
                     <div className="border-t border-border-hairline bg-surface-bg/70 px-6 py-4 sm:px-8">
-                        <h2 className="font-display text-sm font-bold text-brand-navy">{t.missions.objectiveTitle}</h2>
-                        <p className="mt-1 text-sm leading-relaxed text-ink-body">
+                        <h2 className="font-display text-sm font-semibold text-brand-navy">
+                            {t.missions.objectiveTitle}
+                        </h2>
+                        <p className="mt-1 text-sm leading-6 text-ink-body">
                             {pick(mission.objective_id, mission.objective_en)}
                         </p>
                     </div>
@@ -333,7 +333,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-success-border bg-status-success-soft px-5 py-4 text-sm font-medium text-status-success-text"
                     >
                         <span className="inline-flex items-center gap-2">
-                            <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+                            <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                             {t.missions.approvedNotice}
                         </span>
                         <Button asChild size="sm" variant="success">
@@ -348,11 +348,11 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         className="mt-5 rounded-xl border border-accent-amber/50 bg-accent-amber-soft px-5 py-4 text-sm text-accent-amber-ink"
                     >
                         <p className="flex items-start gap-2 font-medium">
-                            <FileCheck2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                            <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                             <span>{t.missions.underReviewNotice}</span>
                         </p>
-                        <p className="mt-2 flex items-start gap-1.5 border-t border-accent-amber-ink/15 pt-2 text-xs">
-                            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <p className="mt-2 flex items-start gap-2 border-t border-accent-amber-ink/15 pt-2 text-xs">
+                            <Info className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                             <span>{t.missions.underReviewJudgeHint}</span>
                         </p>
                     </div>
@@ -363,19 +363,19 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         role="alert"
                         className="mt-5 rounded-xl border border-status-danger-border bg-status-danger-soft px-5 py-4 text-sm text-destructive"
                     >
-                        <p className="flex items-center gap-2 font-bold">
-                            <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                        <p className="flex items-center gap-2 font-medium">
+                            <AlertCircle className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                             {t.missions.mentorFeedbackTitle}
                         </p>
                         <p className="mt-1">{participation.latest_submission.reviewer_feedback}</p>
                     </div>
                 )}
 
-                {/* Action Steps Checklist (flattened hairline list, zero nested cards) */}
+                {/* Action Steps Checklist */}
                 <section className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <h2 className="font-display text-xl font-extrabold text-brand-navy">{t.missions.stepsTitle}</h2>
-                        <span className="font-mono text-xs font-semibold text-brand-blue tabular-nums">
+                        <h2 className="font-display text-xl font-medium text-brand-navy">{t.missions.stepsTitle}</h2>
+                        <span className="font-mono text-xs text-brand-blue tabular-nums">
                             {completedStepIds.length}/{steps.length} {t.missions.stepsProgress}
                         </span>
                     </div>
@@ -390,13 +390,13 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted"
                     >
                         <div
-                            className="h-full w-full origin-left rounded-full bg-brand-blue transition-transform duration-150"
+                            className="h-full w-full origin-left rounded-full bg-brand-blue transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]"
                             style={{ transform: `scaleX(${progressPct / 100})` }}
                         />
                     </div>
 
                     {pendingSyncSteps.length > 0 && (
-                        <p role="status" aria-live="polite" className="mt-2.5 text-xs font-medium text-accent-amber-ink">
+                        <p role="status" aria-live="polite" className="mt-3 text-xs font-medium text-accent-amber-ink">
                             {t.missions.offlineChecklistPending}
                         </p>
                     )}
@@ -405,8 +405,8 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         <div className="mt-5">
                             <ol className="divide-y divide-border-hairline border-y border-border-hairline">
                                 {steps.map((step) => (
-                                    <li key={step.id} className="flex items-start gap-3 py-3.5 text-sm text-ink-body">
-                                        <span className="font-mono text-xs font-bold text-brand-blue tabular-nums">
+                                    <li key={step.id} className="flex items-start gap-3 py-4 text-sm text-ink-body">
+                                        <span className="font-mono text-xs text-ink-muted tabular-nums">
                                             0{step.step_order}
                                         </span>
                                         <span>{pick(step.text_id, step.text_en)}</span>
@@ -425,8 +425,8 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         <div className="mt-5">
                             <ol className="divide-y divide-border-hairline border-y border-border-hairline">
                                 {steps.map((step) => (
-                                    <li key={step.id} className="flex items-start gap-3 py-3.5 text-sm text-ink-body">
-                                        <span className="font-mono text-xs font-bold text-brand-blue tabular-nums">
+                                    <li key={step.id} className="flex items-start gap-3 py-4 text-sm text-ink-body">
+                                        <span className="font-mono text-xs text-ink-muted tabular-nums">
                                             0{step.step_order}
                                         </span>
                                         <span>{pick(step.text_id, step.text_en)}</span>
@@ -453,7 +453,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                     <li key={step.id}>
                                         <label
                                             className={cn(
-                                                'flex min-h-[48px] cursor-pointer items-start gap-3 px-2 py-3.5 text-sm transition-colors',
+                                                'flex min-h-12 cursor-pointer items-start gap-3 px-2 py-3 text-sm transition-colors duration-150',
                                                 checked
                                                     ? 'bg-status-success-soft/50 text-brand-navy'
                                                     : 'hover:bg-surface-bg/70',
@@ -482,22 +482,22 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                 {canSubmit && (
                     <section className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="font-display text-xl font-extrabold text-brand-navy">
+                            <h2 className="font-display text-xl font-medium text-brand-navy">
                                 {t.missions.evidenceTitle}
                             </h2>
                             {savedAt && (
                                 <span
                                     role="status"
                                     aria-live="polite"
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-status-success-text"
+                                    className="inline-flex items-center gap-2 text-xs text-status-success-text"
                                 >
-                                    <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <Save className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                     {t.missions.draftSavedLocally} ({savedAt})
                                 </span>
                             )}
                         </div>
 
-                        <p className="mt-1.5 text-sm text-ink-muted">
+                        <p className="mt-2 text-sm text-ink-muted">
                             {pick(mission.evidence_prompt_id, mission.evidence_prompt_en)}
                         </p>
 
@@ -506,13 +506,13 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 <div className="flex items-center justify-between gap-2">
                                     <label
                                         htmlFor="reflection_text"
-                                        className="block text-sm font-semibold text-brand-navy"
+                                        className="block text-sm font-medium text-brand-navy"
                                     >
                                         {t.missions.reflectionLabel}
                                     </label>
                                     <span
                                         className={cn(
-                                            'font-mono text-xs font-semibold tabular-nums',
+                                            'font-mono text-xs tabular-nums',
                                             reflectionLen >= 20 ? 'text-status-success-text' : 'text-ink-muted',
                                         )}
                                     >
@@ -529,10 +529,10 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                     value={form.data.reflection_text}
                                     onChange={(e) => updateReflection(e.target.value)}
                                     placeholder={t.missions.reflectionPlaceholder}
-                                    className="mt-1.5 w-full rounded-lg border border-input bg-surface-card p-3.5 text-sm text-ink-body"
+                                    className="mt-2 w-full rounded-lg border border-input bg-surface-card p-3 text-sm text-ink-body"
                                 />
                                 {form.errors.reflection_text && (
-                                    <p id="reflection-error" role="alert" className="mt-1 text-xs font-medium text-destructive">
+                                    <p id="reflection-error" role="alert" className="mt-1 text-xs text-destructive">
                                         {form.errors.reflection_text}
                                     </p>
                                 )}
@@ -543,7 +543,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                     <div>
                                         <label
                                             htmlFor="evidence_url"
-                                            className="block text-sm font-semibold text-brand-navy"
+                                            className="block text-sm font-medium text-brand-navy"
                                         >
                                             {t.missions.evidenceUrlLabel}
                                         </label>
@@ -555,7 +555,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                             aria-describedby={form.errors.evidence_url ? 'evidence-url-error' : undefined}
                                             value={form.data.evidence_url}
                                             onChange={(e) => updateEvidenceUrl(e.target.value)}
-                                            className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3.5 py-2.5 text-sm"
+                                            className="mt-2 min-h-11 w-full rounded-lg border border-input bg-surface-card px-3 py-2 text-sm"
                                         />
                                         {form.errors.evidence_url && (
                                             <p id="evidence-url-error" role="alert" className="mt-1 text-xs text-destructive">
@@ -565,15 +565,15 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                     </div>
 
                                     <div>
-                                        <span className="block text-sm font-semibold text-brand-navy">
+                                        <span className="block text-sm font-medium text-brand-navy">
                                             {t.missions.attachmentLabel}
                                         </span>
-                                        <div className="mt-1.5 flex items-center gap-2">
+                                        <div className="mt-2 flex items-center gap-2">
                                             <label
                                                 htmlFor="attachment"
-                                                className="flex min-h-[44px] flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-input bg-surface-bg px-3.5 py-2 text-xs font-medium text-ink-muted hover:border-brand-blue focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-blue"
+                                                className="flex min-h-11 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-input bg-surface-bg px-3 py-2 text-xs font-medium text-ink-muted hover:border-brand-blue focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-blue"
                                             >
-                                                <Upload className="h-4 w-4 shrink-0 text-brand-blue" aria-hidden="true" />
+                                                <Upload className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                                 <span className="truncate">
                                                     {form.data.attachment
                                                         ? form.data.attachment.name
@@ -596,12 +596,12 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                                     title={t.missions.removeFile}
                                                     className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border-hairline bg-surface-card text-ink-muted hover:bg-status-danger-soft hover:text-destructive cursor-pointer"
                                                 >
-                                                    <X className="h-4 w-4" aria-hidden="true" />
+                                                    <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                                 </button>
                                             )}
                                         </div>
                                         {(fileSizeError || form.errors.attachment) && (
-                                            <p role="alert" className="mt-1 text-xs font-medium text-destructive">
+                                            <p role="alert" className="mt-1 text-xs text-destructive">
                                                 {fileSizeError || form.errors.attachment}
                                             </p>
                                         )}
@@ -610,7 +610,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                             )}
 
                             {!allStepsDone && (
-                                <p className="text-xs font-semibold text-accent-amber-ink">
+                                <p className="text-xs font-medium text-accent-amber-ink">
                                     {t.missions.completeStepsFirst}
                                 </p>
                             )}
@@ -634,11 +634,13 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                     </section>
                 )}
 
-                {/* Existing Submission Record (when Approved or Under Review) */}
+                {/* Existing Submission Record */}
                 {participation?.latest_submission && (isApproved || isUnderReview) && (
                     <section className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6">
-                        <h2 className="font-display text-base font-bold text-brand-navy">{t.missions.evidenceTitle}</h2>
-                        <p className="mt-2 text-sm leading-relaxed text-ink-body">
+                        <h2 className="font-display text-base font-semibold text-brand-navy">
+                            {t.missions.evidenceTitle}
+                        </h2>
+                        <p className="mt-2 text-sm leading-6 text-ink-body">
                             {participation.latest_submission.reflection_text}
                         </p>
                         {participation.latest_submission.evidence_url && (
@@ -646,15 +648,15 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 href={participation.latest_submission.evidence_url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-brand-blue hover:underline sm:min-h-0"
+                                className="mt-3 inline-flex min-h-11 items-center gap-2 text-xs font-medium text-brand-blue hover:underline sm:min-h-0"
                             >
-                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                <ExternalLink className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                 {participation.latest_submission.evidence_url}
                             </a>
                         )}
                         {participation.latest_submission.reviewer_feedback && (
                             <div className="mt-4 border-t border-border-hairline pt-3">
-                                <p className="text-xs font-bold text-status-success-text">
+                                <p className="text-xs font-medium text-status-success-text">
                                     {t.missions.mentorFeedbackTitle}
                                 </p>
                                 <p className="mt-1 text-sm text-ink-body">

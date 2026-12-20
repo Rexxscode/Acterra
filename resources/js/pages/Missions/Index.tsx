@@ -84,26 +84,24 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
                 <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
-                        <h1 className="font-display text-3xl font-extrabold text-brand-navy">{t.missions.title}</h1>
-                        <p className="mt-1.5 text-sm text-ink-muted">{t.missions.subtitle}</p>
+                        <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
+                            {t.missions.title}
+                        </h1>
+                        <p className="mt-2 text-sm text-ink-muted">{t.missions.subtitle}</p>
                     </div>
-                    <div
-                        role="status"
-                        aria-live="polite"
-                        className="font-mono text-xs font-semibold text-ink-muted tabular-nums"
-                    >
+                    <div role="status" aria-live="polite" className="font-mono text-xs text-ink-muted tabular-nums">
                         {missions.length} {t.nav.missions.toLowerCase()}
                     </div>
                 </header>
 
-                {/* Compact Expedition Compass Strip (hairline divided, zero nested cards) */}
+                {/* Compact Expedition Compass Strip */}
                 {auth.user && compassMissions.length > 0 && !hasActiveFilters && (
                     <section className="mt-6 overflow-hidden rounded-xl bg-brand-navy text-white">
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-                            <div className="flex items-center gap-2.5">
-                                <Compass className="h-5 w-5 shrink-0 text-accent-amber" aria-hidden="true" />
+                            <div className="flex items-center gap-3">
+                                <Compass className="h-4 w-4 shrink-0 text-accent-amber" strokeWidth={1.5} aria-hidden="true" />
                                 <div>
-                                    <h2 className="font-display text-base font-extrabold text-white">
+                                    <h2 className="font-display text-base font-medium text-white">
                                         {t.missions.compassBannerTitle}
                                     </h2>
                                     <p className="text-xs text-flap-muted">
@@ -114,10 +112,10 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                             </div>
                             <Link
                                 href="/onboarding"
-                                className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-accent-amber hover:underline md:min-h-[32px]"
+                                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-accent-amber hover:underline md:min-h-8"
                             >
                                 {t.onboarding.title}
-                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                             </Link>
                         </div>
 
@@ -126,22 +124,20 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                 <Link
                                     key={m.id}
                                     href={`/missions/${m.slug}`}
-                                    className="flex flex-col justify-between px-5 py-4 transition-colors hover:bg-white/10"
+                                    className="flex flex-col justify-between px-5 py-4 transition-colors duration-150 hover:bg-white/10"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="font-mono text-xs font-semibold text-accent-amber">
-                                                {m.code}
-                                            </span>
-                                            <span className="font-mono text-xs font-semibold text-status-live tabular-nums">
+                                            <span className="font-mono text-xs text-accent-amber">{m.code}</span>
+                                            <span className="font-mono text-xs text-status-live tabular-nums">
                                                 +{m.points} {t.common.points}
                                             </span>
                                         </div>
-                                        <p className="mt-1.5 font-display text-sm font-bold text-white">
+                                        <p className="mt-2 font-display text-sm font-medium text-white">
                                             {pick(m.title_id, m.title_en)}
                                         </p>
                                     </div>
-                                    <div className="mt-2.5 flex items-center justify-between text-xs text-flap-muted">
+                                    <div className="mt-3 flex items-center justify-between text-xs text-flap-muted">
                                         <span>{t.difficulties[m.difficulty]}</span>
                                         <span className="font-mono tabular-nums">
                                             {m.estimated_minutes} {t.common.minutes}
@@ -153,7 +149,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                     </section>
                 )}
 
-                {/* Search & Progressive-Disclosure Filters */}
+                {/* Search & Progressive-Disclosure Filters (8px control radius, 4px rhythm) */}
                 <section
                     aria-label={t.missions.filtersLabel}
                     className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5"
@@ -161,7 +157,8 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="relative flex-1">
                             <Search
-                                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                                strokeWidth={1.5}
                                 aria-hidden="true"
                             />
                             <input
@@ -170,7 +167,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                 onChange={(e) => setSearchText(e.target.value)}
                                 placeholder={t.missions.searchPlaceholder}
                                 aria-label={t.missions.searchPlaceholder}
-                                className="min-h-[44px] w-full rounded-lg border border-input bg-surface-bg py-2 pr-4 pl-10 text-sm text-ink-body placeholder:text-ink-muted"
+                                className="min-h-11 w-full rounded-lg border border-input bg-surface-bg py-2 pr-4 pl-10 text-sm text-ink-body placeholder:text-ink-muted"
                             />
                         </div>
 
@@ -182,39 +179,33 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                 aria-expanded={mobileFiltersOpen}
                                 aria-controls="secondary-mission-filters"
                                 onClick={() => setMobileFiltersOpen((prev) => !prev)}
-                                className="min-h-[44px] flex-1 sm:flex-none md:hidden"
+                                className="flex-1 sm:flex-none md:hidden"
                             >
-                                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                                <SlidersHorizontal className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                 {t.missions.filtersButton}
                                 {secondaryFilterCount > 0 && (
-                                    <span className="rounded-full bg-brand-navy px-1.5 py-0.5 font-mono text-xs text-white">
+                                    <span className="rounded-md bg-brand-navy px-1.5 py-0.5 font-mono text-xs text-white">
                                         {secondaryFilterCount}
                                     </span>
                                 )}
                             </Button>
 
                             {hasActiveFilters && (
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={resetAllFilters}
-                                    className="min-h-[44px] md:min-h-[38px]"
-                                >
-                                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                                <Button type="button" variant="outline" size="sm" onClick={resetAllFilters}>
+                                    <RotateCcw className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                     {t.missions.resetFilters}
                                 </Button>
                             )}
                         </div>
                     </div>
 
-                    {/* Primary Pillar Row — always visible */}
+                    {/* Primary Pillar Row */}
                     <div
                         role="group"
                         aria-label={t.missions.filterCategory}
-                        className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border-hairline pt-4"
+                        className="mt-4 flex flex-wrap items-center gap-2 border-t border-border-hairline pt-4"
                     >
-                        <span className="mr-1 text-xs font-semibold text-ink-muted">{t.missions.filterCategory}:</span>
+                        <span className="mr-1 text-xs font-medium text-ink-muted">{t.missions.filterCategory}:</span>
                         {categories.map((cat) => (
                             <button
                                 key={cat || 'all-cat'}
@@ -222,7 +213,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                 aria-pressed={filters.category === cat}
                                 onClick={() => applyFilter({ category: cat })}
                                 className={cn(
-                                    'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
+                                    'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
                                     filters.category === cat
                                         ? 'bg-brand-navy text-white'
                                         : 'bg-muted text-ink-body hover:bg-secondary',
@@ -233,7 +224,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                         ))}
                     </div>
 
-                    {/* Secondary Filters (collapsed on mobile by default to eliminate 416px filter wall) */}
+                    {/* Secondary Filters (collapsed on mobile by default) */}
                     <div
                         id="secondary-mission-filters"
                         className={cn(
@@ -241,13 +232,12 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                             mobileFiltersOpen ? 'flex' : 'hidden md:flex',
                         )}
                     >
-                        {/* Difficulty Pills */}
                         <div
                             role="group"
                             aria-label={t.missions.filterDifficulty}
-                            className="flex flex-wrap items-center gap-1.5"
+                            className="flex flex-wrap items-center gap-2"
                         >
-                            <span className="mr-1 text-xs font-semibold text-ink-muted">
+                            <span className="mr-1 text-xs font-medium text-ink-muted">
                                 {t.missions.filterDifficulty}:
                             </span>
                             {difficulties.map((diff) => (
@@ -257,7 +247,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                     aria-pressed={filters.difficulty === diff}
                                     onClick={() => applyFilter({ difficulty: diff })}
                                     className={cn(
-                                        'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
+                                        'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
                                         filters.difficulty === diff
                                             ? 'bg-brand-navy text-white'
                                             : 'bg-muted text-ink-body hover:bg-secondary',
@@ -268,13 +258,12 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                             ))}
                         </div>
 
-                        {/* Duration Pills (FR-02) */}
                         <div
                             role="group"
                             aria-label={t.missions.filterDuration}
-                            className="flex flex-wrap items-center gap-1.5"
+                            className="flex flex-wrap items-center gap-2"
                         >
-                            <span className="mr-1 text-xs font-semibold text-ink-muted">
+                            <span className="mr-1 text-xs font-medium text-ink-muted">
                                 {t.missions.filterDuration}:
                             </span>
                             {durations.map((dur) => (
@@ -284,7 +273,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                     aria-pressed={currentMaxTime === dur.value}
                                     onClick={() => applyFilter({ max_time: dur.value })}
                                     className={cn(
-                                        'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
+                                        'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
                                         currentMaxTime === dur.value
                                             ? 'bg-brand-navy text-white'
                                             : 'bg-muted text-ink-body hover:bg-secondary',
@@ -295,13 +284,12 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                             ))}
                         </div>
 
-                        {/* Verification Mode Pills */}
                         <div
                             role="group"
                             aria-label={t.missions.filterMode}
-                            className="flex flex-wrap items-center gap-1.5"
+                            className="flex flex-wrap items-center gap-2"
                         >
-                            <span className="mr-1 text-xs font-semibold text-ink-muted">{t.missions.filterMode}:</span>
+                            <span className="mr-1 text-xs font-medium text-ink-muted">{t.missions.filterMode}:</span>
                             {modes.map((mode) => (
                                 <button
                                     key={mode || 'all-mode'}
@@ -309,7 +297,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                     aria-pressed={filters.mode === mode}
                                     onClick={() => applyFilter({ mode })}
                                     className={cn(
-                                        'min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors md:min-h-[34px] md:px-3 cursor-pointer',
+                                        'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
                                         filters.mode === mode
                                             ? 'bg-brand-navy text-white'
                                             : 'bg-muted text-ink-body hover:bg-secondary',
@@ -328,18 +316,18 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                     </div>
                 </section>
 
-                {/* Mission Ticket List — explicit h2 prevents skipped-heading h1->h3 */}
+                {/* Mission Ticket List */}
                 <section className="mt-6 flex flex-col gap-4" aria-labelledby="mission-list-heading">
                     <h2 id="mission-list-heading" className="sr-only">
                         {t.missions.listHeading}
                     </h2>
                     {missions.length === 0 ? (
                         <div className="rounded-xl border border-border-hairline bg-surface-card p-10 text-center">
-                            <p className="text-sm font-medium text-ink-muted">{t.missions.emptyState}</p>
+                            <p className="text-sm text-ink-muted">{t.missions.emptyState}</p>
                             {hasActiveFilters && (
                                 <div className="mt-4">
                                     <Button type="button" variant="outline" size="sm" onClick={resetAllFilters}>
-                                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                                        <RotateCcw className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                         {t.missions.resetFilters}
                                     </Button>
                                 </div>
