@@ -24,7 +24,7 @@ export default function About() {
                     <h1 className="max-w-3xl font-display text-3xl leading-tight font-medium tracking-[-0.015em] text-brand-navy sm:text-4xl">
                         {t.about.headline}
                     </h1>
-                    <p className="mt-4 max-w-prose text-base leading-7 text-ink-body">{t.about.intro}</p>
+                    <p className="mt-4 max-w-xl text-base leading-7 text-ink-body">{t.about.intro}</p>
 
                     {/* Balanced Expedition Charter Principles */}
                     <div className="mt-8 border-t border-border-hairline pt-8">
