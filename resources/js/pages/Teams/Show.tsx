@@ -1,8 +1,10 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, Award, Globe2, TrendingUp, Users } from 'lucide-react';
+import { ArrowLeft, Award, Globe2, LogOut, TrendingUp, Users } from 'lucide-react';
+import { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { countryLabel } from '@/components/ui/CategoryBadge';
+import { Modal } from '@/components/ui/Modal';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
 import type { MissionCategory, SharedProps, Team } from '@/types/models';
@@ -16,8 +18,43 @@ export default function TeamShow({ team }: TeamShowProps) {
     const { t, pick } = useT();
     const isMyTeam = auth.user?.team_id === team.id;
 
+    const [confirmAction, setConfirmAction] = useState<'switch' | 'leave' | null>(null);
+    const [submitting, setSubmitting] = useState(false);
+
     const totalBreakdown =
         team.category_breakdown.technology + team.category_breakdown.language + team.category_breakdown.leadership;
+
+    const executeJoin = () => {
+        setSubmitting(true);
+        router.post(
+            `/teams/${team.slug}/join`,
+            {},
+            {
+                onFinish: () => {
+                    setSubmitting(false);
+                    setConfirmAction(null);
+                },
+            },
+        );
+    };
+
+    const executeLeave = () => {
+        setSubmitting(true);
+        router.delete('/teams/leave', {
+            onFinish: () => {
+                setSubmitting(false);
+                setConfirmAction(null);
+            },
+        });
+    };
+
+    const handleJoinClick = () => {
+        if (auth.user?.team_id && auth.user.team_id !== team.id) {
+            setConfirmAction('switch');
+            return;
+        }
+        executeJoin();
+    };
 
     return (
         <AppLayout>
@@ -26,14 +63,14 @@ export default function TeamShow({ team }: TeamShowProps) {
             <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
                 <Link
                     href="/teams"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand-navy"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand-navy"
                 >
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     {t.common.back} · {t.teams.title}
                 </Link>
 
-                {/* Squad Header Card */}
-                <section className="mt-4 rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8">
+                {/* Team Header Card */}
+                <section className="mt-2 rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8">
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
@@ -42,14 +79,14 @@ export default function TeamShow({ team }: TeamShowProps) {
                                 </h1>
                                 {isMyTeam && <Badge variant="gold">{t.teams.currentTeamBadge}</Badge>}
                             </div>
-                            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+                            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-flap-muted">
                                 {pick(team.description_id, team.description_en)}
                             </p>
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {team.schools.map((school) => (
                                     <span
                                         key={school}
-                                        className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-slate-100"
+                                        className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-flap-text"
                                     >
                                         {school}
                                     </span>
@@ -61,37 +98,51 @@ export default function TeamShow({ team }: TeamShowProps) {
                             <Button
                                 type="button"
                                 variant="amber"
-                                onClick={() => router.post(`/teams/${team.slug}/join`)}
+                                disabled={submitting}
+                                onClick={handleJoinClick}
                             >
-                                {t.teams.joinTeamBtn}
+                                {submitting ? t.common.processing : t.teams.joinTeamBtn}
+                            </Button>
+                        )}
+                        {auth.user && isMyTeam && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={submitting}
+                                onClick={() => setConfirmAction('leave')}
+                                className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                            >
+                                <LogOut className="h-4 w-4" aria-hidden="true" />
+                                {t.teams.leaveTeamBtn}
                             </Button>
                         )}
                     </div>
 
                     <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 sm:grid-cols-4">
                         <div>
-                            <dt className="text-xs text-slate-300">{t.passport.totalPoints}</dt>
+                            <dt className="text-xs text-flap-muted">{t.passport.totalPoints}</dt>
                             <dd className="mt-1 font-mono text-2xl font-bold text-accent-amber tabular-nums">
                                 {team.total_points}
                             </dd>
                         </div>
                         <div>
-                            <dt className="text-xs text-slate-300">{t.teams.growth7d}</dt>
-                            <dd className="mt-1 inline-flex items-center gap-1 font-mono text-2xl font-bold text-emerald-300 tabular-nums">
+                            <dt className="text-xs text-flap-muted">{t.teams.growth7d}</dt>
+                            <dd className="mt-1 inline-flex items-center gap-1 font-mono text-2xl font-bold text-status-live tabular-nums">
                                 <TrendingUp className="h-5 w-5" aria-hidden="true" />+{team.points_last_7d}
                             </dd>
                         </div>
                         <div>
-                            <dt className="text-xs text-slate-300">{t.teams.membersTitle}</dt>
+                            <dt className="text-xs text-flap-muted">{t.teams.membersTitle}</dt>
                             <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-2xl font-bold text-white tabular-nums">
-                                <Users className="h-5 w-5 text-slate-300" aria-hidden="true" />
+                                <Users className="h-5 w-5 text-flap-muted" aria-hidden="true" />
                                 {team.members_count}
                             </dd>
                         </div>
                         <div>
-                            <dt className="text-xs text-slate-300">{t.auth.country}</dt>
+                            <dt className="text-xs text-flap-muted">{t.auth.country}</dt>
                             <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-lg font-bold text-white">
-                                <Globe2 className="h-5 w-5 text-slate-300" aria-hidden="true" />
+                                <Globe2 className="h-5 w-5 text-flap-muted" aria-hidden="true" />
                                 {team.country_codes.join(' · ')}
                             </dd>
                         </div>
@@ -122,7 +173,14 @@ export default function TeamShow({ team }: TeamShowProps) {
                                                 {count} {t.common.stamps}
                                             </span>
                                         </div>
-                                        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
+                                        <div
+                                            role="progressbar"
+                                            aria-label={t.categories[cat]}
+                                            aria-valuenow={pct}
+                                            aria-valuemin={0}
+                                            aria-valuemax={100}
+                                            className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"
+                                        >
                                             <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
                                         </div>
                                     </div>
@@ -136,37 +194,70 @@ export default function TeamShow({ team }: TeamShowProps) {
                             {t.teams.membersContribTitle}
                         </h2>
 
-                        <div className="mt-4 overflow-x-auto">
+                        {/* Mobile stacked member rows (< md) — zero column collision on 390px */}
+                        <ul className="mt-4 divide-y divide-border-hairline md:hidden">
+                            {(team.members ?? []).map((member) => (
+                                <li key={member.id} className="flex items-start justify-between gap-3 py-3.5">
+                                    <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                            <span className="font-semibold text-brand-navy">{member.name}</span>
+                                            {member.role === 'team_leader' && (
+                                                <Badge variant="amber">{t.roles.team_leader}</Badge>
+                                            )}
+                                        </div>
+                                        <p className="mt-0.5 text-xs text-ink-muted">
+                                            {member.school_name} · {countryLabel(member.country_code)}
+                                        </p>
+                                    </div>
+                                    <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+                                        <span className="font-mono text-sm font-bold text-brand-blue tabular-nums">
+                                            {member.total_points} {t.common.points}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-brand-navy tabular-nums">
+                                            <Award className="h-3.5 w-3.5 text-accent-amber-ink" aria-hidden="true" />
+                                            {member.stamps_count} {t.common.stamps}
+                                        </span>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+
+                        {/* Desktop table (>= md) with crisp cell padding */}
+                        <div className="mt-4 hidden overflow-x-auto md:block">
                             <table className="w-full text-left text-sm">
                                 <thead>
                                     <tr className="border-b border-border-hairline text-xs text-ink-muted">
-                                        <th className="pb-2.5 font-semibold">{t.auth.name}</th>
-                                        <th className="pb-2.5 font-semibold">{t.auth.school}</th>
-                                        <th className="pb-2.5 text-right font-semibold">{t.common.stamps}</th>
-                                        <th className="pb-2.5 text-right font-semibold">{t.common.points}</th>
+                                        <th className="pr-3 pb-2.5 font-semibold">{t.auth.name}</th>
+                                        <th className="px-3 pb-2.5 font-semibold">{t.auth.school}</th>
+                                        <th className="px-3 pb-2.5 text-right font-semibold whitespace-nowrap">
+                                            {t.common.stamps}
+                                        </th>
+                                        <th className="pl-3 pb-2.5 text-right font-semibold whitespace-nowrap">
+                                            {t.common.points}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border-hairline">
                                     {(team.members ?? []).map((member) => (
                                         <tr key={member.id}>
-                                            <td className="py-3 font-semibold text-brand-navy">
+                                            <td className="py-3 pr-3 font-semibold text-brand-navy">
                                                 {member.name}
                                                 {member.role === 'team_leader' && (
                                                     <Badge variant="amber" className="ml-2">
-                                                        Leader
+                                                        {t.roles.team_leader}
                                                     </Badge>
                                                 )}
                                             </td>
-                                            <td className="py-3 text-xs text-ink-muted">
+                                            <td className="px-3 py-3 text-xs text-ink-muted">
                                                 {member.school_name} · {countryLabel(member.country_code)}
                                             </td>
-                                            <td className="py-3 text-right font-mono text-xs font-semibold text-brand-navy tabular-nums">
+                                            <td className="px-3 py-3 text-right font-mono text-xs font-semibold whitespace-nowrap text-brand-navy tabular-nums">
                                                 <span className="inline-flex items-center gap-1">
                                                     <Award className="h-3.5 w-3.5 text-accent-amber-ink" aria-hidden="true" />
                                                     {member.stamps_count}
                                                 </span>
                                             </td>
-                                            <td className="py-3 text-right font-mono font-bold text-brand-blue tabular-nums">
+                                            <td className="py-3 pl-3 text-right font-mono font-bold whitespace-nowrap text-brand-blue tabular-nums">
                                                 {member.total_points}
                                             </td>
                                         </tr>
@@ -177,6 +268,31 @@ export default function TeamShow({ team }: TeamShowProps) {
                     </section>
                 </div>
             </div>
+
+            {/* Confirmation Modal for Switching or Leaving Team */}
+            <Modal
+                open={confirmAction !== null}
+                onOpenChange={(open) => {
+                    if (!open) setConfirmAction(null);
+                }}
+                title={confirmAction === 'leave' ? t.teams.leaveTeamTitle : t.teams.switchTeamTitle}
+                description={confirmAction === 'leave' ? t.teams.leaveTeamDesc : t.teams.switchTeamDesc}
+            >
+                <div className="flex justify-end gap-2 pt-2">
+                    <Button type="button" variant="outline" size="sm" onClick={() => setConfirmAction(null)}>
+                        {t.common.cancel}
+                    </Button>
+                    <Button
+                        type="button"
+                        variant={confirmAction === 'leave' ? 'navy' : 'primary'}
+                        size="sm"
+                        disabled={submitting}
+                        onClick={confirmAction === 'leave' ? executeLeave : executeJoin}
+                    >
+                        {submitting ? t.common.processing : t.common.confirm}
+                    </Button>
+                </div>
+            </Modal>
         </AppLayout>
     );
 }

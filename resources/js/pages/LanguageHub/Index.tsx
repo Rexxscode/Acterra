@@ -1,5 +1,15 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowRight, CheckCircle2, Languages, Lightbulb, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
+import {
+    ArrowRight,
+    CheckCircle2,
+    ChevronDown,
+    Languages,
+    Lightbulb,
+    RotateCcw,
+    Search,
+    Sparkles,
+    Volume2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -101,12 +111,16 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
     const { speak, speakingKey, isSupported } = useSpeech();
 
     const [activeCategory, setActiveCategory] = useState<'all' | PhraseCategory>('all');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [onlyUnmastered, setOnlyUnmastered] = useState(false);
+    const [openTips, setOpenTips] = useState<Record<number, boolean>>({});
+    const [togglingCardId, setTogglingCardId] = useState<number | null>(null);
+
     const { value: guestMastered, setValue: setGuestMastered } = useOfflineDraft<number[]>(
         'acterra_guest_phrases',
         [],
     );
 
-    // Quick 3-question quiz state
     const [quizStep, setQuizStep] = useState<number | null>(null);
     const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
     const [quizScore, setQuizScore] = useState(0);
@@ -115,11 +129,29 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
         auth.user ? Boolean(card.is_mastered) : guestMastered.includes(card.id);
 
     const totalMastered = cards.filter(isCardMastered).length;
-    const visibleCards = activeCategory === 'all' ? cards : cards.filter((c) => c.category === activeCategory);
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+
+    const visibleCards = cards.filter((card) => {
+        if (activeCategory !== 'all' && card.category !== activeCategory) return false;
+        if (onlyUnmastered && isCardMastered(card)) return false;
+        if (normalizedQuery) {
+            const haystack = `${card.phrase_id} ${card.phrase_en} ${card.context_id} ${card.context_en}`.toLowerCase();
+            if (!haystack.includes(normalizedQuery)) return false;
+        }
+        return true;
+    });
 
     const toggleMaster = (card: PhraseCard) => {
         if (auth.user) {
-            router.post(`/language-hub/${card.id}/master`, {}, { preserveScroll: true });
+            setTogglingCardId(card.id);
+            router.post(
+                `/language-hub/${card.id}/master`,
+                {},
+                {
+                    preserveScroll: true,
+                    onFinish: () => setTogglingCardId(null),
+                },
+            );
             return;
         }
         if (guestMastered.includes(card.id)) {
@@ -127,6 +159,10 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
         } else {
             setGuestMastered([...guestMastered, card.id]);
         }
+    };
+
+    const toggleTip = (cardId: number) => {
+        setOpenTips((prev) => ({ ...prev, [cardId]: !prev[cardId] }));
     };
 
     const categoryLabels: Record<PhraseCategory, string> = {
@@ -178,131 +214,206 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                             <div className="font-mono text-base font-bold text-brand-navy tabular-nums">
                                 {totalMastered} / {cards.length}
                             </div>
-                            <div className="text-[11px] font-medium text-ink-muted">{t.languageHub.masteredCount}</div>
+                            <div className="text-xs font-medium text-ink-muted">{t.languageHub.masteredCount}</div>
                         </div>
                     </div>
                 </header>
 
-                {/* Category Filter Tabs */}
-                <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Phrase categories">
-                    {(['all', 'ice_breaker', 'collaboration', 'polite_feedback', 'daily'] as const).map((cat) => (
+                {/* Search + Unmastered Toggle + Category Tabs */}
+                <div className="mt-6 flex flex-col gap-3 rounded-xl border border-border-hairline bg-surface-card p-4">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <div className="relative flex-1">
+                            <Search
+                                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                                aria-hidden="true"
+                            />
+                            <input
+                                type="search"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder={t.languageHub.searchPlaceholder}
+                                aria-label={t.languageHub.searchPlaceholder}
+                                className="min-h-[44px] w-full rounded-lg border border-input bg-surface-bg py-2 pr-4 pl-10 text-sm text-ink-body placeholder:text-ink-muted"
+                            />
+                        </div>
                         <button
-                            key={cat}
                             type="button"
-                            role="tab"
-                            aria-selected={activeCategory === cat}
-                            onClick={() => setActiveCategory(cat)}
+                            aria-pressed={onlyUnmastered}
+                            onClick={() => setOnlyUnmastered((prev) => !prev)}
                             className={cn(
-                                'min-h-[44px] rounded-full px-4 text-xs font-semibold transition-colors md:min-h-[38px] cursor-pointer',
-                                activeCategory === cat
-                                    ? 'bg-brand-navy text-white'
-                                    : 'border border-border-hairline bg-surface-card text-ink-body hover:bg-secondary',
+                                'inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border px-4 text-xs font-semibold transition-colors cursor-pointer',
+                                onlyUnmastered
+                                    ? 'border-brand-navy bg-brand-navy text-white'
+                                    : 'border-border-hairline bg-surface-bg text-ink-body hover:bg-secondary',
                             )}
                         >
-                            {cat === 'all' ? t.common.all : categoryLabels[cat]}
+                            {t.languageHub.onlyUnmastered}
                         </button>
-                    ))}
-                </div>
+                    </div>
 
-                {/* Phrase & Culture Cards Grid */}
-                <section className="mt-6 grid gap-4 md:grid-cols-2" aria-label="Phrase and Culture Deck">
-                    {visibleCards.map((card) => {
-                        const mastered = isCardMastered(card);
-                        return (
-                            <article
-                                key={card.id}
+                    <div
+                        className="flex flex-wrap gap-2 border-t border-border-hairline pt-3"
+                        role="tablist"
+                        aria-label={t.languageHub.tabsLabel}
+                    >
+                        {(['all', 'ice_breaker', 'collaboration', 'polite_feedback', 'daily'] as const).map((cat) => (
+                            <button
+                                key={cat}
+                                id={`phrase-tab-${cat}`}
+                                type="button"
+                                role="tab"
+                                aria-selected={activeCategory === cat}
+                                aria-controls="phrase-deck-panel"
+                                onClick={() => setActiveCategory(cat)}
                                 className={cn(
-                                    'flex flex-col justify-between rounded-xl border bg-surface-card p-5 transition-colors',
-                                    mastered ? 'border-emerald-300' : 'border-border-hairline',
+                                    'min-h-[44px] rounded-full px-4 text-xs font-semibold transition-colors md:min-h-[36px] cursor-pointer',
+                                    activeCategory === cat
+                                        ? 'bg-brand-navy text-white'
+                                        : 'border border-border-hairline bg-surface-card text-ink-body hover:bg-secondary',
                                 )}
                             >
-                                <div>
-                                    <div className="flex items-center justify-between gap-2">
-                                        <Badge variant="teal">{categoryLabels[card.category]}</Badge>
-                                        {mastered && (
-                                            <Badge variant="success">
-                                                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                                {t.languageHub.masteredBadge}
-                                            </Badge>
-                                        )}
-                                    </div>
+                                {cat === 'all' ? t.common.all : categoryLabels[cat]}
+                            </button>
+                        ))}
+                    </div>
+                </div>
 
-                                    <p className="mt-3 text-base leading-snug font-bold text-brand-navy">
-                                        “{card.phrase_id}”
-                                    </p>
-                                    <p className="mt-1.5 text-sm leading-snug font-semibold text-brand-blue">
-                                        “{card.phrase_en}”
-                                    </p>
-                                    <p className="mt-1.5 font-mono text-[11px] text-ink-muted">
-                                        /{card.pronunciation_hint}/
-                                    </p>
+                {/* Phrase & Culture Cards Grid (compact scannable cards, collapsible Culture Tip, zero nested boxes) */}
+                <section
+                    id="phrase-deck-panel"
+                    role="tabpanel"
+                    aria-labelledby={`phrase-tab-${activeCategory}`}
+                    aria-label={t.languageHub.deckLabel}
+                    className="mt-6 grid gap-4 md:grid-cols-2"
+                >
+                    {visibleCards.length === 0 ? (
+                        <div className="rounded-xl border border-border-hairline bg-surface-card p-10 text-center md:col-span-2">
+                            <p className="text-sm font-medium text-ink-muted">{t.languageHub.emptyState}</p>
+                        </div>
+                    ) : (
+                        visibleCards.map((card) => {
+                            const mastered = isCardMastered(card);
+                            const tipOpen = Boolean(openTips[card.id]);
+                            const isToggling = togglingCardId === card.id;
 
-                                    <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-                                        <span className="font-semibold text-brand-navy">{t.languageHub.contextLabel}:</span>{' '}
-                                        {pick(card.context_id, card.context_en)}
-                                    </p>
-
-                                    <div className="mt-3 rounded-lg bg-accent-amber-soft/65 p-3">
-                                        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-accent-amber-ink">
-                                            <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
-                                            {t.languageHub.cultureTipLabel}
+                            return (
+                                <article
+                                    key={card.id}
+                                    className={cn(
+                                        'flex flex-col justify-between rounded-xl border bg-surface-card p-5 transition-colors',
+                                        mastered ? 'border-status-success-border' : 'border-border-hairline',
+                                    )}
+                                >
+                                    <div>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <Badge variant="teal">{categoryLabels[card.category]}</Badge>
+                                            {mastered && (
+                                                <Badge variant="success">
+                                                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                                    {t.languageHub.masteredBadge}
+                                                </Badge>
+                                            )}
                                         </div>
-                                        <p className="mt-1 text-xs leading-relaxed text-brand-navy">
-                                            {pick(card.culture_tip_id, card.culture_tip_en)}
+
+                                        <p className="mt-3 text-base leading-snug font-bold text-brand-navy">
+                                            “{card.phrase_id}”
                                         </p>
-                                    </div>
-                                </div>
+                                        <p className="mt-1.5 text-sm leading-snug font-semibold text-brand-blue">
+                                            “{card.phrase_en}”
+                                        </p>
+                                        <p className="mt-1.5 text-xs italic text-ink-muted">
+                                            /{card.pronunciation_hint}/
+                                        </p>
 
-                                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border-hairline pt-4">
-                                    <div className="flex flex-wrap gap-2">
-                                        {isSupported && (
-                                            <>
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() => speak(card.phrase_en, 'en-US', `en-${card.id}`)}
-                                                >
-                                                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                                    {speakingKey === `en-${card.id}` ? '...' : t.languageHub.listenEn}
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() => speak(card.phrase_id, 'id-ID', `id-${card.id}`)}
-                                                >
-                                                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                                    {speakingKey === `id-${card.id}` ? '...' : t.languageHub.listenId}
-                                                </Button>
-                                            </>
-                                        )}
+                                        <p className="mt-3 text-xs leading-relaxed text-ink-muted">
+                                            <span className="font-semibold text-brand-navy">
+                                                {t.languageHub.contextLabel}:
+                                            </span>{' '}
+                                            {pick(card.context_id, card.context_en)}
+                                        </p>
+
+                                        {/* Collapsible Culture Tip — hairline divider, no nested card box */}
+                                        <div className="mt-3 border-t border-border-hairline pt-2.5">
+                                            <button
+                                                type="button"
+                                                aria-expanded={tipOpen}
+                                                onClick={() => toggleTip(card.id)}
+                                                className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-accent-amber-ink hover:underline cursor-pointer"
+                                            >
+                                                <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                                                {tipOpen ? t.languageHub.hideCultureTip : t.languageHub.showCultureTip}
+                                                <ChevronDown
+                                                    className={cn(
+                                                        'h-3.5 w-3.5 transition-transform',
+                                                        tipOpen && 'rotate-180',
+                                                    )}
+                                                    aria-hidden="true"
+                                                />
+                                            </button>
+                                            {tipOpen && (
+                                                <p className="mt-1.5 text-xs leading-relaxed text-ink-body">
+                                                    {pick(card.culture_tip_id, card.culture_tip_en)}
+                                                </p>
+                                            )}
+                                        </div>
                                     </div>
 
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant={mastered ? 'success' : 'navy'}
-                                        onClick={() => toggleMaster(card)}
-                                    >
-                                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                        {mastered ? t.languageHub.masteredBadge : t.languageHub.markMastered}
-                                    </Button>
-                                </div>
-                            </article>
-                        );
-                    })}
+                                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border-hairline pt-4">
+                                        <div className="flex flex-wrap gap-2">
+                                            {isSupported && (
+                                                <>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => speak(card.phrase_en, 'en-US', `en-${card.id}`)}
+                                                    >
+                                                        <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                                        {speakingKey === `en-${card.id}` ? '...' : t.languageHub.listenEn}
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => speak(card.phrase_id, 'id-ID', `id-${card.id}`)}
+                                                    >
+                                                        <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                                        {speakingKey === `id-${card.id}` ? '...' : t.languageHub.listenId}
+                                                    </Button>
+                                                </>
+                                            )}
+                                        </div>
+
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant={mastered ? 'success' : 'navy'}
+                                            disabled={isToggling}
+                                            onClick={() => toggleMaster(card)}
+                                        >
+                                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                            {isToggling
+                                                ? t.common.processing
+                                                : mastered
+                                                  ? t.languageHub.masteredBadge
+                                                  : t.languageHub.markMastered}
+                                        </Button>
+                                    </div>
+                                </article>
+                            );
+                        })
+                    )}
                 </section>
 
                 {/* Quick 3-Question Cultural Context Quiz */}
                 <section className="mt-10 rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8">
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <div className="inline-flex items-center gap-2 font-display text-xl font-extrabold">
+                            <h2 className="inline-flex items-center gap-2 font-display text-xl font-extrabold text-white">
                                 <Sparkles className="h-5 w-5 text-accent-amber" aria-hidden="true" />
                                 {t.languageHub.quizTitle}
-                            </div>
-                            <p className="mt-1 text-sm text-slate-300">{t.languageHub.quizSubtitle}</p>
+                            </h2>
+                            <p className="mt-1 text-sm text-flap-muted">{t.languageHub.quizSubtitle}</p>
                         </div>
                         {quizStep === null && (
                             <Button type="button" variant="amber" onClick={startQuiz}>
@@ -313,7 +424,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
 
                     {quizStep !== null && quizStep < QUIZ_QUESTIONS.length && (
                         <div className="mt-6 border-t border-white/15 pt-6">
-                            <span className="font-mono text-xs font-semibold text-accent-amber">
+                            <span className="font-mono text-xs font-semibold text-accent-amber tabular-nums">
                                 0{quizStep + 1} / 0{QUIZ_QUESTIONS.length}
                             </span>
                             <p className="mt-2 text-base font-semibold text-white">
@@ -331,11 +442,19 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                             disabled={revealed}
                                             onClick={() => chooseOption(idx)}
                                             className={cn(
-                                                'w-full rounded-lg border px-4 py-3 text-left text-sm transition-colors cursor-pointer',
-                                                !revealed && 'border-white/15 bg-white/8 hover:bg-white/15',
-                                                revealed && opt.correct && 'border-emerald-400 bg-emerald-500/20 font-semibold text-white',
-                                                revealed && picked && !opt.correct && 'border-red-400 bg-red-500/20 text-white',
-                                                revealed && !picked && !opt.correct && 'border-white/10 bg-white/5 opacity-60',
+                                                'min-h-[44px] w-full rounded-lg border px-4 py-3 text-left text-sm transition-colors cursor-pointer',
+                                                !revealed && 'border-white/15 bg-white/8 text-white hover:bg-white/15',
+                                                revealed &&
+                                                    opt.correct &&
+                                                    'border-status-live bg-status-success-fill/25 font-semibold text-white',
+                                                revealed &&
+                                                    picked &&
+                                                    !opt.correct &&
+                                                    'border-status-danger-border bg-destructive/30 text-white',
+                                                revealed &&
+                                                    !picked &&
+                                                    !opt.correct &&
+                                                    'border-white/10 bg-white/5 text-flap-muted',
                                             )}
                                         >
                                             {pick(opt.text_id, opt.text_en)}
@@ -345,8 +464,12 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                             </div>
 
                             {selectedIdx !== null && (
-                                <div className="mt-4 flex flex-col justify-between gap-3 rounded-lg bg-white/10 p-4 sm:flex-row sm:items-center">
-                                    <p className="text-xs leading-relaxed text-slate-100">
+                                <div
+                                    role="status"
+                                    aria-live="polite"
+                                    className="mt-4 flex flex-col justify-between gap-3 rounded-lg bg-white/10 p-4 sm:flex-row sm:items-center"
+                                >
+                                    <p className="text-xs leading-relaxed text-flap-text">
                                         <strong>
                                             {QUIZ_QUESTIONS[quizStep].options[selectedIdx].correct
                                                 ? t.languageHub.quizCorrect
@@ -354,7 +477,13 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                         </strong>{' '}
                                         {pick(QUIZ_QUESTIONS[quizStep].explain_id, QUIZ_QUESTIONS[quizStep].explain_en)}
                                     </p>
-                                    <Button type="button" variant="amber" size="sm" onClick={nextQuestion} className="shrink-0">
+                                    <Button
+                                        type="button"
+                                        variant="amber"
+                                        size="sm"
+                                        onClick={nextQuestion}
+                                        className="shrink-0"
+                                    >
                                         {quizStep + 1 === QUIZ_QUESTIONS.length ? t.languageHub.quizDone : t.common.next}
                                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                                     </Button>
@@ -364,9 +493,13 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                     )}
 
                     {quizStep === QUIZ_QUESTIONS.length && (
-                        <div className="mt-6 flex flex-col justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center">
+                        <div
+                            role="status"
+                            aria-live="polite"
+                            className="mt-6 flex flex-col justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center"
+                        >
                             <div>
-                                <p className="text-sm text-slate-300">{t.languageHub.quizDone}</p>
+                                <p className="text-sm text-flap-muted">{t.languageHub.quizDone}</p>
                                 <p className="font-mono text-3xl font-bold text-accent-amber tabular-nums">
                                     {quizScore} / {QUIZ_QUESTIONS.length}
                                 </p>

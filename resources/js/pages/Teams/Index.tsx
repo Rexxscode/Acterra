@@ -19,6 +19,8 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
 
     const [activeTab, setActiveTab] = useState<'points' | 'growth'>('points');
     const [createOpen, setCreateOpen] = useState(false);
+    const [pendingSwitchTeam, setPendingSwitchTeam] = useState<Team | null>(null);
+    const [joiningSlug, setJoiningSlug] = useState<string | null>(null);
 
     const form = useForm({
         name: '',
@@ -29,6 +31,29 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
     const sortedTeams = [...teams].sort((a, b) =>
         activeTab === 'growth' ? b.points_last_7d - a.points_last_7d : b.total_points - a.total_points,
     );
+
+    const executeJoin = (team: Team) => {
+        setJoiningSlug(team.slug);
+        router.post(
+            `/teams/${team.slug}/join`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => {
+                    setJoiningSlug(null);
+                    setPendingSwitchTeam(null);
+                },
+            },
+        );
+    };
+
+    const handleJoinClick = (team: Team) => {
+        if (auth.user?.team_id && auth.user.team_id !== team.id) {
+            setPendingSwitchTeam(team);
+            return;
+        }
+        executeJoin(team);
+    };
 
     const handleCreateTeam = (e: FormEvent) => {
         e.preventDefault();
@@ -64,15 +89,17 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
 
                 {/* Split-Flap Departure-Style Leaderboard Board */}
                 <section
-                    aria-label="Cross-school squad leaderboard"
+                    aria-label={t.teams.boardLabel}
                     className="mt-6 overflow-hidden rounded-xl border border-brand-navy bg-flap-bg text-flap-text"
                 >
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-                        <div className="flex gap-2" role="tablist" aria-label="Leaderboard ranking mode">
+                        <div className="flex gap-2" role="tablist" aria-label={t.teams.tabsLabel}>
                             <button
+                                id="teams-tab-points"
                                 type="button"
                                 role="tab"
                                 aria-selected={activeTab === 'points'}
+                                aria-controls="teams-leaderboard-panel"
                                 onClick={() => setActiveTab('points')}
                                 className={cn(
                                     'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-colors md:min-h-[38px] md:px-3.5 cursor-pointer',
@@ -85,9 +112,11 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                 {t.teams.tabTopPoints}
                             </button>
                             <button
+                                id="teams-tab-growth"
                                 type="button"
                                 role="tab"
                                 aria-selected={activeTab === 'growth'}
+                                aria-controls="teams-leaderboard-panel"
                                 onClick={() => setActiveTab('growth')}
                                 className={cn(
                                     'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-colors md:min-h-[38px] md:px-3.5 cursor-pointer',
@@ -102,109 +131,150 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                             </button>
                         </div>
 
-                        <span className="font-mono text-[11px] font-semibold text-emerald-400">
-                            {teams.length} {t.teams.squadsActive}
+                        <span className="text-xs font-semibold text-status-live">
+                            <span className="font-mono tabular-nums">{teams.length}</span> {t.teams.squadsActive}
                         </span>
                     </div>
 
-                    <ol className="divide-y divide-white/10">
-                        {sortedTeams.map((team, index) => {
-                            const isMyTeam = auth.user?.team_id === team.id;
-                            const rank = String(index + 1).padStart(2, '0');
+                    <div
+                        id="teams-leaderboard-panel"
+                        role="tabpanel"
+                        aria-labelledby={activeTab === 'points' ? 'teams-tab-points' : 'teams-tab-growth'}
+                    >
+                        <ol className="divide-y divide-white/10">
+                            {sortedTeams.map((team, index) => {
+                                const isMyTeam = auth.user?.team_id === team.id;
+                                const rank = String(index + 1).padStart(2, '0');
+                                const isBusy = joiningSlug === team.slug;
 
-                            return (
-                                <li
-                                    key={team.id}
-                                    className={cn(
-                                        'flex flex-col justify-between gap-4 px-5 py-4 transition-colors sm:flex-row sm:items-center',
-                                        isMyTeam ? 'bg-brand-blue/25' : 'hover:bg-white/5',
-                                    )}
-                                >
-                                    <div className="flex items-start gap-4">
-                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-flap-tile font-mono text-base font-bold text-accent-amber tabular-nums">
-                                            {rank}
-                                        </span>
-                                        <div>
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <Link
-                                                    href={`/teams/${team.slug}`}
-                                                    className="font-display text-base font-bold text-white hover:text-accent-amber"
-                                                >
-                                                    {team.name}
-                                                </Link>
-                                                {isMyTeam && <Badge variant="gold">{t.teams.currentTeamBadge}</Badge>}
-                                                <span className="font-mono text-[11px] text-slate-300">
-                                                    {team.country_codes.join(' · ')}
-                                                </span>
-                                            </div>
-                                            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-flap-muted">
-                                                {pick(team.description_id, team.description_en)}
-                                            </p>
-                                            <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
-                                                <span className="inline-flex items-center gap-1">
-                                                    <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                                                    <span className="font-mono tabular-nums">{team.members_count}</span>{' '}
-                                                    {t.teams.membersLabel}
-                                                </span>
-                                                <span className="inline-flex items-center gap-1">
-                                                    <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                                    <span className="font-mono tabular-nums">{team.schools.length}</span>{' '}
-                                                    {t.teams.schoolsLabel}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
-                                        <div className="flex items-center gap-3">
-                                            <div className="rounded bg-flap-tile px-3 py-1.5 text-right">
-                                                <div className="font-mono text-base font-bold text-white tabular-nums">
-                                                    {team.total_points}
+                                return (
+                                    <li
+                                        key={team.id}
+                                        className={cn(
+                                            'flex flex-col justify-between gap-4 px-5 py-4 transition-colors sm:flex-row sm:items-center',
+                                            isMyTeam ? 'bg-brand-blue/25' : 'hover:bg-white/5',
+                                        )}
+                                    >
+                                        <div className="flex items-start gap-4">
+                                            <span className="flap-tile flex h-10 w-10 shrink-0 items-center justify-center rounded bg-flap-tile font-mono text-base font-bold text-accent-amber tabular-nums">
+                                                {rank}
+                                            </span>
+                                            <div>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <Link
+                                                        href={`/teams/${team.slug}`}
+                                                        className="font-display text-base font-bold text-white hover:text-accent-amber"
+                                                    >
+                                                        {team.name}
+                                                    </Link>
+                                                    {isMyTeam && <Badge variant="gold">{t.teams.currentTeamBadge}</Badge>}
+                                                    <span className="font-mono text-xs text-flap-muted">
+                                                        {team.country_codes.join(' · ')}
+                                                    </span>
                                                 </div>
-                                                <div className="text-[10px] text-flap-muted">{t.common.points}</div>
-                                            </div>
-                                            <div className="rounded bg-emerald-950/70 px-3 py-1.5 text-right">
-                                                <div className="font-mono text-sm font-bold text-emerald-300 tabular-nums">
-                                                    +{team.points_last_7d}
+                                                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-flap-muted">
+                                                    {pick(team.description_id, team.description_en)}
+                                                </p>
+                                                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-flap-muted">
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                                                        <span className="font-mono tabular-nums">{team.members_count}</span>{' '}
+                                                        {t.teams.membersLabel}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                                        <span className="font-mono tabular-nums">{team.schools.length}</span>{' '}
+                                                        {t.teams.schoolsLabel}
+                                                    </span>
                                                 </div>
-                                                <div className="text-[10px] text-emerald-200">{t.teams.growth7d}</div>
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center gap-2">
-                                            {auth.user && !isMyTeam && (
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="amber"
-                                                    onClick={() =>
-                                                        router.post(`/teams/${team.slug}/join`, {}, { preserveScroll: true })
-                                                    }
-                                                >
-                                                    {t.teams.joinTeamBtn}
+                                        <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
+                                            <div className="flex items-center gap-3">
+                                                <div className="flap-tile rounded bg-flap-tile px-3 py-1.5 text-right">
+                                                    <div className="font-mono text-base font-bold text-white tabular-nums">
+                                                        {team.total_points}
+                                                    </div>
+                                                    <div className="text-xs text-flap-muted">{t.common.points}</div>
+                                                </div>
+                                                <div className="rounded bg-status-success-fill/20 px-3 py-1.5 text-right">
+                                                    <div className="font-mono text-sm font-bold text-status-live tabular-nums">
+                                                        +{team.points_last_7d}
+                                                    </div>
+                                                    <div className="text-xs text-flap-text">{t.teams.growth7d}</div>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center gap-2">
+                                                {auth.user && !isMyTeam && (
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        variant="amber"
+                                                        disabled={joiningSlug !== null}
+                                                        onClick={() => handleJoinClick(team)}
+                                                    >
+                                                        {isBusy ? t.common.processing : t.teams.joinTeamBtn}
+                                                    </Button>
+                                                )}
+                                                {isMyTeam && (
+                                                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-live">
+                                                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                                                    </span>
+                                                )}
+                                                <Button asChild size="sm" variant="outline">
+                                                    <Link href={`/teams/${team.slug}`} tabIndex={-1} aria-hidden="false">
+                                                        {t.teams.viewSquad}
+                                                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                                    </Link>
                                                 </Button>
-                                            )}
-                                            {isMyTeam && (
-                                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300">
-                                                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                                                </span>
-                                            )}
-                                            <Button asChild size="sm" variant="outline">
-                                                <Link href={`/teams/${team.slug}`}>
-                                                    {t.teams.viewSquad}
-                                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                                </Link>
-                                            </Button>
+                                            </div>
                                         </div>
-                                    </div>
-                                </li>
-                            );
-                        })}
-                    </ol>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </div>
                 </section>
             </div>
 
-            {/* Create Squad Modal */}
+            {/* Confirm Team Switch Modal */}
+            <Modal
+                open={Boolean(pendingSwitchTeam)}
+                onOpenChange={(open) => {
+                    if (!open) setPendingSwitchTeam(null);
+                }}
+                title={t.teams.switchTeamTitle}
+                description={t.teams.switchTeamDesc}
+            >
+                {pendingSwitchTeam && (
+                    <div className="space-y-4">
+                        <p className="text-sm font-semibold text-brand-navy">{pendingSwitchTeam.name}</p>
+                        <div className="flex justify-end gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setPendingSwitchTeam(null)}
+                            >
+                                {t.common.cancel}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="primary"
+                                size="sm"
+                                disabled={joiningSlug !== null}
+                                onClick={() => executeJoin(pendingSwitchTeam)}
+                            >
+                                {joiningSlug ? t.common.processing : t.common.confirm}
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </Modal>
+
+            {/* Create Team Modal */}
             <Modal open={createOpen} onOpenChange={setCreateOpen} title={t.teams.createModalTitle}>
                 <form onSubmit={handleCreateTeam} className="space-y-4">
                     <div>
@@ -216,11 +286,17 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                             type="text"
                             required
                             minLength={3}
+                            aria-invalid={Boolean(form.errors.name)}
+                            aria-describedby={form.errors.name ? 'team-name-error' : undefined}
                             value={form.data.name}
                             onChange={(e) => form.setData('name', e.target.value)}
-                            className="mt-1.5 w-full rounded-lg border border-input bg-white px-3.5 py-2 text-sm"
+                            className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3.5 py-2 text-sm"
                         />
-                        {form.errors.name && <p className="mt-1 text-xs text-destructive">{form.errors.name}</p>}
+                        {form.errors.name && (
+                            <p id="team-name-error" role="alert" className="mt-1 text-xs text-destructive">
+                                {form.errors.name}
+                            </p>
+                        )}
                     </div>
 
                     <div>
@@ -232,12 +308,16 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                             rows={2}
                             required
                             minLength={10}
+                            aria-invalid={Boolean(form.errors.description_id)}
+                            aria-describedby={form.errors.description_id ? 'team-desc-id-error' : undefined}
                             value={form.data.description_id}
                             onChange={(e) => form.setData('description_id', e.target.value)}
-                            className="mt-1.5 w-full rounded-lg border border-input bg-white p-3 text-sm"
+                            className="mt-1.5 w-full rounded-lg border border-input bg-surface-card p-3 text-sm"
                         />
                         {form.errors.description_id && (
-                            <p className="mt-1 text-xs text-destructive">{form.errors.description_id}</p>
+                            <p id="team-desc-id-error" role="alert" className="mt-1 text-xs text-destructive">
+                                {form.errors.description_id}
+                            </p>
                         )}
                     </div>
 
@@ -250,12 +330,16 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                             rows={2}
                             required
                             minLength={10}
+                            aria-invalid={Boolean(form.errors.description_en)}
+                            aria-describedby={form.errors.description_en ? 'team-desc-en-error' : undefined}
                             value={form.data.description_en}
                             onChange={(e) => form.setData('description_en', e.target.value)}
-                            className="mt-1.5 w-full rounded-lg border border-input bg-white p-3 text-sm"
+                            className="mt-1.5 w-full rounded-lg border border-input bg-surface-card p-3 text-sm"
                         />
                         {form.errors.description_en && (
-                            <p className="mt-1 text-xs text-destructive">{form.errors.description_en}</p>
+                            <p id="team-desc-en-error" role="alert" className="mt-1 text-xs text-destructive">
+                                {form.errors.description_en}
+                            </p>
                         )}
                     </div>
 
