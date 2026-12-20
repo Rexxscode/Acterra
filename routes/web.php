@@ -4,12 +4,14 @@ use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DemoAuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LanguageHubController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MissionController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\PassportController;
 use App\Http\Controllers\SubmissionController;
+use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -19,6 +21,11 @@ Route::post('/demo-login/{key}', [DemoAuthController::class, 'switch'])->name('d
 
 Route::get('/missions', [MissionController::class, 'index'])->name('missions.index');
 Route::get('/missions/{mission:slug}', [MissionController::class, 'show'])->name('missions.show');
+
+Route::get('/language-hub', [LanguageHubController::class, 'index'])->name('language.index');
+
+Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
+Route::get('/teams/{team:slug}', [TeamController::class, 'show'])->name('teams.show');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -37,4 +44,10 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/missions/{mission:slug}/submit', [SubmissionController::class, 'store'])->name('missions.submit');
 
     Route::get('/passport', [PassportController::class, 'show'])->name('passport.show');
+
+    Route::post('/language-hub/{phraseCard}/master', [LanguageHubController::class, 'toggleMaster'])
+        ->name('language.master');
+
+    Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
+    Route::post('/teams/{team:slug}/join', [TeamController::class, 'join'])->name('teams.join');
 });
