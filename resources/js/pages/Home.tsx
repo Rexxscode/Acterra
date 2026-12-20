@@ -9,12 +9,13 @@ import {
     Sparkles,
     Volume2,
 } from 'lucide-react';
+import { useState } from 'react';
 import { MissionTicketCard } from '@/components/missions/MissionTicketCard';
 import { Button } from '@/components/ui/Button';
 import { useSpeech } from '@/hooks/useSpeech';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
-import type { Mission, PhraseCard, SharedProps } from '@/types/models';
+import type { Mission, MissionCategory, PhraseCard, SharedProps } from '@/types/models';
 
 interface HomeProps {
     stats: {
@@ -23,43 +24,57 @@ interface HomeProps {
         teams: number;
         countries: number;
     };
+    pillarCounts?: Record<MissionCategory, number>;
     featuredMissions: Mission[];
     dailyPhrase: PhraseCard | null;
 }
 
-export default function Home({ stats, featuredMissions, dailyPhrase }: HomeProps) {
+export default function Home({ stats, pillarCounts, featuredMissions, dailyPhrase }: HomeProps) {
     const { auth } = usePage<SharedProps>().props;
     const { t, pick } = useT();
     const { speak, speakingKey, isSupported } = useSpeech();
+    const [startingDemo, setStartingDemo] = useState(false);
 
     const telemetry = [
-        { label: t.home.statExplorers, value: stats.explorers, code: 'EXP' },
-        { label: t.home.statStamps, value: stats.stamps, code: 'STP' },
-        { label: t.home.statTeams, value: stats.teams, code: 'SQD' },
-        { label: t.home.statCountries, value: stats.countries, code: 'GEO' },
+        { label: t.home.statExplorers, value: stats.explorers },
+        { label: t.home.statStamps, value: stats.stamps },
+        { label: t.home.statTeams, value: stats.teams },
+        { label: t.home.statCountries, value: stats.countries },
     ];
 
     const pillars = [
         {
+            key: 'technology' as const,
+            routeCode: 'ACT-TECH',
             icon: Cpu,
             title: t.categories.technology,
             desc: t.home.pillarTechDesc,
+            cta: t.home.pillarTechCta,
+            count: pillarCounts?.technology ?? 4,
             href: '/missions?category=technology',
-            color: 'text-brand-blue bg-blue-50',
+            badgeClass: 'text-brand-blue bg-info-soft',
         },
         {
+            key: 'language' as const,
+            routeCode: 'ACT-LANG',
             icon: Languages,
             title: t.categories.language,
             desc: t.home.pillarLangDesc,
+            cta: t.home.pillarLangCta,
+            count: pillarCounts?.language ?? 4,
             href: '/missions?category=language',
-            color: 'text-status-teal bg-status-teal-soft',
+            badgeClass: 'text-status-teal bg-status-teal-soft',
         },
         {
+            key: 'leadership' as const,
+            routeCode: 'ACT-LEAD',
             icon: Compass,
             title: t.categories.leadership,
             desc: t.home.pillarLeadDesc,
+            cta: t.home.pillarLeadCta,
+            count: pillarCounts?.leadership ?? 4,
             href: '/missions?category=leadership',
-            color: 'text-accent-amber-ink bg-accent-amber-soft',
+            badgeClass: 'text-accent-amber-ink bg-accent-amber-soft',
         },
     ];
 
@@ -71,11 +86,22 @@ export default function Home({ stats, featuredMissions, dailyPhrase }: HomeProps
         { step: '05', title: t.home.step5Title, desc: t.home.step5Desc },
     ];
 
+    const handleQuickDemo = () => {
+        setStartingDemo(true);
+        router.post(
+            '/demo-login/explorer_id',
+            {},
+            {
+                onFinish: () => setStartingDemo(false),
+            },
+        );
+    };
+
     return (
         <AppLayout>
             <Head title={t.home.title} />
 
-            {/* Opening Hero + Live Split-Flap Expedition Board */}
+            {/* Opening Hero + Hinged Split-Flap Telemetry Board */}
             <section className="border-b border-border-hairline bg-surface-card">
                 <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-16">
                     <div className="lg:col-span-7">
@@ -86,114 +112,122 @@ export default function Home({ stats, featuredMissions, dailyPhrase }: HomeProps
                             {t.home.subheadline}
                         </p>
 
-                        <div className="mt-8 flex flex-wrap items-center gap-3">
+                        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                             {auth.user ? (
-                                <Button asChild size="lg" variant="primary">
-                                    <Link href="/missions">
-                                        {t.home.ctaExplore}
-                                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                                    </Link>
-                                </Button>
+                                <>
+                                    <Button asChild size="lg" variant="primary" className="w-full sm:w-auto">
+                                        <Link href="/missions">
+                                            {t.home.ctaExplore}
+                                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                        </Link>
+                                    </Button>
+                                    <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+                                        <Link href="/passport">
+                                            <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
+                                            {t.nav.passport}
+                                        </Link>
+                                    </Button>
+                                </>
                             ) : (
                                 <>
-                                    <Button asChild size="lg" variant="primary">
+                                    <Button asChild size="lg" variant="primary" className="w-full sm:w-auto">
                                         <Link href="/register">
                                             {t.home.ctaPrimary}
                                             <ArrowRight className="h-4 w-4" aria-hidden="true" />
                                         </Link>
                                     </Button>
                                     <Button
+                                        type="button"
                                         size="lg"
                                         variant="navy"
-                                        onClick={() => router.post('/demo-login/explorer_id')}
+                                        disabled={startingDemo}
+                                        onClick={handleQuickDemo}
+                                        className="w-full sm:w-auto"
                                     >
                                         <Sparkles className="h-4 w-4 text-accent-amber" aria-hidden="true" />
-                                        {t.home.ctaDemo}
+                                        {startingDemo ? t.common.processing : t.home.ctaDemo}
                                     </Button>
                                 </>
                             )}
-                            <Button asChild size="lg" variant="outline">
-                                <Link href="/passport">
-                                    <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
-                                    {t.nav.passport}
-                                </Link>
-                            </Button>
                         </div>
                     </div>
 
                     {/* Split-Flap Expedition Telemetry Board */}
                     <div className="lg:col-span-5">
                         <div className="overflow-hidden rounded-xl border border-brand-navy bg-flap-bg text-flap-text">
-                            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3.5">
                                 <span className="font-display text-sm font-bold tracking-tight">
                                     {t.home.liveBoardTitle}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-emerald-400">
-                                    <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-                                    LIVE 2026
+                                <span className="inline-flex items-center gap-1.5 rounded bg-flap-tile px-2 py-0.5 text-xs font-semibold text-accent-amber">
+                                    {t.home.cohortBadge}
                                 </span>
                             </div>
 
                             <div className="grid grid-cols-2 gap-px bg-white/10">
                                 {telemetry.map((item) => (
-                                    <div key={item.code} className="bg-flap-bg p-5">
-                                        <div className="flex items-center justify-between">
-                                            <span className="font-mono text-[11px] font-semibold text-accent-amber">
-                                                {item.code}
-                                            </span>
-                                        </div>
-                                        <div className="mt-2 inline-flex rounded bg-flap-tile px-2.5 py-1 font-mono text-3xl font-semibold tracking-tight text-white tabular-nums">
+                                    <div key={item.label} className="bg-flap-bg p-5">
+                                        <div className="flap-tile inline-flex rounded bg-flap-tile px-3 py-1.5 font-mono text-3xl font-semibold tracking-tight text-white tabular-nums">
                                             {String(item.value).padStart(2, '0')}
                                         </div>
-                                        <p className="mt-2 text-xs font-medium text-flap-muted">{item.label}</p>
+                                        <p className="mt-2.5 text-xs font-medium text-flap-muted">{item.label}</p>
                                     </div>
                                 ))}
                             </div>
 
-                            <div className="flex items-center justify-between border-t border-white/10 bg-brand-navy-deep px-5 py-3 font-mono text-[11px] text-flap-muted">
-                                <span>ID · JP · MY · SG · AU · PH</span>
-                                <span className="text-accent-amber">IMPACT OVER POINTS</span>
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-brand-navy-deep px-5 py-3 text-xs text-flap-muted">
+                                <span className="font-mono tracking-wide">ID · JP · MY · SG · AU · PH</span>
+                                <span className="font-display font-bold tracking-tight text-accent-amber">
+                                    Impact Over Points
+                                </span>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* Three Student Impact Pillars */}
+            {/* Three Student Impact Pillars — Expedition Route Directory (non-generic horizontal strips) */}
             <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
                 <div className="max-w-2xl">
                     <h2 className="font-display text-2xl font-extrabold text-brand-navy sm:text-3xl">
                         {t.home.pillarsTitle}
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">
-                        {t.home.pillarsDesc}
-                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">{t.home.pillarsDesc}</p>
                 </div>
 
-                <div className="mt-6 grid gap-4 md:grid-cols-3">
+                <div className="mt-6 divide-y divide-border-hairline overflow-hidden rounded-xl border border-border-hairline bg-surface-card">
                     {pillars.map((pillar) => {
                         const Icon = pillar.icon;
                         return (
                             <Link
-                                key={pillar.title}
+                                key={pillar.key}
                                 href={pillar.href}
-                                className="group flex flex-col justify-between rounded-xl border border-border-hairline bg-surface-card p-6 transition-colors duration-100 hover:border-brand-blue"
+                                className="group grid gap-4 p-5 transition-colors duration-100 hover:bg-surface-bg/70 sm:p-6 md:grid-cols-12 md:items-center"
                             >
-                                <div>
+                                <div className="flex items-center gap-3 md:col-span-4">
                                     <span
-                                        className={`inline-flex h-11 w-11 items-center justify-center rounded-lg ${pillar.color}`}
+                                        className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${pillar.badgeClass}`}
                                     >
                                         <Icon className="h-5 w-5" aria-hidden="true" />
                                     </span>
-                                    <h3 className="mt-4 font-display text-lg font-bold text-brand-navy group-hover:text-brand-blue">
-                                        {pillar.title}
-                                    </h3>
-                                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">{pillar.desc}</p>
+                                    <div>
+                                        <h3 className="font-display text-lg font-extrabold text-brand-navy group-hover:text-brand-blue">
+                                            {pillar.title}
+                                        </h3>
+                                        <span className="font-mono text-xs text-ink-muted tabular-nums">
+                                            {pillar.routeCode} · {pillar.count} {t.home.missionsCountSuffix}
+                                        </span>
+                                    </div>
                                 </div>
-                                <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue">
-                                    {t.missions.openMission}
-                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                </span>
+
+                                <p className="text-sm leading-relaxed text-ink-muted md:col-span-5">{pillar.desc}</p>
+
+                                <div className="flex items-center md:col-span-3 md:justify-end">
+                                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue group-hover:underline">
+                                        {pillar.cta}
+                                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                    </span>
+                                </div>
                             </Link>
                         );
                     })}
@@ -230,7 +264,7 @@ export default function Home({ stats, featuredMissions, dailyPhrase }: HomeProps
                     <div className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
                         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                             <div className="flex items-center gap-3">
-                                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-teal-soft text-status-teal">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-status-teal-soft text-status-teal">
                                     <Languages className="h-5 w-5" aria-hidden="true" />
                                 </span>
                                 <h2 className="font-display text-xl font-extrabold text-brand-navy">
@@ -249,7 +283,7 @@ export default function Home({ stats, featuredMissions, dailyPhrase }: HomeProps
                             <div className="lg:col-span-7">
                                 <p className="text-lg font-semibold text-brand-navy">“{dailyPhrase.phrase_id}”</p>
                                 <p className="mt-2 text-base font-medium text-brand-blue">“{dailyPhrase.phrase_en}”</p>
-                                <p className="mt-2 font-mono text-xs text-ink-muted">
+                                <p className="mt-2 text-xs italic text-ink-muted">
                                     /{dailyPhrase.pronunciation_hint}/
                                 </p>
 
@@ -291,21 +325,16 @@ export default function Home({ stats, featuredMissions, dailyPhrase }: HomeProps
                 </section>
             )}
 
-            {/* 5-Step Journey */}
+            {/* 5-Step Connected Expedition Itinerary */}
             <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-                <h2 className="font-display text-2xl font-extrabold text-brand-navy">
-                    {t.home.howItWorksTitle}
-                </h2>
-                <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <h2 className="font-display text-2xl font-extrabold text-brand-navy">{t.home.howItWorksTitle}</h2>
+                <ol className="mt-6 grid divide-y divide-border-hairline overflow-hidden rounded-xl border border-border-hairline bg-surface-card lg:grid-cols-5 lg:divide-x lg:divide-y-0">
                     {journeySteps.map((item) => (
-                        <li
-                            key={item.step}
-                            className="rounded-xl border border-border-hairline bg-surface-card p-5"
-                        >
-                            <span className="font-mono text-xs font-semibold text-brand-blue">{item.step}</span>
-                            <h3 className="mt-2 font-display text-base font-bold text-brand-navy">
-                                {item.title}
-                            </h3>
+                        <li key={item.step} className="p-5">
+                            <span className="font-mono text-xs font-semibold text-brand-blue tabular-nums">
+                                {item.step}
+                            </span>
+                            <h3 className="mt-2 font-display text-base font-bold text-brand-navy">{item.title}</h3>
                             <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{item.desc}</p>
                         </li>
                     ))}
