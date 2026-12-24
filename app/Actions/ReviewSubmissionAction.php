@@ -18,25 +18,23 @@ class ReviewSubmissionAction
         string $decision,
         ?string $feedback = null,
     ): Submission {
-        if ($submission->status !== 'submitted') {
-            throw ValidationException::withMessages([
-                'decision' => app()->getLocale() === 'en'
-                    ? 'This submission has already been finalized and cannot be reviewed again.'
-                    : 'Pengajuan ini sudah final dan tidak dapat ditinjau ulang.',
-            ]);
-        }
-
         return DB::transaction(function () use ($reviewer, $submission, $decision, $feedback): Submission {
-            $participation = $submission->participation()->with(['user.team', 'mission'])->firstOrFail();
+            $locked = Submission::query()->whereKey($submission->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== 'submitted') {
+                throw ValidationException::withMessages([
+                    'decision' => app()->getLocale() === 'en'
+                        ? 'This submission has already been finalized and cannot be reviewed again.'
+                        : 'Pengajuan ini sudah final dan tidak dapat ditinjau ulang.',
+                ]);
+            }
+
+            $participation = $locked->participation()->with(['user.team', 'mission'])->firstOrFail();
             $explorer = $participation->user;
             $mission = $participation->mission;
 
             if ($decision === 'approve') {
-                $alreadyStamped = PassportStamp::where('user_id', $explorer->id)
-                    ->where('mission_id', $mission->id)
-                    ->exists();
-
-                $submission->update([
+                $locked->update([
                     'status' => 'approved',
                     'reviewer_id' => $reviewer->id,
                     'reviewer_feedback' => $feedback ?: 'Verified! Great real-world contribution.',
@@ -48,7 +46,7 @@ class ReviewSubmissionAction
                     'completed_at' => now(),
                 ]);
 
-                PassportStamp::firstOrCreate(
+                $stamp = PassportStamp::firstOrCreate(
                     ['user_id' => $explorer->id, 'mission_id' => $mission->id],
                     [
                         'stamp_code' => $mission->stamp_code,
@@ -58,7 +56,7 @@ class ReviewSubmissionAction
                     ],
                 );
 
-                if (! $alreadyStamped) {
+                if ($stamp->wasRecentlyCreated) {
                     $explorer->increment('total_points', $mission->points);
 
                     if ($explorer->team) {
@@ -79,7 +77,7 @@ class ReviewSubmissionAction
                     ],
                 ]);
             } else {
-                $submission->update([
+                $locked->update([
                     'status' => 'revision_requested',
                     'reviewer_id' => $reviewer->id,
                     'reviewer_feedback' => $feedback ?: 'Please expand your evidence and resubmit.',
@@ -102,7 +100,7 @@ class ReviewSubmissionAction
                 ]);
             }
 
-            return $submission->fresh();
+            return $locked->fresh();
         });
     }
 }

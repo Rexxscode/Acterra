@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Submission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class ReviewController extends Controller
 {
@@ -31,12 +32,19 @@ class ReviewController extends Controller
             'reviewer_feedback' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $action->execute(
-            reviewer: $request->user(),
-            submission: $submission,
-            decision: $validated['decision'],
-            feedback: $validated['reviewer_feedback'] ?? null,
-        );
+        try {
+            $action->execute(
+                reviewer: $request->user(),
+                submission: $submission,
+                decision: $validated['decision'],
+                feedback: $validated['reviewer_feedback'] ?? null,
+            );
+        } catch (ValidationException $e) {
+            return back()->with(
+                'error',
+                $e->validator->errors()->first('decision') ?: $e->getMessage(),
+            );
+        }
 
         if ($validated['decision'] === 'approve') {
             return back()->with(

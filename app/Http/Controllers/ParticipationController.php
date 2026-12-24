@@ -51,7 +51,7 @@ class ParticipationController extends Controller
             ],
         );
 
-        if ($participation->status === 'approved') {
+        if (in_array($participation->status, ['approved', 'under_review'], true)) {
             return back();
         }
 

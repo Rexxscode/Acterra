@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 class CompleteOrSubmitMissionAction
 {
     /**
-     * @return array{approved: bool, stamp: PassportStamp|null, submission: Submission|null, already_completed: bool, pending_review: bool}
+     * @return array{approved: bool, stamp: PassportStamp|null, submission: Submission|null, already_completed: bool, pending_review: bool, steps_incomplete: bool}
      */
     public function execute(
         User $user,
@@ -24,12 +24,12 @@ class CompleteOrSubmitMissionAction
         ?UploadedFile $attachment = null,
     ): array {
         return DB::transaction(function () use ($user, $mission, $reflectionText, $evidenceUrl, $attachment): array {
-            $allStepIds = $mission->steps()->pluck('id')->all();
+            $allStepIds = $mission->steps()->pluck('id')->map(fn ($id) => (int) $id)->all();
 
             $participation = Participation::firstOrCreate(
                 ['user_id' => $user->id, 'mission_id' => $mission->id],
                 [
-                    'completed_step_ids' => $allStepIds,
+                    'completed_step_ids' => [],
                     'status' => 'in_progress',
                     'started_at' => now(),
                 ],
@@ -46,6 +46,7 @@ class CompleteOrSubmitMissionAction
                     'submission' => $participation->latestSubmission,
                     'already_completed' => true,
                     'pending_review' => false,
+                    'steps_incomplete' => false,
                 ];
             }
 
@@ -56,6 +57,7 @@ class CompleteOrSubmitMissionAction
                     'submission' => $participation->latestSubmission,
                     'already_completed' => true,
                     'pending_review' => false,
+                    'steps_incomplete' => false,
                 ];
             }
 
@@ -72,8 +74,24 @@ class CompleteOrSubmitMissionAction
                         'submission' => $pending,
                         'already_completed' => false,
                         'pending_review' => true,
+                        'steps_incomplete' => false,
                     ];
                 }
+            }
+
+            $completedStepIds = collect($participation->completed_step_ids ?? [])
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            if (collect($allStepIds)->diff($completedStepIds)->isNotEmpty()) {
+                return [
+                    'approved' => false,
+                    'stamp' => null,
+                    'submission' => null,
+                    'already_completed' => false,
+                    'pending_review' => false,
+                    'steps_incomplete' => true,
+                ];
             }
 
             $attachmentPath = null;
@@ -140,6 +158,7 @@ class CompleteOrSubmitMissionAction
                     'submission' => $submission,
                     'already_completed' => false,
                     'pending_review' => false,
+                    'steps_incomplete' => false,
                 ];
             }
 
@@ -165,6 +184,7 @@ class CompleteOrSubmitMissionAction
                 'submission' => $submission,
                 'already_completed' => false,
                 'pending_review' => false,
+                'steps_incomplete' => false,
             ];
         });
     }

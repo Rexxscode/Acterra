@@ -44,6 +44,14 @@ class SubmissionController extends Controller
             );
         }
 
+        if ($result['steps_incomplete']) {
+            return back()->withErrors([
+                'step_id' => $isEn
+                    ? 'Complete all mission steps before submitting your evidence.'
+                    : 'Selesaikan semua langkah misi terlebih dahulu sebelum mengirim bukti.',
+            ]);
+        }
+
         if ($result['approved'] && $result['stamp']) {
             return back()
                 ->with('success', $isEn ? 'Mission completed! Your stamp has been issued.' : 'Misi selesai! Stempel baru tercetak di paspormu.')

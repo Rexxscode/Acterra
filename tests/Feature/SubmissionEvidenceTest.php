@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\ReviewSubmissionAction;
 use App\Models\Mission;
 use App\Models\Participation;
 use App\Models\PassportStamp;
@@ -11,6 +12,7 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -60,10 +62,22 @@ class SubmissionEvidenceTest extends TestCase
             ->assertSessionHasErrors('attachment');
     }
 
+    private function completeAllSteps(User $user, Mission $mission): void
+    {
+        $this->actingAs($user)->post("/missions/{$mission->slug}/start")->assertRedirect();
+
+        foreach ($mission->steps()->get() as $step) {
+            $this->actingAs($user)
+                ->patch("/missions/{$mission->slug}/steps", ['step_id' => $step->id])
+                ->assertRedirect();
+        }
+    }
+
     public function test_submission_accepts_valid_pdf_attachment_and_stores_it(): void
     {
         $aiko = User::where('email', 'aiko@acterra.demo')->firstOrFail();
         $mission = Mission::where('slug', 'student-digital-safety-guide')->firstOrFail();
+        $this->completeAllSteps($aiko, $mission);
 
         $this->actingAs($aiko)
             ->post("/missions/{$mission->slug}/submit", $this->submitPayload([
@@ -98,6 +112,7 @@ class SubmissionEvidenceTest extends TestCase
         $aiko = User::where('email', 'aiko@acterra.demo')->firstOrFail();
         $mission = Mission::where('slug', 'student-digital-safety-guide')->firstOrFail();
         $initialPoints = $aiko->total_points;
+        $this->completeAllSteps($aiko, $mission);
 
         $this->actingAs($aiko)
             ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
@@ -189,6 +204,53 @@ class SubmissionEvidenceTest extends TestCase
         );
     }
 
+    public function test_submission_is_rejected_until_all_steps_are_completed(): void
+    {
+        $aiko = User::where('email', 'aiko@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'student-digital-safety-guide')->with('steps')->firstOrFail();
+
+        $this->actingAs($aiko)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
+            ->assertRedirect()
+            ->assertSessionHasErrors('step_id');
+
+        $this->actingAs($aiko)->post("/missions/{$mission->slug}/start")->assertRedirect();
+        $firstStep = $mission->steps->firstOrFail();
+        $this->actingAs($aiko)
+            ->patch("/missions/{$mission->slug}/steps", ['step_id' => $firstStep->id])
+            ->assertRedirect();
+
+        $this->actingAs($aiko)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
+            ->assertRedirect()
+            ->assertSessionHasErrors('step_id');
+
+        $this->assertFalse(
+            Submission::whereHas('participation', fn ($q) => $q
+                ->where('user_id', $aiko->id)
+                ->where('mission_id', $mission->id))
+                ->exists(),
+        );
+        $this->assertFalse(
+            PassportStamp::where('user_id', $aiko->id)->where('mission_id', $mission->id)->exists(),
+        );
+
+        foreach ($mission->steps->skip(1) as $step) {
+            $this->actingAs($aiko)
+                ->patch("/missions/{$mission->slug}/steps", ['step_id' => $step->id])
+                ->assertRedirect();
+        }
+
+        $this->actingAs($aiko)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue(
+            PassportStamp::where('user_id', $aiko->id)->where('mission_id', $mission->id)->exists(),
+        );
+    }
+
     public function test_reviewing_an_already_approved_submission_is_rejected(): void
     {
         $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
@@ -217,6 +279,46 @@ class SubmissionEvidenceTest extends TestCase
             'verified_gold',
             PassportStamp::where('user_id', $raka->id)->where('mission_id', $mission->id)->value('verification_badge'),
         );
+    }
+
+    public function test_step_toggle_is_ignored_while_submission_is_under_review(): void
+    {
+        $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'lead-cross-class-mini-social-action')->with('steps')->firstOrFail();
+        $participation = Participation::where('user_id', $raka->id)->where('mission_id', $mission->id)->firstOrFail();
+        $this->assertSame('under_review', $participation->status);
+        $before = $participation->completed_step_ids;
+        $step = $mission->steps->firstOrFail();
+
+        $this->actingAs($raka)
+            ->patch("/missions/{$mission->slug}/steps", ['step_id' => $step->id])
+            ->assertRedirect();
+
+        $this->assertSame($before, $participation->fresh()->completed_step_ids);
+    }
+
+    public function test_review_action_rejects_a_finalized_submission_without_double_points(): void
+    {
+        $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        $admin = User::where('email', 'mentor@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'neighborhood-issue-micro-map')->firstOrFail();
+        $approved = Submission::where('status', 'approved')
+            ->whereHas('participation', fn ($q) => $q
+                ->where('user_id', $raka->id)
+                ->where('mission_id', $mission->id))
+            ->firstOrFail();
+        $pointsBefore = $raka->total_points;
+        $teamPointsBefore = $raka->team->total_points;
+
+        try {
+            app(ReviewSubmissionAction::class)->execute($admin, $approved, 'approve', 'Coba kirim ulang.');
+            $this->fail('Expected ValidationException for a finalized submission.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('decision', $e->errors());
+        }
+
+        $this->assertSame($pointsBefore, $raka->fresh()->total_points);
+        $this->assertSame($teamPointsBefore, $raka->team->fresh()->total_points);
     }
 
     public function test_revision_flow_requests_changes_then_allows_resubmission_and_gold_approval(): void
