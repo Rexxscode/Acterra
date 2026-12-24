@@ -302,6 +302,7 @@ export const en: TranslationSchema = {
         appreciationTitle: 'Peer Appreciation',
         appreciationSubtitle: 'Co-sign a teammate who helped move your work forward',
         appreciateBtn: 'Appreciate',
+        appreciatedBtn: 'Appreciated',
         appreciationModalTitle: 'Send Appreciation',
         appreciationModalDescPrefix: 'To',
         appreciationMessageLabel: 'Appreciation Message',

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Team;
 use App\Models\TeamAppreciation;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -44,24 +45,28 @@ class TeamAppreciationController extends Controller
             ]);
         }
 
-        $alreadySent = TeamAppreciation::where('team_id', $team->id)
-            ->where('sender_id', $sender->id)
-            ->where('recipient_id', $recipient->id)
-            ->exists();
-        if ($alreadySent) {
-            throw ValidationException::withMessages([
-                'recipient_id' => $isEn
-                    ? 'You already appreciated this teammate.'
-                    : 'Kamu sudah memberi apresiasi ke anggota ini.',
-            ]);
+        $alreadySentMessage = $isEn
+            ? 'You already appreciated this teammate.'
+            : 'Kamu sudah memberi apresiasi ke anggota ini.';
+
+        try {
+            $appreciation = TeamAppreciation::firstOrCreate(
+                [
+                    'team_id' => $team->id,
+                    'sender_id' => $sender->id,
+                    'recipient_id' => $recipient->id,
+                ],
+                [
+                    'message' => trim($validated['message']),
+                ],
+            );
+        } catch (QueryException) {
+            throw ValidationException::withMessages(['recipient_id' => $alreadySentMessage]);
         }
 
-        $appreciation = TeamAppreciation::create([
-            'team_id' => $team->id,
-            'sender_id' => $sender->id,
-            'recipient_id' => $recipient->id,
-            'message' => trim($validated['message']),
-        ]);
+        if (! $appreciation->wasRecentlyCreated) {
+            throw ValidationException::withMessages(['recipient_id' => $alreadySentMessage]);
+        }
 
         ActivityLog::create([
             'actor_id' => $sender->id,

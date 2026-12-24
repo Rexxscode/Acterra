@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\JoinOrCreateTeamAction;
 use App\Models\Team;
+use App\Models\TeamAppreciation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -25,7 +26,7 @@ class TeamController extends Controller
         ]);
     }
 
-    public function show(Team $team): Response
+    public function show(Request $request, Team $team): Response
     {
         $team = Team::query()
             ->withGrowth()
@@ -35,8 +36,16 @@ class TeamController extends Controller
             ])
             ->findOrFail($team->id);
 
+        $payload = $this->serializeTeam($team, true);
+        $payload['appreciated_recipient_ids'] = $request->user()
+            ? TeamAppreciation::where('team_id', $team->id)
+                ->where('sender_id', $request->user()->id)
+                ->pluck('recipient_id')
+                ->all()
+            : [];
+
         return Inertia::render('Teams/Show', [
-            'team' => $this->serializeTeam($team, true),
+            'team' => $payload,
         ]);
     }
 

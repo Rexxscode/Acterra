@@ -141,6 +141,7 @@ export interface Team {
     category_breakdown: Record<MissionCategory, number>;
     members?: TeamMemberSummary[];
     appreciations?: TeamAppreciation[];
+    appreciated_recipient_ids?: number[];
 }
 
 export interface TeamAppreciation {

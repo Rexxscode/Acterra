@@ -17,6 +17,7 @@ export default function TeamShow({ team }: TeamShowProps) {
     const { auth } = usePage<SharedProps>().props;
     const { t, pick } = useT();
     const isMyTeam = auth.user?.team_id === team.id;
+    const appreciatedIds = team.appreciated_recipient_ids ?? [];
 
     const [confirmAction, setConfirmAction] = useState<'switch' | 'leave' | null>(null);
     const [submitting, setSubmitting] = useState(false);
@@ -168,7 +169,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                             <dt className="text-xs text-flap-muted">{t.auth.country}</dt>
                             <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-lg font-medium text-white">
                                 <Globe2 className="h-4 w-4 text-flap-muted" strokeWidth={1.5} aria-hidden="true" />
-                                {team.country_codes.join(' · ')}
+                                {team.country_codes.map((code) => countryLabel(code, t.common.countryNames)).join(' · ')}
                             </dd>
                         </div>
                     </dl>
@@ -324,18 +325,23 @@ export default function TeamShow({ team }: TeamShowProps) {
                         <div className="mt-5 flex flex-wrap gap-2 border-t border-border-hairline pt-4">
                             {(team.members ?? [])
                                 .filter((member) => member.id !== auth.user?.id)
-                                .map((member) => (
-                                    <Button
-                                        key={member.id}
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => openAppreciation(member)}
-                                    >
-                                        <HeartHandshake className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                                        {t.teams.appreciateBtn} · {member.name}
-                                    </Button>
-                                ))}
+                                .map((member) => {
+                                    const alreadyAppreciated = appreciatedIds.includes(member.id);
+                                    return (
+                                        <Button
+                                            key={member.id}
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            disabled={alreadyAppreciated}
+                                            onClick={() => openAppreciation(member)}
+                                        >
+                                            <HeartHandshake className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                            {alreadyAppreciated ? t.teams.appreciatedBtn : t.teams.appreciateBtn} ·{' '}
+                                            {member.name}
+                                        </Button>
+                                    );
+                                })}
                         </div>
                     )}
                 </section>

@@ -300,6 +300,7 @@ export const id = {
         appreciationTitle: 'Apresiasi Sesama Anggota',
         appreciationSubtitle: 'Beri co-sign untuk rekan satu tim yang membantu langkahmu',
         appreciateBtn: 'Apresiasi',
+        appreciatedBtn: 'Sudah Diapresiasi',
         appreciationModalTitle: 'Kirim Apresiasi',
         appreciationModalDescPrefix: 'Untuk',
         appreciationMessageLabel: 'Pesan Apresiasi',

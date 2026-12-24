@@ -114,4 +114,24 @@ class TeamAppreciationTest extends TestCase
 
         $this->assertSame(0, TeamAppreciation::count());
     }
+
+    public function test_team_page_marks_recipients_already_appreciated_by_current_member(): void
+    {
+        $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        $nadia = User::where('email', 'nadia@acterra.demo')->firstOrFail();
+
+        $this->actingAs($raka)
+            ->post('/teams/nusantara-bridges/appreciations', [
+                'recipient_id' => $nadia->id,
+                'message' => 'Terima kasih sudah bantu uji aksesibilitas halaman sekolah!',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($raka)
+            ->get('/teams/nusantara-bridges')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Teams/Show')
+                ->where('team.appreciated_recipient_ids.0', $nadia->id));
+    }
 }
