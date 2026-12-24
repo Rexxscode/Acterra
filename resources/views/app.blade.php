@@ -36,6 +36,14 @@
         @inertiaHead
     </head>
     <body class="bg-surface-bg font-sans text-ink-body antialiased">
-        @inertia
+        @php
+            $__inertiaSsrResponse = app(\Inertia\Ssr\SsrState::class)->setPage($page)->dispatch();
+        @endphp
+        @if ($__inertiaSsrResponse)
+            {!! $__inertiaSsrResponse->body !!}
+        @else
+            <script data-page="app" type="application/json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode($page, JSON_HEX_TAG) !!}</script>
+            <div id="app"></div>
+        @endif
     </body>
 </html>

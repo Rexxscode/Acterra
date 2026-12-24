@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\InvalidateUserSessionsAction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -14,7 +15,7 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Index');
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, InvalidateUserSessionsAction $invalidateSessions): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -25,10 +26,11 @@ class ProfileController extends Controller
             'interests' => ['required', 'array', 'min:1', 'max:3'],
             'interests.*' => ['in:technology,language,leadership'],
             'current_password' => ['nullable', 'required_with:password', 'current_password'],
-            'password' => ['nullable', 'string', 'min:6', 'confirmed'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
         $user = $request->user();
+        $passwordChanged = ! empty($validated['password']);
 
         $updates = [
             'name' => $validated['name'],
@@ -39,11 +41,17 @@ class ProfileController extends Controller
             'interests_json' => array_values(array_unique($validated['interests'])),
         ];
 
-        if (! empty($validated['password'])) {
+        if ($passwordChanged) {
             $updates['password'] = $validated['password'];
         }
 
         $user->update($updates);
+
+        if ($passwordChanged) {
+            $invalidateSessions->execute($user, $request->session()->getId());
+            $request->session()->regenerate();
+        }
+
         $request->session()->put('locale', $validated['locale']);
 
         return back()->with(

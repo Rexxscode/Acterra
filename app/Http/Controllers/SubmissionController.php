@@ -5,15 +5,42 @@ namespace App\Http\Controllers;
 use App\Actions\CompleteOrSubmitMissionAction;
 use App\Http\Requests\StoreSubmissionRequest;
 use App\Models\Mission;
+use App\Models\Submission;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SubmissionController extends Controller
 {
+    public function attachment(Request $request, Submission $submission): BinaryFileResponse|StreamedResponse
+    {
+        $user = $request->user();
+        abort_unless($user !== null, 403);
+
+        $submission->loadMissing('participation');
+        abort_unless(
+            $user->isAdmin() || $submission->participation?->user_id === $user->id,
+            403,
+        );
+
+        $path = $submission->attachment_path;
+        abort_unless($path !== null && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->download(
+            $path,
+            basename($path),
+            ['Content-Type' => $submission->attachment_mime ?: 'application/octet-stream'],
+        );
+    }
+
     public function store(
         StoreSubmissionRequest $request,
         Mission $mission,
         CompleteOrSubmitMissionAction $action,
     ): RedirectResponse {
+        abort_if($request->user()->isAdmin(), 403);
         abort_if($mission->status !== 'published', 404);
 
         $result = $action->execute(

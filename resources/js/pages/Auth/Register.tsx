@@ -149,7 +149,7 @@ export default function Register() {
                                     id="password"
                                     type="password"
                                     required
-                                    minLength={6}
+                                    minLength={8}
                                     aria-invalid={Boolean(errors.password)}
                                     aria-describedby={errors.password ? 'reg-password-error' : undefined}
                                     value={data.password}
@@ -173,7 +173,7 @@ export default function Register() {
                                     id="password_confirmation"
                                     type="password"
                                     required
-                                    minLength={6}
+                                    minLength={8}
                                     aria-invalid={showMismatch}
                                     value={data.password_confirmation}
                                     onChange={(e) => setData('password_confirmation', e.target.value)}

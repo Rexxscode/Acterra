@@ -23,7 +23,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 Route::post('/demo-login/{key}', [DemoAuthController::class, 'switch'])
-    ->middleware('throttle:10,1')
+    ->middleware('throttle:demo-login')
     ->name('demo.switch');
 
 Route::get('/missions', [MissionController::class, 'index'])->name('missions.index');
@@ -34,26 +34,31 @@ Route::get('/language-hub', [LanguageHubController::class, 'index'])->name('lang
 Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
 Route::get('/teams/{team:slug}', [TeamController::class, 'show'])->name('teams.show');
 
+Route::get('/submissions/{submission}/attachment', [SubmissionController::class, 'attachment'])
+    ->name('submissions.attachment');
+
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
     Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])
-        ->middleware('throttle:5,1')
+        ->middleware('throttle:password-email')
         ->name('password.email');
     Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])
-        ->middleware('throttle:5,1')
+        ->middleware('throttle:password-reset')
         ->name('password.store');
 });
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->middleware('throttle:profile-update')
+        ->name('profile.update');
     Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
     Route::post('/onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
 

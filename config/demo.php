@@ -8,11 +8,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | The Quick Demo Switcher signs visitors into seeded demo accounts without
-    | a password. It stays enabled for local, testing, and judge demo setups
-    | and turns off automatically in production unless DEMO_MODE is set.
+    | a password. It is disabled by default and must be explicitly enabled
+    | with DEMO_MODE=true for local development or judge demo setups.
     |
     */
 
-    'enabled' => (bool) env('DEMO_MODE', env('APP_ENV', 'production') !== 'production'),
+    'enabled' => (bool) env('DEMO_MODE', false),
 
 ];

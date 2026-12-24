@@ -11,7 +11,13 @@ class DatabaseSeeder extends Seeder
         $this->call([
             MissionSeeder::class,
             PhraseCardSeeder::class,
-            CommunitySeeder::class,
+            AdminUserSeeder::class,
         ]);
+
+        if (app()->environment('production') && ! config('demo.enabled')) {
+            return;
+        }
+
+        $this->call(CommunitySeeder::class);
     }
 }

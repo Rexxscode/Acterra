@@ -46,6 +46,8 @@ class ActerraFlowTest extends TestCase
 
     public function test_demo_switcher_authenticates_seeded_accounts_and_enforces_rbac(): void
     {
+        config(['demo.enabled' => true]);
+
         $this->post('/demo-login/explorer_id')->assertRedirect('/missions');
         $this->assertAuthenticated();
 

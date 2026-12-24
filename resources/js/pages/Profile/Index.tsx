@@ -286,6 +286,7 @@ export default function ProfileIndex() {
                                     <input
                                         id="profile_new_password"
                                         type="password"
+                                        minLength={8}
                                         autoComplete="new-password"
                                         aria-invalid={Boolean(form.errors.password)}
                                         value={form.data.password}

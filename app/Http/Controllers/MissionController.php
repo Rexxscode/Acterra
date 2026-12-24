@@ -140,7 +140,7 @@ class MissionController extends Controller
             'reflection_text' => $submission->reflection_text,
             'evidence_url' => $submission->evidence_url,
             'attachment_path' => $submission->attachment_path
-                ? '/storage/'.$submission->attachment_path
+                ? route('submissions.attachment', $submission, false)
                 : null,
             'attachment_mime' => $submission->attachment_mime,
             'status' => $submission->status,

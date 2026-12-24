@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\InvalidateUserSessionsAction;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -64,7 +64,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:160', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
             'school_name' => ['required', 'string', 'max:140'],
             'city' => ['required', 'string', 'max:100'],
             'country_code' => ['required', 'string', 'in:ID,JP,MY,SG,AU,PH'],
@@ -123,21 +123,19 @@ class AuthController extends Controller
         ]);
     }
 
-    public function resetPassword(Request $request): RedirectResponse
+    public function resetPassword(Request $request, InvalidateUserSessionsAction $invalidateSessions): RedirectResponse
     {
         $validated = $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
         $status = Password::reset(
             $validated,
-            function (User $user, string $password): void {
-                $user->forceFill([
-                    'password' => $password,
-                    'remember_token' => Str::random(60),
-                ])->save();
+            function (User $user, string $password) use ($invalidateSessions): void {
+                $user->forceFill(['password' => $password])->save();
+                $invalidateSessions->execute($user);
 
                 event(new PasswordReset($user));
             },

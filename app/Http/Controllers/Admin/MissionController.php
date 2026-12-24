@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Mission;
+use App\Support\RetriesOnUniqueViolation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,8 @@ use Illuminate\Support\Str;
 
 class MissionController extends Controller
 {
+    use RetriesOnUniqueViolation;
+
     /**
      * @return array<string, mixed>
      */
@@ -42,7 +45,7 @@ class MissionController extends Controller
     {
         $validated = $request->validate($this->rules());
 
-        $mission = DB::transaction(function () use ($request, $validated): Mission {
+        $mission = $this->retryOnUniqueViolation(fn (): Mission => DB::transaction(function () use ($request, $validated): Mission {
             $prefix = strtoupper(substr($validated['category'], 0, 4));
             $nextNum = 1;
 
@@ -115,7 +118,7 @@ class MissionController extends Controller
             ]);
 
             return $mission;
-        });
+        }));
 
         $isEn = $request->session()->get('locale') === 'en';
 

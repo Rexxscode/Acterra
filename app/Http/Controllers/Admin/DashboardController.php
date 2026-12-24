@@ -19,6 +19,7 @@ class DashboardController extends Controller
 
         $pendingSubmissions = Submission::query()
             ->where('status', 'submitted')
+            ->whereHas('participation', fn ($q) => $q->where('user_id', '!=', auth()->id()))
             ->with(['participation.user:id,name,school_name,country_code,explorer_code', 'participation.mission:id,slug,code,category,title_id,title_en,points,stamp_code'])
             ->latest()
             ->get()
@@ -26,7 +27,7 @@ class DashboardController extends Controller
                 'id' => $s->id,
                 'reflection_text' => $s->reflection_text,
                 'evidence_url' => $s->evidence_url,
-                'attachment_path' => $s->attachment_path ? '/storage/'.$s->attachment_path : null,
+                'attachment_path' => $s->attachment_path ? route('submissions.attachment', $s, false) : null,
                 'created_at' => $s->created_at?->toIso8601String(),
                 'explorer' => [
                     'name' => $s->participation->user->name,

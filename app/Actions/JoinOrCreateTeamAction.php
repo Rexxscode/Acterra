@@ -5,71 +5,106 @@ namespace App\Actions;
 use App\Models\ActivityLog;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\RetriesOnUniqueViolation;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class JoinOrCreateTeamAction
 {
+    use RetriesOnUniqueViolation;
+
     public function join(User $user, Team $team): Team
     {
-        return DB::transaction(function () use ($user, $team): Team {
-            if ($user->team_id === $team->id) {
-                return $team;
+        abort_if($user->isAdmin(), 403, 'Administrators cannot join teams.');
+
+        return $this->retryOnUniqueViolation(fn (): Team => DB::transaction(function () use ($user, $team): Team {
+            $lockedUser = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
+            $teamIds = collect([$lockedUser->team_id, $team->getKey()])
+                ->filter(fn ($id) => $id !== null)
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->sort()
+                ->values();
+
+            $lockedTeams = Team::query()
+                ->whereIn('id', $teamIds)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            $lockedTeam = $lockedTeams->get($team->getKey());
+
+            if (! $lockedTeam) {
+                throw (new ModelNotFoundException)->setModel(Team::class, [$team->getKey()]);
             }
 
-            if ($user->team_id) {
-                $previousTeam = Team::find($user->team_id);
-                if ($previousTeam) {
-                    $this->detach($user, $previousTeam);
-                }
+            if ($lockedUser->team_id === $lockedTeam->id) {
+                return $lockedTeam;
             }
 
-            $user->update(['team_id' => $team->id]);
-            $team->increment('total_points', $user->total_points);
+            $previousTeam = $lockedUser->team_id
+                ? $lockedTeams->get($lockedUser->team_id)
+                : null;
+
+            if ($previousTeam) {
+                $this->detach($lockedUser, $previousTeam);
+            }
+
+            $lockedUser->update(['team_id' => $lockedTeam->id]);
+            $lockedTeam->increment('total_points', $lockedUser->total_points);
 
             ActivityLog::create([
-                'actor_id' => $user->id,
+                'actor_id' => $lockedUser->id,
                 'action' => 'team.joined',
                 'subject_type' => Team::class,
-                'subject_id' => $team->id,
+                'subject_id' => $lockedTeam->id,
                 'meta_json' => [
-                    'explorer' => $user->name,
-                    'team' => $team->name,
-                    'school' => $user->school_name,
+                    'explorer' => $lockedUser->name,
+                    'team' => $lockedTeam->name,
+                    'school' => $lockedUser->school_name,
                 ],
             ]);
 
-            return $team;
-        });
+            return $lockedTeam;
+        }));
     }
 
     public function leave(User $user): void
     {
+        abort_if($user->isAdmin(), 403, 'Administrators cannot participate in teams.');
+
         DB::transaction(function () use ($user): void {
-            if (! $user->team_id) {
+            $lockedUser = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
+
+            if (! $lockedUser->team_id) {
                 return;
             }
 
-            $previousTeamId = $user->team_id;
-            $previousTeam = Team::find($previousTeamId);
+            $previousTeamId = $lockedUser->team_id;
+            $previousTeam = Team::query()
+                ->whereKey($previousTeamId)
+                ->lockForUpdate()
+                ->first();
             $teamName = $previousTeam?->name;
 
             if ($previousTeam) {
-                $this->detach($user, $previousTeam);
+                $this->detach($lockedUser, $previousTeam);
             }
 
-            $user->update([
+            $lockedUser->update([
                 'team_id' => null,
-                'role' => $user->isAdmin() ? 'admin' : 'explorer',
+                'role' => $lockedUser->isAdmin() ? 'admin' : 'explorer',
             ]);
 
             ActivityLog::create([
-                'actor_id' => $user->id,
+                'actor_id' => $lockedUser->id,
                 'action' => 'team.left',
                 'subject_type' => Team::class,
                 'subject_id' => $previousTeamId,
                 'meta_json' => [
-                    'explorer' => $user->name,
+                    'explorer' => $lockedUser->name,
                     'team' => $teamName,
                 ],
             ]);
@@ -78,11 +113,19 @@ class JoinOrCreateTeamAction
 
     public function create(User $user, string $name, string $descriptionId, string $descriptionEn): Team
     {
-        return DB::transaction(function () use ($user, $name, $descriptionId, $descriptionEn): Team {
-            if ($user->team_id) {
-                $previousTeam = Team::find($user->team_id);
+        abort_if($user->isAdmin(), 403, 'Administrators cannot create teams.');
+
+        return $this->retryOnUniqueViolation(fn (): Team => DB::transaction(function () use ($user, $name, $descriptionId, $descriptionEn): Team {
+            $lockedUser = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($lockedUser->team_id) {
+                $previousTeam = Team::query()
+                    ->whereKey($lockedUser->team_id)
+                    ->lockForUpdate()
+                    ->first();
+
                 if ($previousTeam) {
-                    $this->detach($user, $previousTeam);
+                    $this->detach($lockedUser, $previousTeam);
                 }
             }
 
@@ -99,28 +142,28 @@ class JoinOrCreateTeamAction
                 'slug' => $slug,
                 'description_id' => $descriptionId,
                 'description_en' => $descriptionEn,
-                'leader_id' => $user->id,
-                'total_points' => $user->total_points,
+                'leader_id' => $lockedUser->id,
+                'total_points' => $lockedUser->total_points,
             ]);
 
-            $user->update([
+            $lockedUser->update([
                 'team_id' => $team->id,
-                'role' => $user->isAdmin() ? 'admin' : 'team_leader',
+                'role' => $lockedUser->isAdmin() ? 'admin' : 'team_leader',
             ]);
 
             ActivityLog::create([
-                'actor_id' => $user->id,
+                'actor_id' => $lockedUser->id,
                 'action' => 'team.created',
                 'subject_type' => Team::class,
                 'subject_id' => $team->id,
                 'meta_json' => [
-                    'explorer' => $user->name,
+                    'explorer' => $lockedUser->name,
                     'team' => $team->name,
                 ],
             ]);
 
             return $team;
-        });
+        }));
     }
 
     private function detach(User $user, Team $team): void

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\JoinOrCreateTeamAction;
 use App\Models\Team;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -46,7 +47,7 @@ class TeamMembershipTest extends TestCase
     public function test_duplicate_team_name_gets_a_suffixed_unique_slug(): void
     {
         $rendra = User::where('email', 'rendra@acterra.demo')->firstOrFail();
-        $admin = User::where('email', 'mentor@acterra.demo')->firstOrFail();
+        $farhan = User::where('email', 'farhan@acterra.demo')->firstOrFail();
         $payload = [
             'name' => 'Nusantara Bridges',
             'description_id' => 'Upaya membuat tim kedua dengan nama yang sudah dipakai.',
@@ -57,11 +58,35 @@ class TeamMembershipTest extends TestCase
         $this->assertTrue(Team::where('slug', 'nusantara-bridges-2')->exists());
 
         $team = Team::where('slug', 'nusantara-bridges-2')->firstOrFail();
-        $this->actingAs($admin)
+        $this->actingAs($farhan)
             ->post("/teams/{$team->slug}/join")
             ->assertRedirect()
             ->assertSessionHasNoErrors();
-        $this->assertSame($team->id, $admin->fresh()->team_id);
+        $this->assertSame($team->id, $farhan->fresh()->team_id);
+    }
+
+    public function test_admin_cannot_create_join_or_leave_team(): void
+    {
+        $admin = User::where('email', 'mentor@acterra.demo')->firstOrFail();
+        $team = Team::where('slug', 'nusantara-bridges')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post('/teams', [
+                'name' => 'Admin Squad',
+                'description_id' => 'Tim yang tidak boleh dibuat oleh admin.',
+                'description_en' => 'A team an admin must not be allowed to create.',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->post("/teams/{$team->slug}/join")
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->delete('/teams/leave')
+            ->assertForbidden();
+
+        $this->assertNull($admin->fresh()->team_id);
     }
 
     public function test_leaving_team_clears_membership_and_resets_role_to_explorer(): void
@@ -101,6 +126,32 @@ class TeamMembershipTest extends TestCase
         $this->assertSame($chloe->id, $previousTeam->leader_id);
         $this->assertSame('team_leader', $chloe->role);
         $this->assertSame('explorer', $aiko->role);
+    }
+
+    public function test_join_and_leave_use_fresh_locked_points_instead_of_stale_models(): void
+    {
+        $rendra = User::where('email', 'rendra@acterra.demo')->firstOrFail();
+        $rendra->update(['total_points' => 250]);
+        $staleRendra = User::findOrFail($rendra->id);
+        User::whereKey($rendra->id)->update(['total_points' => 400]);
+
+        $targetTeam = Team::where('slug', 'nusantara-bridges')->firstOrFail();
+        $targetBefore = $targetTeam->total_points;
+
+        app(JoinOrCreateTeamAction::class)->join($staleRendra, $targetTeam);
+
+        $this->assertSame($targetBefore + 400, $targetTeam->fresh()->total_points);
+        $this->assertSame($targetTeam->id, $rendra->fresh()->team_id);
+
+        $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        $team = Team::findOrFail($raka->team_id);
+        $teamBefore = $team->total_points;
+        Team::whereKey($team->id)->update(['total_points' => $teamBefore + 500]);
+
+        app(JoinOrCreateTeamAction::class)->leave($raka);
+
+        $this->assertSame($teamBefore + 500 - $raka->total_points, $team->fresh()->total_points);
+        $this->assertNull($raka->fresh()->team_id);
     }
 
     public function test_leader_leaving_reduces_team_points_and_promotes_highest_point_member(): void

@@ -66,6 +66,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                                 id="reset-password"
                                 type="password"
                                 required
+                                minLength={8}
                                 autoComplete="new-password"
                                 aria-invalid={Boolean(errors.password)}
                                 value={data.password}

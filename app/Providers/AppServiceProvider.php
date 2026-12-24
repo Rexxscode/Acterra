@@ -2,7 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +26,54 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $appUrl = rtrim((string) config('app.url'), '/');
+
+        if ($appUrl !== '') {
+            URL::forceRootUrl($appUrl);
+
+            if (str_starts_with($appUrl, 'https://')) {
+                URL::forceScheme('https');
+            }
+        }
+
+        ResetPassword::createUrlUsing(function (User $notifiable, string $token): string {
+            $path = route('password.reset', [
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ], false);
+
+            return rtrim((string) config('app.url'), '/').'/'.ltrim($path, '/');
+        });
+
+        RateLimiter::for('login', function (Request $request): Limit {
+            return Limit::perMinute(5)->by($this->emailThrottleKey($request).'|'.$request->ip());
+        });
+
+        RateLimiter::for('register', function (Request $request): Limit {
+            return Limit::perMinute(5)->by($this->emailThrottleKey($request).'|'.$request->ip());
+        });
+
+        RateLimiter::for('password-email', function (Request $request): Limit {
+            return Limit::perMinute(5)->by($this->emailThrottleKey($request).'|'.$request->ip());
+        });
+
+        RateLimiter::for('password-reset', function (Request $request): Limit {
+            return Limit::perMinute(5)->by($this->emailThrottleKey($request).'|'.$request->ip());
+        });
+
+        RateLimiter::for('demo-login', function (Request $request): Limit {
+            return Limit::perMinute(10)->by('demo|'.$request->ip());
+        });
+
+        RateLimiter::for('profile-update', function (Request $request): Limit {
+            return Limit::perMinute(20)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
+    }
+
+    private function emailThrottleKey(Request $request): string
+    {
+        $email = $request->input('email');
+
+        return is_string($email) ? Str::lower(trim($email)) : '';
     }
 }

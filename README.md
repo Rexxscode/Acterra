@@ -28,15 +28,15 @@ ACTERRA covers three gaps in one Laravel and Inertia application:
 
 ## Quick Demo Accounts (1-Click Judge Switcher)
 
-Use the **Judge Demo Mode** button in the top-right header or `/login` to enter any role without registering:
+Use the **Judge Demo Mode** button in the top-right header or `/login` to enter any role without registering. Demo accounts are seeded with random passwords and no shared password is published:
 
-| Account | Email | Password | Role | Highlights |
-|---|---|---|---|---|
-| **Raka Pratama** (SMAN 3 Bandung, ID) | `raka@acterra.demo` | `acterra2026` | `team_leader` | 3 stamps (2 standard + 1 Gold), 1 pending submission, member of *Nusantara Bridges* |
-| **Aiko Tanaka** (Osaka Senior High, JP) | `aiko@acterra.demo` | `acterra2026` | `explorer` | English default UI, 3 stamps, 1 pending submission, member of *Pacific Young Builders* |
-| **Bu Sari Wijaya** (Coordinator, ID) | `mentor@acterra.demo` | `acterra2026` | `admin` | Access to the `/admin` Mentor & Coordinator Dashboard with 3 pending evidence submissions ready to approve |
+| Account | Email | Role | Highlights |
+|---|---|---|---|
+| **Raka Pratama** (SMAN 3 Bandung, ID) | `raka@acterra.demo` | `team_leader` | 3 stamps (2 standard + 1 Gold), 1 pending submission, member of *Nusantara Bridges* |
+| **Aiko Tanaka** (Osaka Senior High, JP) | `aiko@acterra.demo` | `explorer` | English default UI, 3 stamps, 1 pending submission, member of *Pacific Young Builders* |
+| **Bu Sari Wijaya** (Coordinator, ID) | `mentor@acterra.demo` | `admin` | Access to the `/admin` Mentor & Coordinator Dashboard with 3 pending evidence submissions ready to approve |
 
-The switcher is enabled by default outside production. Set `DEMO_MODE=false` to hide the switcher UI and return 404 from the demo-login endpoint.
+The switcher is **disabled by default** (`DEMO_MODE=false`). Set `DEMO_MODE=true` only for local development or an explicit judge demo; `CommunitySeeder` is skipped in production unless `DEMO_MODE=true` is set deliberately. For a real administrator, configure `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (minimum 12 characters) before running the seeder.
 
 ## Local Setup
 
@@ -48,6 +48,10 @@ composer install
 npm install
 
 cp .env.example .env
+# Edit .env for local development:
+#   APP_ENV=local
+#   APP_DEBUG=true
+#   DEMO_MODE=true   # enables the 1-click Judge Demo Switcher
 php artisan key:generate
 php artisan storage:link
 

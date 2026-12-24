@@ -13,12 +13,13 @@ use App\Models\User;
 use App\Models\UserPhraseProgress;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class CommunitySeeder extends Seeder
 {
     public function run(): void
     {
-        $password = Hash::make('acterra2026');
+        $password = Hash::make(Str::password(32));
 
         // 1. Create 6 Cross-School & Cross-Country Teams
         $teamSpecs = [

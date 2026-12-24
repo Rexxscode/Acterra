@@ -11,6 +11,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -23,6 +24,7 @@ class SubmissionEvidenceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Storage::fake('local');
         Storage::fake('public');
         $this->seed(DatabaseSeeder::class);
     }
@@ -94,7 +96,8 @@ class SubmissionEvidenceTest extends TestCase
 
         $this->assertSame('application/pdf', $submission->attachment_mime);
         $this->assertNotNull($submission->attachment_path);
-        Storage::disk('public')->assertExists($submission->attachment_path);
+        Storage::disk('local')->assertExists($submission->attachment_path);
+        Storage::disk('public')->assertMissing($submission->attachment_path);
         $this->assertTrue(
             PassportStamp::where('user_id', $aiko->id)->where('mission_id', $mission->id)->exists(),
         );
@@ -104,7 +107,77 @@ class SubmissionEvidenceTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Missions/Show')
-                ->where('participation.latest_submission.attachment_path', '/storage/'.$submission->attachment_path));
+                ->where('participation.latest_submission.attachment_path', "/submissions/{$submission->id}/attachment"));
+
+        $this->actingAs($aiko)
+            ->get("/submissions/{$submission->id}/attachment")
+            ->assertOk()
+            ->assertDownload();
+
+        $admin = User::where('email', 'mentor@acterra.demo')->firstOrFail();
+        $this->actingAs($admin)
+            ->get("/submissions/{$submission->id}/attachment")
+            ->assertOk();
+
+        $otherExplorer = User::where('email', 'rendra@acterra.demo')->firstOrFail();
+        $this->actingAs($otherExplorer)
+            ->get("/submissions/{$submission->id}/attachment")
+            ->assertForbidden();
+
+        Auth::logout();
+        $this->get("/submissions/{$submission->id}/attachment")
+            ->assertForbidden();
+    }
+
+    public function test_attachment_is_deleted_when_submission_is_resubmitted(): void
+    {
+        $aiko = User::where('email', 'aiko@acterra.demo')->firstOrFail();
+        $admin = User::where('email', 'mentor@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'neighborhood-issue-micro-map')->firstOrFail();
+        $this->completeAllSteps($aiko, $mission);
+
+        $this->actingAs($aiko)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload([
+                'attachment' => UploadedFile::fake()->create('first.pdf', 100, 'application/pdf'),
+            ]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $first = Submission::whereHas('participation', fn ($q) => $q
+            ->where('user_id', $aiko->id)
+            ->where('mission_id', $mission->id))
+            ->latest('id')
+            ->firstOrFail();
+        $oldPath = $first->attachment_path;
+        $this->assertNotNull($oldPath);
+        Storage::disk('local')->assertExists($oldPath);
+
+        $this->actingAs($admin)
+            ->post("/admin/reviews/{$first->id}", [
+                'decision' => 'request_revision',
+                'reviewer_feedback' => 'Lampirkan bukti terbaru.',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($aiko)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload([
+                'attachment' => UploadedFile::fake()->create('second.pdf', 120, 'application/pdf'),
+            ]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $second = Submission::whereHas('participation', fn ($q) => $q
+            ->where('user_id', $aiko->id)
+            ->where('mission_id', $mission->id))
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertNotSame($first->id, $second->id);
+        $this->assertNotSame($oldPath, $second->attachment_path);
+        Storage::disk('local')->assertMissing($oldPath);
+        Storage::disk('local')->assertExists($second->attachment_path);
+        $this->assertNull($first->fresh()->attachment_path);
+        $this->assertNull($first->fresh()->attachment_mime);
     }
 
     public function test_instant_mission_double_submit_is_idempotent(): void
@@ -248,6 +321,48 @@ class SubmissionEvidenceTest extends TestCase
 
         $this->assertTrue(
             PassportStamp::where('user_id', $aiko->id)->where('mission_id', $mission->id)->exists(),
+        );
+    }
+
+    public function test_admin_cannot_participate_in_missions_or_review_own_submission(): void
+    {
+        $admin = User::where('email', 'mentor@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'neighborhood-issue-micro-map')->with('steps')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post("/missions/{$mission->slug}/start")
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
+            ->assertForbidden();
+
+        $participation = Participation::create([
+            'user_id' => $admin->id,
+            'mission_id' => $mission->id,
+            'completed_step_ids' => $mission->steps->pluck('id')->all(),
+            'status' => 'under_review',
+            'started_at' => now()->subHour(),
+        ]);
+        $submission = Submission::create([
+            'participation_id' => $participation->id,
+            'reflection_text' => 'Legacy admin submission that must not be self-approved.',
+            'status' => 'submitted',
+        ]);
+        $pointsBefore = $admin->total_points;
+
+        $this->actingAs($admin)
+            ->post("/admin/reviews/{$submission->id}", [
+                'decision' => 'approve',
+                'reviewer_feedback' => 'Menyetujui pengajuan sendiri.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertSame('submitted', $submission->fresh()->status);
+        $this->assertSame($pointsBefore, $admin->fresh()->total_points);
+        $this->assertFalse(
+            PassportStamp::where('user_id', $admin->id)->where('mission_id', $mission->id)->exists(),
         );
     }
 
