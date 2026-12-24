@@ -71,7 +71,7 @@ flowchart LR
    - **`instant` (6 misi pemanasan/latihan):** Peserta mencentang seluruh langkah + menulis refleksi singkat (≥ 20 karakter) → langsung `approved` → **Modal Animasi Cap Stempel** muncul seketika! Menjamin juri bisa merasakan pengalaman penuh tanpa terhambat.
    - **`admin_review` (6 misi dampak/kolaborasi):** Peserta mengirim bukti (refleksi + tautan atau file foto/PDF ≤ 5 MB) → status `under_review` → Mentor/Admin menyetujui atau meminta revisi → stempel **Verified Gold Stamp** terbuka di Paspor.
 2. **Demo Switcher 1-Klik (Khusus Pengujian Juri):**
-   - Tersedia di `/login` dan *floating bar* ringkas (bisa diminimalkan) dengan 3 akun siap pakai:
+   - Tersedia di `/login` dan tombol *Demo Switcher* ringkas di kanan atas header (bisa dibuka/tutup) dengan 3 akun siap pakai:
      - `Explorer (Raka — SMAN 3 Bandung, ID)`
      - `International Explorer (Aiko — Osaka High, EN)`
      - `Mentor / Admin (Bu Sari — Coordinator)`
@@ -87,8 +87,8 @@ flowchart LR
 | **Daftar Misi** | `/missions` | Publik & Login | Katalog 12 misi, pencarian, filter Kategori (`Technology`, `Language`, `Leadership`), Kesulitan, Estimasi Waktu, Jalur Verifikasi, dan banner rekomendasi *Expedition Compass*. |
 | **Detail Misi** | `/missions/{slug}` | Publik (lihat) / Login (kerjakan) | Tujuan, checklist langkah tersimpan otomatis, syarat bukti, tombol Mulai/Klaim/Kirim Bukti (*auto-save draft offline*), serta riwayat status & catatan mentor. |
 | **Paspor Saya** | `/passport` | Login | **Buku Impact Passport interaktif**: halaman identitas (`ACT-2026-XXXX`), total poin & level, progres 3 pilar, galeri stempel SVG bertekstur tinta, linimasa terverifikasi, & kartu ringkasan portofolio siap bagikan/cetak. |
-| **Papan Tim** | `/teams` & `/teams/{slug}` | Publik (lihat) / Login (gabung) | Tab **Top Impact Points** & tab **Fastest Growing (7 Hari)**, tombol **Gabung / Buat Tim Lintas Sekolah**, daftar anggota beserta bendera/sekolah, dan rincian kontribusi tiap anggota. |
-| **Language Hub** | `/language-hub` | Publik & Login | **Phrase & Culture Deck**: 18 kartu ungkapan kolaborasi lintas budaya (ID ↔ EN), audio *Web Speech API*, *Culture Tip*, status penguasaan, dan Mini Quiz 3 soal. |
+| **Papan Tim** | `/teams` & `/teams/{slug}` | Publik (lihat) / Login (gabung) | Tab **Top Impact Points** & tab **Fastest Growing (7 Hari)**, tombol **Gabung / Buat Tim Lintas Sekolah**, daftar anggota beserta nama negara/sekolah, dan rincian kontribusi tiap anggota. |
+| **Language Hub** | `/language-hub` | Publik & Login | **Phrase & Culture Deck**: 18 kartu ungkapan kolaborasi lintas budaya (ID ↔ EN), audio *Web Speech API*, *Culture Tip*, dan status penguasaan. |
 | **Tentang ACTERRA** | `/about` | Publik | Latar belakang studi kasus, filosofi *Impact Over Points*, transparansi aturan poin & verifikasi, serta komitmen aksesibilitas WCAG. |
 | **Auth & Onboarding** | `/login`, `/register`, `/onboarding` | Tamu / Baru | Masuk/Daftar, tombol **Quick Demo Login**, dan wizard *Expedition Compass* 1 layar (Bahasa, Sekolah, Negara, Minat). |
 | **Dashboard Mentor** | `/admin` (tab Ringkasan, Antrean Review, Kelola Misi) | `admin` | 4 kartu KPI (penjelajah aktif, misi terpopuler, tim paling berkembang, antrean bukti), layar **Review Queue** (Approve / Request Revision), CRUD Misi dwibahasa, & Activity Logs. |
@@ -98,11 +98,11 @@ flowchart LR
 ## 5. Spesifikasi Fitur Fungsional (Prioritas P0 / P1 / P2)
 
 ### `P0 — WAJIB SELESAI SEBELUM HARI KE-6`
-1. **`FR-01` Auth, Onboarding *Expedition Compass* & *Quick Demo Switcher*:** Session auth aman (CSRF + server-side Middleware & Policy), wizard profil 1 layar yang merekomendasikan 3 misi awal, serta tombol 1-klik pindah akun demo.
+1. **`FR-01` Auth, Onboarding *Expedition Compass* & *Quick Demo Switcher*:** Session auth aman (CSRF + middleware peran & pengecekan kepemilikan di controller/action), wizard profil 1 layar yang merekomendasikan 3 misi awal, serta tombol 1-klik pindah akun demo.
 2. **`FR-02` Katalog Misi (`Daftar Misi`):** 12 misi dwibahasa ID/EN dengan pencarian (debounce 250ms), filter Kategori, **Tingkat Kesulitan** (`Beginner`/`Intermediate`/`Advanced`), **Estimasi Waktu**, dan Jalur Verifikasi (`Instant`/`Verified Review`) yang tersinkron di query URL.
 3. **`FR-03` Detail Misi, Checklist Interaktif & Pengiriman Bukti:** Progres langkah tersimpan di DB & dicadangkan di `localStorage`. Jalur `instant` langsung memicu `approved` + animasi stempel; jalur `admin_review` mendukung teks refleksi + tautan/upload file (`.jpg`, `.png`, `.webp`, `.pdf`, maks. 5 MB, divalidasi di server) beserta alur revisi (*resubmit*).
 4. **`FR-04` Buku *Impact Passport* (`Paspor Saya`) — *Hero UI 30%*:** Tampilan ala buku paspor ekspedisi dengan kartu identitas (`ACT-2026-XXXX`), progres 3 pilar, tab galeri stempel SVG unik bertekstur tinta (bedakan *Standard Stamp* vs *Verified Gold Stamp*, slot belum selesai berupa watermark), linimasa kronologis, dan modal pratinjau kartu portofolio (ramah *print/export*).
-5. **`FR-05` Lokalisasi Penuh (ID ↔ EN) + *Phrase & Culture Deck* (`/language-hub`):** Tombol `ID | EN` persisten di navbar untuk UI & konten misi; 18 kartu ungkapan kolaborasi lintas budaya (4 kategori: *Ice Breaker, Team Collaboration, Polite Feedback, Everyday Greetings*), audio pelafalan *Web Speech API*, *Culture Tip*, tandai dikuasai, & Mini Quiz 3 soal.
+5. **`FR-05` Lokalisasi Penuh (ID ↔ EN) + *Phrase & Culture Deck* (`/language-hub`):** Tombol `ID | EN` persisten di navbar untuk UI & konten misi; 18 kartu ungkapan kolaborasi lintas budaya (4 kategori: *Ice Breaker, Team Collaboration, Polite Feedback, Everyday Greetings*), audio pelafalan *Web Speech API*, *Culture Tip*, dan tandai dikuasai.
 6. **`FR-06` Papan Tim Lintas Sekolah (`Papan Tim`):** Dua tab peringkat (**Top Points** & **Fastest Growing 7 Hari**), tombol gabung/buat tim lintas sekolah/negara, dan halaman detail tim yang menampilkan sebaran sekolah/negara serta kontribusi individu agar peran tiap anggota tetap terlihat.
 7. **`FR-07` Dashboard Mentor / Koordinator (`/admin`):** 4 metrik inti, *Review Queue* 1 layar dengan pratinjau bukti + catatan umpan balik + tombol *Approve*/*Request Revision* (transaksional DB), CRUD Misi ID/EN, dan *Activity Logs*.
 8. **`FR-08` Ketahanan Sinyal Lemah & Aksesibilitas (WCAG 2.1 AA):** PWA manifest + Service Worker cache shell & *Phrase Deck*, banner deteksi offline, *auto-save* draf bukti & checklist di `localStorage`, navigasi keyboard penuh, *skip-to-content*, ARIA label, `prefers-reduced-motion`, dan kontras warna tervalidasi.
@@ -149,31 +149,33 @@ Menggunakan **Laravel 13.17 Modular Monolith + Inertia.js v3 (`@inertiajs/react 
 ```text
 Acterra/
 ├── docs/
-│   └── PRD.md                 # Dokumen baseline produk & kontrak FE-BE ini
+│   ├── PRD.md                 # Dokumen baseline produk & kontrak FE-BE ini
+│   └── brand.md               # Panduan brand The Terrace
 ├── app/
-│   ├── Actions/               # Logika bisnis terisolasi (ClaimInstantMission, SubmitEvidence, ReviewSubmission, JoinTeam)
+│   ├── Actions/               # Logika bisnis terisolasi (CompleteOrSubmitMissionAction, ReviewSubmissionAction, JoinOrCreateTeamAction)
 │   ├── Http/
-│   │   ├── Controllers/       # Tipis: FormRequest → Action → Inertia::render()
-│   │   ├── Middleware/        # HandleInertiaRequests (auth, locale, flash), EnsureUserHasRole
-│   │   └── Requests/          # Validasi input & upload file terpisah per aksi
-│   ├── Models/                # User, Team, Mission, MissionStep, Participation, Submission, PassportStamp, PhraseCard, ActivityLog
-│   └── Policies/              # SubmissionPolicy, MissionPolicy, TeamPolicy
+│   │   ├── Controllers/       # Tipis: FormRequest → Action → Inertia::render(), termasuk Admin/*
+│   │   ├── Middleware/        # HandleInertiaRequests (auth, locale, flash), EnsureUserHasRole, NoStoreAuthenticatedResponses
+│   │   └── Requests/          # Validasi input & upload file (StoreSubmissionRequest)
+│   └── Models/                # User, Team, TeamAppreciation, Mission, MissionStep, Participation, Submission, PassportStamp, PhraseCard, UserPhraseProgress, ActivityLog
 ├── database/
-│   ├── migrations/            # Skema PostgreSQL ketat dengan foreign key & index
+│   ├── migrations/            # Skema ketat dengan foreign key & index
 │   └── seeders/               # MissionSeeder (12 misi), PhraseCardSeeder (18 kartu), CommunitySeeder (3 akun demo, 15 explorer, 6 tim)
 ├── resources/js/
-│   ├── types/                 # Kontrak TypeScript pusat (models.ts, inertia.d.ts) — SINGLE SOURCE OF TRUTH
+│   ├── types/                 # Kontrak TypeScript pusat (models.ts) — SINGLE SOURCE OF TRUTH
 │   ├── i18n/                  # Kamus statis UI (id.ts, en.ts) + hook useT()
-│   ├── layouts/               # AppLayout.tsx (Navbar + ID/EN + Offline Banner + Demo Bar), AdminLayout.tsx
+│   ├── layouts/               # AppLayout.tsx (Navbar + ID/EN + Offline Banner + Demo Switcher)
 │   ├── components/
-│   │   ├── ui/                # Komponen shadcn/ui (Button, Card, Badge, Dialog, Tabs, Sheet, Skeleton)
-│   │   ├── passport/          # PassportBook.tsx, InkStamp.tsx (SVG + animasi cap), StampModal.tsx
-│   │   ├── missions/          # MissionCard.tsx, MissionFilterBar.tsx, StepChecklist.tsx, EvidenceForm.tsx
-│   │   ├── language/          # PhraseCard.tsx (flip + Web Speech API + Culture Tip), QuickQuiz.tsx
-│   │   └── teams/             # LeaderboardTabs.tsx, TeamCard.tsx
+│   │   ├── ui/                # Badge.tsx, Button.tsx, CategoryBadge.tsx, Modal.tsx
+│   │   ├── passport/          # InkStamp.tsx (SVG + animasi cap), StampModal.tsx
+│   │   ├── missions/          # MissionTicketCard.tsx
+│   │   └── brand/             # Logo.tsx
 │   ├── hooks/                 # useOfflineDraft.ts, useOnlineStatus.ts, useSpeech.ts
-│   └── pages/                 # Home, Missions/{Index,Show}, Passport/Show, Teams/{Index,Show}, LanguageHub, About, Admin/*
-└── tests/Feature/             # Automated PHPUnit/Pest tests untuk alur kritis
+│   └── pages/                 # Home, About, Missions/{Index,Show}, Passport/Show, Teams/{Index,Show}, LanguageHub/Index, Onboarding/Index, Auth/{Login,Register}, Admin/Dashboard
+├── public/
+│   ├── sw.js                  # Service worker (cache aset publik saja)
+│   └── manifest.webmanifest   # Manifest PWA
+└── tests/Feature/             # Automated PHPUnit tests untuk alur kritis
 ```
 
 ### Konvensi Git Branching (Nilai Plus Clean Code & Kolaborasi Tim)
@@ -255,7 +257,7 @@ export interface SharedProps {
 | `PATCH` | `/missions/{mission}/steps` | `ParticipationController@toggleStep` | Simpan checklist langkah |
 | `POST` | `/missions/{mission}/submit` | `SubmissionController@store` | Klaim instan (`instant`) atau kirim bukti (`admin_review`) |
 | `GET` | `/passport` | `PassportController@show` | Buku Paspor Digital: profil, stempel, progres 3 pilar, linimasa |
-| `GET` | `/language-hub` | `LanguageHubController@index` | 18 *Phrase & Culture Cards* + status dikuasai + Mini Quiz |
+| `GET` | `/language-hub` | `LanguageHubController@index` | 18 *Phrase & Culture Cards* + status dikuasai |
 | `POST` | `/language-hub/{card}/master` | `LanguageHubController@toggleMaster` | Tandai kartu dikuasai |
 | `GET` | `/teams` & `/teams/{slug}` | `TeamController@index` / `show` | Papan Tim (`Top Points` & `Fastest Growing`) + detail anggota |
 | `POST` | `/teams` & `POST /teams/{team}/join` | `TeamController@store` / `join` | Buat tim baru atau bergabung ke tim lintas sekolah |
@@ -304,7 +306,7 @@ export interface SharedProps {
 | **2** | 21 Des | Auth + Quick Demo Switcher + Onboarding Compass + `AppLayout` (Navbar ID/EN, Offline Banner, Demo Bar) + **Beranda** & **Tentang ACTERRA** | Layout responsif & alih bahasa ID/EN aktif global |
 | **3** | 22 Des | **Daftar Misi** (pencarian + filter lengkap + banner Compass) & **Detail Misi** (checklist tersimpan + auto-save draft offline + Form Bukti & Klaim Instan) | Alur 1–3 jalan mulus di desktop & mobile 360px |
 | **4** | 23 Des | **Paspor Saya** (*PassportBook* + stempel SVG unik + animasi cap tinta + kartu ringkasan portofolio) | **Hero UI (30%)** selesai dan memukau |
-| **5** | 24 Des | **Language Hub** (*Phrase & Culture Deck* + audio Web Speech API + Mini Quiz) & **Papan Tim** (2 tab + Join/Create Team) | Seluruh fitur inti & 7 halaman publik/explorer 100% selesai |
+| **5** | 24 Des | **Language Hub** (*Phrase & Culture Deck* + audio Web Speech API) & **Papan Tim** (2 tab + Join/Create Team) | Seluruh fitur inti & 7 halaman publik/explorer 100% selesai |
 | **6** | 25 Des | **Dashboard Mentor/Admin** (4 KPI + Review Queue Approve/Revision + CRUD Misi + Activity Logs) · **DEADLINE PENDAFTARAN 25 DES!** | Alur Explorer → Admin Approve → Verified Gold Stamp berjalan penuh |
 | **7** | 26 Des | **Deploy pertama ke server teman (HTTPS)** · PWA Service Worker & uji sinyal lemah/offline · Audit **WCAG 2.1 AA** (Lighthouse ≥ 95, Chrome/Edge/Firefox) · Feature Tests | Live URL stabil 24/7, audit aksesibilitas & tes otomatis hijau |
 | **8** | 27 Des | **Uji coba pengguna (5–10 teman)** → dokumentasikan temuan & perbaikan nyata (bahan kuat langkah *Menguji* & *Meluncurkan* di proposal) | Catatan hasil pengujian + perbandingan sebelum/sesudah |

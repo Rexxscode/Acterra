@@ -12,14 +12,14 @@ Student clubs, social actions, and language exchanges usually vanish inside grou
 ACTERRA covers three gaps in one Laravel and Inertia application:
 
 1. **Finding something worth doing.** Expedition Compass and the mission catalog list 12 bilingual missions across Technology, Language, and Leadership, with search, filters for pillar, difficulty, verification track, and duration, plus three starter recommendations after onboarding.
-2. **Working across cultures.** The interface and mission content ship in Indonesian and English. Language Hub has 18 Phrase & Culture Cards with Web Speech API pronunciation, culture notes, mastery tracking, and a three-question quiz.
+2. **Working across cultures.** The interface and mission content ship in Indonesian and English. Language Hub has 18 Phrase & Culture Cards with Web Speech API pronunciation, culture notes, and mastery tracking.
 3. **Proving it happened.** Practice missions award an instant standard stamp. Impact missions go through mentor review and earn a Verified Gold Stamp. Both kinds land in the Impact Passport booklet as SVG ink stamps, with an MRZ strip and a printable summary card. The cross-school Teams board ranks squads by total impact points and by fastest growth over the last 7 days (computed from stamp award timestamps), and team pages include peer appreciation co-signs.
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Laravel 13 (PHP 8.3+), modular Actions and Policies |
+| Backend | Laravel 13 (PHP 8.3+), modular Actions and role-gated controllers |
 | Bridge | Inertia.js v3 (`inertia-laravel ^3.8` and `@inertiajs/react ^3.12`) |
 | Frontend | React 19, TypeScript (strict), Tailwind CSS v4, Radix UI (shadcn/ui conventions), Lucide React |
 | Fonts | `Manrope`, `Instrument Sans`, `JetBrains Mono` (bundled through `laravel-vite-plugin` Bunny fonts) |
@@ -28,7 +28,7 @@ ACTERRA covers three gaps in one Laravel and Inertia application:
 
 ## Quick Demo Accounts (1-Click Judge Switcher)
 
-Use the **Judge Demo Mode** floating button (bottom-right) or `/login` to enter any role without registering:
+Use the **Judge Demo Mode** button in the top-right header or `/login` to enter any role without registering:
 
 | Account | Email | Password | Role | Highlights |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ Use the **Judge Demo Mode** floating button (bottom-right) or `/login` to enter 
 | **Aiko Tanaka** (Osaka Senior High, JP) | `aiko@acterra.demo` | `acterra2026` | `explorer` | English default UI, 3 stamps, 1 pending submission, member of *Pacific Young Builders* |
 | **Bu Sari Wijaya** (Coordinator, ID) | `mentor@acterra.demo` | `acterra2026` | `admin` | Access to the `/admin` Mentor & Coordinator Dashboard with 3 pending evidence submissions ready to approve |
 
-The switcher is enabled by default outside production. Set `DEMO_MODE=false` to hide it and return 404 from the demo-login endpoint.
+The switcher is enabled by default outside production. Set `DEMO_MODE=false` to hide the switcher UI and return 404 from the demo-login endpoint.
 
 ## Local Setup
 
