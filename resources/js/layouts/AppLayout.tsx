@@ -426,6 +426,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                                                 <BookOpenCheck className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                                 {t.nav.passport}
                                             </Link>
+                                            <Link
+                                                href="/profile"
+                                                onClick={() => setAccountMenuOpen(false)}
+                                                className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-brand-navy transition-colors hover:bg-secondary"
+                                            >
+                                                <User className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                                                {t.nav.profile}
+                                            </Link>
                                             {auth.user.role === 'admin' && (
                                                 <Link
                                                     href="/admin"

@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -87,6 +90,80 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect('/onboarding');
+    }
+
+    public function showForgotPassword(): Response
+    {
+        return Inertia::render('Auth/ForgotPassword');
+    }
+
+    public function sendResetLink(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        $isEn = $request->session()->get('locale') === 'en';
+        $status = Password::sendResetLink($validated);
+
+        if ($status === Password::RESET_LINK_SENT) {
+            return back()->with(
+                'success',
+                $isEn
+                    ? 'If that email is registered, a password reset link has been sent.'
+                    : 'Jika email terdaftar, tautan reset kata sandi sudah dikirim.',
+            );
+        }
+
+        return back()->withErrors([
+            'email' => $isEn
+                ? 'We could not send a reset link to that email right now. Please wait a minute and try again.'
+                : 'Tautan reset tidak dapat dikirim ke email tersebut saat ini. Tunggu satu menit lalu coba lagi.',
+        ])->onlyInput('email');
+    }
+
+    public function showResetPassword(Request $request, string $token): Response
+    {
+        return Inertia::render('Auth/ResetPassword', [
+            'token' => $token,
+            'email' => (string) $request->query('email', ''),
+        ]);
+    }
+
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        $status = Password::reset(
+            $validated,
+            function (User $user, string $password): void {
+                $user->forceFill([
+                    'password' => $password,
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                event(new PasswordReset($user));
+            },
+        );
+
+        $isEn = $request->session()->get('locale') === 'en';
+
+        if ($status !== Password::PASSWORD_RESET) {
+            return back()->withErrors([
+                'email' => $isEn
+                    ? 'This password reset link is invalid or has expired.'
+                    : 'Tautan reset kata sandi tidak valid atau sudah kedaluwarsa.',
+            ])->onlyInput('email');
+        }
+
+        return redirect('/login')->with(
+            'success',
+            $isEn ? 'Password updated. Please sign in.' : 'Kata sandi diperbarui. Silakan masuk.',
+        );
     }
 
     public function logout(Request $request): RedirectResponse

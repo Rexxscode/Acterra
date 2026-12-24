@@ -73,9 +73,17 @@ export default function Login() {
                         </div>
 
                         <div>
-                            <label htmlFor="password" className="block text-sm font-semibold text-brand-navy">
-                                {t.auth.password}
-                            </label>
+                            <div className="flex items-center justify-between gap-2">
+                                <label htmlFor="password" className="block text-sm font-semibold text-brand-navy">
+                                    {t.auth.password}
+                                </label>
+                                <Link
+                                    href="/forgot-password"
+                                    className="text-xs font-semibold text-brand-blue hover:underline"
+                                >
+                                    {t.auth.forgotPassword}
+                                </Link>
+                            </div>
                             <input
                                 id="password"
                                 type="password"

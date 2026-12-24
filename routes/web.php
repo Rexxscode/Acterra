@@ -13,6 +13,7 @@ use App\Http\Controllers\MissionController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\PassportController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\TeamAppreciationController;
 use App\Http\Controllers\TeamController;
@@ -21,7 +22,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
-Route::post('/demo-login/{key}', [DemoAuthController::class, 'switch'])->name('demo.switch');
+Route::post('/demo-login/{key}', [DemoAuthController::class, 'switch'])
+    ->middleware('throttle:10,1')
+    ->name('demo.switch');
 
 Route::get('/missions', [MissionController::class, 'index'])->name('missions.index');
 Route::get('/missions/{mission:slug}', [MissionController::class, 'show'])->name('missions.show');
@@ -33,13 +36,24 @@ Route::get('/teams/{team:slug}', [TeamController::class, 'show'])->name('teams.s
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+        ->middleware('throttle:5,1')
+        ->name('password.store');
 });
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
     Route::post('/onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
 
@@ -51,6 +65,8 @@ Route::middleware('auth')->group(function (): void {
 
     Route::post('/language-hub/{phraseCard}/master', [LanguageHubController::class, 'toggleMaster'])
         ->name('language.master');
+    Route::post('/language-hub/merge-mastery', [LanguageHubController::class, 'mergeMastery'])
+        ->name('language.merge');
 
     Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
     Route::post('/teams/{team:slug}/join', [TeamController::class, 'join'])->name('teams.join');
