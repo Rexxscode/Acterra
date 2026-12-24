@@ -53,7 +53,7 @@ class HomeController extends Controller
 
         $totalCards = PhraseCard::count();
         $dailyPhrase = $totalCards > 0
-            ? PhraseCard::skip(now()->dayOfYear % $totalCards)->first()
+            ? PhraseCard::orderBy('id')->skip(now()->dayOfYear % $totalCards)->first()
             : null;
 
         $pillarCounts = Mission::query()

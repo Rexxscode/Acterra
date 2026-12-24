@@ -76,6 +76,8 @@ export default function MissionShow({ mission, participation }: MissionShowProps
     });
     const [startingMission, setStartingMission] = useState(false);
     const [fileSizeError, setFileSizeError] = useState<string | null>(null);
+    const [syncRetryTick, setSyncRetryTick] = useState(0);
+    const syncRetryTimer = useRef<number | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     useEffect(() => {
@@ -86,6 +88,10 @@ export default function MissionShow({ mission, participation }: MissionShowProps
 
     useEffect(() => {
         if (!isOnline || pendingSyncSteps.length === 0 || !auth.user || !participation) {
+            if (syncRetryTimer.current !== null) {
+                window.clearTimeout(syncRetryTimer.current);
+                syncRetryTimer.current = null;
+            }
             return;
         }
         const nextStepId = pendingSyncSteps[0];
@@ -96,6 +102,10 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                 preserveScroll: true,
                 preserveState: true,
                 onSuccess: () => {
+                    if (syncRetryTimer.current !== null) {
+                        window.clearTimeout(syncRetryTimer.current);
+                        syncRetryTimer.current = null;
+                    }
                     setPendingSyncSteps((prev) => {
                         const remaining = prev.slice(1);
                         try {
@@ -111,9 +121,34 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         return remaining;
                     });
                 },
+                onError: () => {
+                    if (syncRetryTimer.current !== null) {
+                        window.clearTimeout(syncRetryTimer.current);
+                    }
+                    syncRetryTimer.current = window.setTimeout(() => {
+                        syncRetryTimer.current = null;
+                        setSyncRetryTick((tick) => tick + 1);
+                    }, 5000);
+                },
             },
         );
-    }, [isOnline, pendingSyncSteps, auth.user, participation, mission.slug, pendingSyncKey, offlineStepsKey]);
+
+        return () => {
+            if (syncRetryTimer.current !== null) {
+                window.clearTimeout(syncRetryTimer.current);
+                syncRetryTimer.current = null;
+            }
+        };
+    }, [
+        isOnline,
+        pendingSyncSteps,
+        auth.user,
+        participation,
+        mission.slug,
+        pendingSyncKey,
+        offlineStepsKey,
+        syncRetryTick,
+    ]);
 
     const allStepsDone = steps.length > 0 && steps.every((s) => completedStepIds.includes(s.id));
     const isApproved = participation?.status === 'approved';
@@ -612,6 +647,12 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                             {!allStepsDone && (
                                 <p className="text-xs font-medium text-accent-amber-ink">
                                     {t.missions.completeStepsFirst}
+                                </p>
+                            )}
+
+                            {(form.errors as Record<string, string | undefined>).step_id && (
+                                <p role="alert" className="text-xs font-medium text-destructive">
+                                    {(form.errors as Record<string, string | undefined>).step_id}
                                 </p>
                             )}
 
