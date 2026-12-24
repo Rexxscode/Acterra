@@ -1,13 +1,13 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, Award, Globe2, LogOut, TrendingUp, Users } from 'lucide-react';
-import { useState } from 'react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { ArrowLeft, Award, Globe2, HeartHandshake, LogOut, TrendingUp, Users } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { countryLabel } from '@/components/ui/CategoryBadge';
 import { Modal } from '@/components/ui/Modal';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
-import type { MissionCategory, SharedProps, Team } from '@/types/models';
+import type { MissionCategory, SharedProps, Team, TeamMemberSummary } from '@/types/models';
 
 interface TeamShowProps {
     team: Team;
@@ -20,6 +20,31 @@ export default function TeamShow({ team }: TeamShowProps) {
 
     const [confirmAction, setConfirmAction] = useState<'switch' | 'leave' | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    const [appreciateTarget, setAppreciateTarget] = useState<TeamMemberSummary | null>(null);
+    const appreciationForm = useForm({ recipient_id: 0, message: '' });
+
+    const openAppreciation = (member: TeamMemberSummary) => {
+        appreciationForm.setData({ recipient_id: member.id, message: '' });
+        appreciationForm.clearErrors();
+        setAppreciateTarget(member);
+    };
+
+    const submitAppreciation = (e: FormEvent) => {
+        e.preventDefault();
+        if (!appreciateTarget) return;
+        appreciationForm.post(`/teams/${team.slug}/appreciations`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setAppreciateTarget(null);
+                appreciationForm.reset();
+            },
+        });
+    };
+
+    const closeAppreciation = () => {
+        setAppreciateTarget(null);
+        appreciationForm.clearErrors();
+    };
 
     const totalBreakdown =
         team.category_breakdown.technology + team.category_breakdown.language + team.category_breakdown.leadership;
@@ -209,7 +234,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                                             )}
                                         </div>
                                         <p className="mt-0.5 text-xs text-ink-muted">
-                                            {member.school_name} · {countryLabel(member.country_code)}
+                                            {member.school_name} · {countryLabel(member.country_code, t.common.countryNames)}
                                         </p>
                                     </div>
                                     <div className="flex shrink-0 flex-col items-end gap-1 text-right">
@@ -252,7 +277,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                                                 )}
                                             </td>
                                             <td className="px-3 py-3 text-xs text-ink-muted">
-                                                {member.school_name} · {countryLabel(member.country_code)}
+                                                {member.school_name} · {countryLabel(member.country_code, t.common.countryNames)}
                                             </td>
                                             <td className="px-3 py-3 text-right font-mono text-xs font-semibold whitespace-nowrap text-brand-navy tabular-nums">
                                                 <span className="inline-flex items-center gap-1">
@@ -270,6 +295,50 @@ export default function TeamShow({ team }: TeamShowProps) {
                         </div>
                     </section>
                 </div>
+
+                {/* Peer Appreciation / Co-Sign */}
+                <section className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6">
+                    <div>
+                        <h2 className="font-display text-base font-semibold text-brand-navy">
+                            {t.teams.appreciationTitle}
+                        </h2>
+                        <p className="mt-1 text-sm text-ink-muted">{t.teams.appreciationSubtitle}</p>
+                    </div>
+
+                    {(team.appreciations ?? []).length === 0 ? (
+                        <p className="mt-4 text-sm text-ink-muted">{t.teams.appreciationEmpty}</p>
+                    ) : (
+                        <ul className="mt-4 divide-y divide-border-hairline">
+                            {(team.appreciations ?? []).map((item) => (
+                                <li key={item.id} className="py-3">
+                                    <p className="text-sm font-semibold text-brand-navy">
+                                        {item.sender_name} → {item.recipient_name}
+                                    </p>
+                                    <p className="mt-1 text-sm leading-6 text-ink-muted">{item.message}</p>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+
+                    {isMyTeam && (team.members ?? []).some((member) => member.id !== auth.user?.id) && (
+                        <div className="mt-5 flex flex-wrap gap-2 border-t border-border-hairline pt-4">
+                            {(team.members ?? [])
+                                .filter((member) => member.id !== auth.user?.id)
+                                .map((member) => (
+                                    <Button
+                                        key={member.id}
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => openAppreciation(member)}
+                                    >
+                                        <HeartHandshake className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                        {t.teams.appreciateBtn} · {member.name}
+                                    </Button>
+                                ))}
+                        </div>
+                    )}
+                </section>
             </div>
 
             {/* Confirmation Modal for Switching or Leaving Team */}
@@ -295,6 +364,58 @@ export default function TeamShow({ team }: TeamShowProps) {
                         {submitting ? t.common.processing : t.common.confirm}
                     </Button>
                 </div>
+            </Modal>
+
+            <Modal
+                open={appreciateTarget !== null}
+                onOpenChange={(open) => {
+                    if (!open) closeAppreciation();
+                }}
+                title={t.teams.appreciationModalTitle}
+                description={
+                    appreciateTarget ? `${t.teams.appreciationModalDescPrefix} ${appreciateTarget.name}` : undefined
+                }
+            >
+                <form onSubmit={submitAppreciation} className="space-y-3">
+                    <div>
+                        <label
+                            htmlFor="appreciation-message"
+                            className="block text-sm font-semibold text-brand-navy"
+                        >
+                            {t.teams.appreciationMessageLabel}
+                        </label>
+                        <textarea
+                            id="appreciation-message"
+                            rows={3}
+                            maxLength={240}
+                            required
+                            value={appreciationForm.data.message}
+                            onChange={(e) => appreciationForm.setData('message', e.target.value)}
+                            placeholder={t.teams.appreciationPlaceholder}
+                            aria-invalid={Boolean(appreciationForm.errors.message)}
+                            aria-describedby={appreciationForm.errors.message ? 'appreciation-message-error' : undefined}
+                            className="mt-1.5 w-full rounded-lg border border-input bg-surface-card p-3 text-sm"
+                        />
+                        {appreciationForm.errors.message && (
+                            <p id="appreciation-message-error" className="mt-1 text-xs font-medium text-status-danger">
+                                {appreciationForm.errors.message}
+                            </p>
+                        )}
+                        {appreciationForm.errors.recipient_id && (
+                            <p className="mt-1 text-xs font-medium text-status-danger" role="alert">
+                                {appreciationForm.errors.recipient_id}
+                            </p>
+                        )}
+                    </div>
+                    <div className="flex justify-end gap-2 pt-2">
+                        <Button type="button" variant="outline" size="sm" onClick={closeAppreciation}>
+                            {t.common.cancel}
+                        </Button>
+                        <Button type="submit" variant="primary" size="sm" disabled={appreciationForm.processing}>
+                            {appreciationForm.processing ? t.common.processing : t.teams.appreciationSubmit}
+                        </Button>
+                    </div>
+                </form>
             </Modal>
         </AppLayout>
     );

@@ -140,7 +140,7 @@ export default function PassportShow({
                                             {user.name}
                                         </h2>
                                         <p className="truncate text-sm text-ink-muted">
-                                            {user.school_name || t.roles[user.role]} · {countryLabel(user.country_code)}
+                                            {user.school_name || t.roles[user.role]} · {countryLabel(user.country_code, t.common.countryNames)}
                                         </p>
                                         <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-accent-amber px-2.5 py-0.5 text-xs font-medium text-brand-navy">
                                             <Award className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -513,7 +513,7 @@ export default function PassportShow({
                     </div>
                     <p className="mt-4 font-display text-xl font-medium">{user.name}</p>
                     <p className="text-xs text-flap-muted">
-                        {user.school_name || t.roles[user.role]} · {countryLabel(user.country_code)} · {tierLabel}
+                        {user.school_name || t.roles[user.role]} · {countryLabel(user.country_code, t.common.countryNames)} · {tierLabel}
                     </p>
                     <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/15 pt-4 text-center">
                         <div>

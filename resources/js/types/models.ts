@@ -140,6 +140,17 @@ export interface Team {
     country_codes: string[];
     category_breakdown: Record<MissionCategory, number>;
     members?: TeamMemberSummary[];
+    appreciations?: TeamAppreciation[];
+}
+
+export interface TeamAppreciation {
+    id: number;
+    sender_id: number;
+    sender_name: string | null;
+    recipient_id: number;
+    recipient_name: string | null;
+    message: string;
+    created_at: string | null;
 }
 
 export interface NewStampFlash {

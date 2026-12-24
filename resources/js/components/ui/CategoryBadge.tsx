@@ -31,15 +31,7 @@ export function CategoryBadge({ category }: { category: MissionCategory }) {
     );
 }
 
-const COUNTRY_NAMES: Record<string, string> = {
-    ID: 'Indonesia',
-    JP: 'Japan',
-    MY: 'Malaysia',
-    SG: 'Singapore',
-    AU: 'Australia',
-    PH: 'Philippines',
-};
-
-export function countryLabel(code: string): string {
-    return COUNTRY_NAMES[code.toUpperCase()] ?? code.toUpperCase();
+export function countryLabel(code: string, labels: Record<string, string>): string {
+    const key = code.toUpperCase();
+    return labels[key] ?? key;
 }

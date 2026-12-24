@@ -126,6 +126,10 @@ export default function AdminDashboard({
             'team.joined': [`Bergabung ke tim${team}`, `Joined team${team}`],
             'team.left': [`Keluar dari tim${team}`, `Left team${team}`],
             'team.created': [`Membentuk tim baru${team}`, `Created team${team}`],
+            'team.cosigned': [
+                `Memberi apresiasi kepada ${meta.recipient ?? ''} di tim${team}`,
+                `Appreciated ${meta.recipient ?? ''} on team${team}`,
+            ],
         };
         const pair = map[action];
         return pair ? pick(pair[0], pair[1]) : action;
