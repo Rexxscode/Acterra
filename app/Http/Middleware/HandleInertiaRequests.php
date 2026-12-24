@@ -63,7 +63,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
                 'new_stamp' => fn () => $request->session()->get('new_stamp'),
             ],
-            'demo_accounts' => [
+            'demo_accounts' => config('demo.enabled') ? [
                 [
                     'key' => 'explorer_id',
                     'label' => 'Raka Pratama',
@@ -85,7 +85,7 @@ class HandleInertiaRequests extends Middleware
                     'school_name' => 'ACTERRA Coordinator',
                     'country_code' => 'ID',
                 ],
-            ],
+            ] : [],
         ];
     }
 }

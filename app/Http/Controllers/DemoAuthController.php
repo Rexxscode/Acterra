@@ -17,6 +17,7 @@ class DemoAuthController extends Controller
 
     public function switch(Request $request, string $key): RedirectResponse
     {
+        abort_unless(config('demo.enabled'), 404);
         abort_unless(array_key_exists($key, self::DEMO_EMAILS), 404);
 
         $user = User::where('email', self::DEMO_EMAILS[$key])->first();
