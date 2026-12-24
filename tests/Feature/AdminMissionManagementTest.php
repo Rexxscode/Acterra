@@ -115,4 +115,24 @@ class AdminMissionManagementTest extends TestCase
             ]))
             ->assertSessionHasErrors(['title_en', 'summary_id', 'step_2_en']);
     }
+
+    public function test_mission_creation_avoids_duplicate_code_and_stamp_code(): void
+    {
+        $admin = User::where('email', 'mentor@acterra.demo')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post('/admin/missions', $this->missionPayload([
+                'title_id' => 'Peta Civic Map',
+                'title_en' => 'Civic Map',
+                'summary_id' => 'Membuat peta civic singkat untuk lingkungan sekolah.',
+                'summary_en' => 'Draft a short civic map for the school neighborhood.',
+            ]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $mission = Mission::where('title_en', 'Civic Map')->firstOrFail();
+
+        $this->assertSame('ACT-TECH-05', $mission->code);
+        $this->assertSame('CIVIC-MAP-2', $mission->stamp_code);
+    }
 }

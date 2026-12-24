@@ -30,6 +30,8 @@ class ParticipationController extends Controller
 
     public function toggleStep(Request $request, Mission $mission): RedirectResponse
     {
+        abort_if($mission->status !== 'published', 404);
+
         $validated = $request->validate([
             'step_id' => ['required', 'integer'],
         ]);
