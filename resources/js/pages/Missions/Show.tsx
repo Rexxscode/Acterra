@@ -654,6 +654,17 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 {participation.latest_submission.evidence_url}
                             </a>
                         )}
+                        {participation.latest_submission.attachment_path && (
+                            <a
+                                href={participation.latest_submission.attachment_path}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="mt-3 inline-flex min-h-11 items-center gap-2 text-xs font-medium text-status-teal hover:underline sm:min-h-0"
+                            >
+                                <ExternalLink className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                                {t.common.attachment}
+                            </a>
+                        )}
                         {participation.latest_submission.reviewer_feedback && (
                             <div className="mt-4 border-t border-border-hairline pt-3">
                                 <p className="text-xs font-medium text-status-success-text">

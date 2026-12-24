@@ -15,6 +15,17 @@ class ReviewController extends Controller
         Submission $submission,
         ReviewSubmissionAction $action,
     ): RedirectResponse {
+        $isEn = $request->session()->get('locale') === 'en';
+
+        if ($submission->status !== 'submitted') {
+            return back()->with(
+                'error',
+                $isEn
+                    ? 'This submission has already been finalized and cannot be reviewed again.'
+                    : 'Pengajuan ini sudah final dan tidak dapat ditinjau ulang.',
+            );
+        }
+
         $validated = $request->validate([
             'decision' => ['required', 'in:approve,request_revision'],
             'reviewer_feedback' => ['nullable', 'string', 'max:1000'],
@@ -26,8 +37,6 @@ class ReviewController extends Controller
             decision: $validated['decision'],
             feedback: $validated['reviewer_feedback'] ?? null,
         );
-
-        $isEn = $request->session()->get('locale') === 'en';
 
         if ($validated['decision'] === 'approve') {
             return back()->with(

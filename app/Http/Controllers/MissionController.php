@@ -122,7 +122,9 @@ class MissionController extends Controller
                     'id' => $participation->latestSubmission->id,
                     'reflection_text' => $participation->latestSubmission->reflection_text,
                     'evidence_url' => $participation->latestSubmission->evidence_url,
-                    'attachment_path' => $participation->latestSubmission->attachment_path,
+                    'attachment_path' => $participation->latestSubmission->attachment_path
+                        ? '/storage/'.$participation->latestSubmission->attachment_path
+                        : null,
                     'attachment_mime' => $participation->latestSubmission->attachment_mime,
                     'status' => $participation->latestSubmission->status,
                     'reviewer_feedback' => $participation->latestSubmission->reviewer_feedback,

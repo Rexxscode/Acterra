@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Mission;
+use App\Models\Participation;
 use App\Models\PassportStamp;
 use App\Models\Submission;
 use App\Models\User;
@@ -10,6 +11,7 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SubmissionEvidenceTest extends TestCase
@@ -81,6 +83,135 @@ class SubmissionEvidenceTest extends TestCase
         Storage::disk('public')->assertExists($submission->attachment_path);
         $this->assertTrue(
             PassportStamp::where('user_id', $aiko->id)->where('mission_id', $mission->id)->exists(),
+        );
+
+        $this->actingAs($aiko)
+            ->get("/missions/{$mission->slug}")
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Missions/Show')
+                ->where('participation.latest_submission.attachment_path', '/storage/'.$submission->attachment_path));
+    }
+
+    public function test_instant_mission_double_submit_is_idempotent(): void
+    {
+        $aiko = User::where('email', 'aiko@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'student-digital-safety-guide')->firstOrFail();
+        $initialPoints = $aiko->total_points;
+
+        $this->actingAs($aiko)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($aiko)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($initialPoints + $mission->points, $aiko->fresh()->total_points);
+        $this->assertSame(
+            1,
+            PassportStamp::where('user_id', $aiko->id)->where('mission_id', $mission->id)->count(),
+        );
+        $this->assertSame(
+            1,
+            Submission::whereHas('participation', fn ($q) => $q
+                ->where('user_id', $aiko->id)
+                ->where('mission_id', $mission->id))
+                ->count(),
+        );
+    }
+
+    public function test_approved_admin_review_mission_cannot_be_resubmitted_or_downgraded(): void
+    {
+        $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'neighborhood-issue-micro-map')->firstOrFail();
+        $initialPoints = $raka->total_points;
+        $initialSubmissions = Submission::whereHas('participation', fn ($q) => $q
+            ->where('user_id', $raka->id)
+            ->where('mission_id', $mission->id))
+            ->count();
+
+        $this->actingAs($raka)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
+            ->assertRedirect();
+
+        $this->assertSame($initialPoints, $raka->fresh()->total_points);
+        $this->assertSame(
+            $initialSubmissions,
+            Submission::whereHas('participation', fn ($q) => $q
+                ->where('user_id', $raka->id)
+                ->where('mission_id', $mission->id))
+                ->count(),
+        );
+        $this->assertSame(
+            'approved',
+            Participation::where('user_id', $raka->id)->where('mission_id', $mission->id)->value('status'),
+        );
+        $this->assertSame(
+            'verified_gold',
+            PassportStamp::where('user_id', $raka->id)->where('mission_id', $mission->id)->value('verification_badge'),
+        );
+    }
+
+    public function test_duplicate_submit_while_under_review_reuses_pending_submission(): void
+    {
+        $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'lead-cross-class-mini-social-action')->firstOrFail();
+        $pending = Submission::whereHas('participation', fn ($q) => $q
+            ->where('user_id', $raka->id)
+            ->where('mission_id', $mission->id))
+            ->firstOrFail();
+
+        $this->actingAs($raka)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
+            ->assertRedirect();
+
+        $this->assertSame(
+            1,
+            Submission::whereHas('participation', fn ($q) => $q
+                ->where('user_id', $raka->id)
+                ->where('mission_id', $mission->id))
+                ->count(),
+        );
+        $this->assertSame('submitted', $pending->fresh()->status);
+        $this->assertSame(
+            'under_review',
+            Participation::where('user_id', $raka->id)->where('mission_id', $mission->id)->value('status'),
+        );
+        $this->assertFalse(
+            PassportStamp::where('user_id', $raka->id)->where('mission_id', $mission->id)->exists(),
+        );
+    }
+
+    public function test_reviewing_an_already_approved_submission_is_rejected(): void
+    {
+        $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        $admin = User::where('email', 'mentor@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'neighborhood-issue-micro-map')->firstOrFail();
+        $approved = Submission::where('status', 'approved')
+            ->whereHas('participation', fn ($q) => $q
+                ->where('user_id', $raka->id)
+                ->where('mission_id', $mission->id))
+            ->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post("/admin/reviews/{$approved->id}", [
+                'decision' => 'request_revision',
+                'reviewer_feedback' => 'Mencoba menurunkan status pengajuan yang sudah final.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertSame('approved', $approved->fresh()->status);
+        $this->assertSame(
+            'approved',
+            Participation::where('user_id', $raka->id)->where('mission_id', $mission->id)->value('status'),
+        );
+        $this->assertSame(
+            'verified_gold',
+            PassportStamp::where('user_id', $raka->id)->where('mission_id', $mission->id)->value('verification_badge'),
         );
     }
 

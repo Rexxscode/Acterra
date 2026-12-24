@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 class CompleteOrSubmitMissionAction
 {
     /**
-     * @return array{approved: bool, stamp: PassportStamp|null, submission: Submission}
+     * @return array{approved: bool, stamp: PassportStamp|null, submission: Submission|null, already_completed: bool}
      */
     public function execute(
         User $user,
@@ -23,15 +23,7 @@ class CompleteOrSubmitMissionAction
         ?string $evidenceUrl = null,
         ?UploadedFile $attachment = null,
     ): array {
-        $attachmentPath = null;
-        $attachmentMime = null;
-
-        if ($attachment) {
-            $attachmentPath = $attachment->store('evidence', 'public');
-            $attachmentMime = $attachment->getMimeType();
-        }
-
-        return DB::transaction(function () use ($user, $mission, $reflectionText, $evidenceUrl, $attachmentPath, $attachmentMime): array {
+        return DB::transaction(function () use ($user, $mission, $reflectionText, $evidenceUrl, $attachment): array {
             $allStepIds = $mission->steps()->pluck('id')->all();
 
             $participation = Participation::firstOrCreate(
@@ -43,10 +35,53 @@ class CompleteOrSubmitMissionAction
                 ],
             );
 
-            $isInstant = $mission->verification_mode === 'instant';
-            $alreadyStamped = PassportStamp::where('user_id', $user->id)
+            $existingStamp = PassportStamp::where('user_id', $user->id)
                 ->where('mission_id', $mission->id)
-                ->exists();
+                ->first();
+
+            if ($existingStamp) {
+                return [
+                    'approved' => true,
+                    'stamp' => $existingStamp,
+                    'submission' => $participation->latestSubmission,
+                    'already_completed' => true,
+                ];
+            }
+
+            if ($participation->status === 'approved') {
+                return [
+                    'approved' => true,
+                    'stamp' => null,
+                    'submission' => $participation->latestSubmission,
+                    'already_completed' => true,
+                ];
+            }
+
+            if ($participation->status === 'under_review') {
+                $pending = $participation->submissions()
+                    ->where('status', 'submitted')
+                    ->latest()
+                    ->first();
+
+                if ($pending) {
+                    return [
+                        'approved' => false,
+                        'stamp' => null,
+                        'submission' => $pending,
+                        'already_completed' => false,
+                    ];
+                }
+            }
+
+            $attachmentPath = null;
+            $attachmentMime = null;
+
+            if ($attachment) {
+                $attachmentPath = $attachment->store('evidence', 'public');
+                $attachmentMime = $attachment->getMimeType();
+            }
+
+            $isInstant = $mission->verification_mode === 'instant';
 
             $submission = Submission::create([
                 'participation_id' => $participation->id,
@@ -75,7 +110,7 @@ class CompleteOrSubmitMissionAction
                     ],
                 );
 
-                if (! $alreadyStamped) {
+                if ($stamp->wasRecentlyCreated) {
                     $user->increment('total_points', $mission->points);
 
                     if ($user->team) {
@@ -96,7 +131,12 @@ class CompleteOrSubmitMissionAction
                     ]);
                 }
 
-                return ['approved' => true, 'stamp' => $stamp, 'submission' => $submission];
+                return [
+                    'approved' => true,
+                    'stamp' => $stamp,
+                    'submission' => $submission,
+                    'already_completed' => false,
+                ];
             }
 
             $participation->update([
@@ -115,7 +155,12 @@ class CompleteOrSubmitMissionAction
                 ],
             ]);
 
-            return ['approved' => false, 'stamp' => null, 'submission' => $submission];
+            return [
+                'approved' => false,
+                'stamp' => null,
+                'submission' => $submission,
+                'already_completed' => false,
+            ];
         });
     }
 }

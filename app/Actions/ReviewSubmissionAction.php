@@ -8,6 +8,7 @@ use App\Models\PassportStamp;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ReviewSubmissionAction
 {
@@ -17,6 +18,14 @@ class ReviewSubmissionAction
         string $decision,
         ?string $feedback = null,
     ): Submission {
+        if ($submission->status !== 'submitted') {
+            throw ValidationException::withMessages([
+                'decision' => app()->getLocale() === 'en'
+                    ? 'This submission has already been finalized and cannot be reviewed again.'
+                    : 'Pengajuan ini sudah final dan tidak dapat ditinjau ulang.',
+            ]);
+        }
+
         return DB::transaction(function () use ($reviewer, $submission, $decision, $feedback): Submission {
             $participation = $submission->participation()->with(['user.team', 'mission'])->firstOrFail();
             $explorer = $participation->user;

@@ -26,6 +26,15 @@ class SubmissionController extends Controller
 
         $isEn = $request->session()->get('locale') === 'en';
 
+        if ($result['already_completed']) {
+            return back()->with(
+                'success',
+                $isEn
+                    ? 'This mission is already recorded in your passport.'
+                    : 'Misi ini sudah tercatat di paspormu.',
+            );
+        }
+
         if ($result['approved'] && $result['stamp']) {
             return back()
                 ->with('success', $isEn ? 'Mission completed! Your stamp has been issued.' : 'Misi selesai! Stempel baru tercetak di paspormu.')
