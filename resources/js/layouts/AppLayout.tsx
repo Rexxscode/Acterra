@@ -18,6 +18,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { BrandIcon, BrandLockup } from '@/components/brand/Logo';
 import { StampModal } from '@/components/passport/StampModal';
 import { Button } from '@/components/ui/Button';
+import { countryLabel } from '@/components/ui/CategoryBadge';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useT } from '@/i18n/useT';
 import { cn } from '@/lib/utils';
@@ -253,6 +254,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     {/* Right Controls: Quiet Demo Switcher + Language + User/Auth */}
                     <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                         {/* Quiet Docked Demo Switcher */}
+                        {demo_accounts.length > 0 && (
                         <div ref={demoMenuRef} className="relative">
                             <button
                                 type="button"
@@ -314,7 +316,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                                                 isCurrent ? 'text-brand-navy/80' : 'text-flap-muted',
                                                             )}
                                                         >
-                                                            {account.school_name} · {account.country_code}
+                                                            {account.school_name} · {countryLabel(account.country_code, t.common.countryNames)}
                                                         </span>
                                                     </span>
                                                     <span className="shrink-0 text-xs font-medium">
@@ -327,6 +329,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 </div>
                             )}
                         </div>
+                        )}
 
                         {/* Language Switcher (320px & 200% zoom safe) */}
                         <div

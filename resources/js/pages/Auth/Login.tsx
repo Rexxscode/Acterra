@@ -2,6 +2,7 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowLeftRight } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { countryLabel } from '@/components/ui/CategoryBadge';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
 import type { SharedProps } from '@/types/models';
@@ -38,7 +39,11 @@ export default function Login() {
 
             <div className="mx-auto grid max-w-4xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-14">
                 {/* Standard Email Login */}
-                <section className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8 lg:col-span-7">
+                <section
+                    className={`rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8 ${
+                        demo_accounts.length > 0 ? 'lg:col-span-7' : 'max-w-xl lg:col-span-12'
+                    }`}
+                >
                     <h1 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy">
                         {t.auth.loginTitle}
                     </h1>
@@ -103,6 +108,7 @@ export default function Login() {
                 </section>
 
                 {/* 1-Click Reviewer Demo Access */}
+                {demo_accounts.length > 0 && (
                 <aside className="rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8 lg:col-span-5">
                     <h2 className="inline-flex items-center gap-2 font-display text-lg font-medium text-white">
                         <ArrowLeftRight className="h-4 w-4 text-accent-amber" strokeWidth={1.5} aria-hidden="true" />
@@ -126,7 +132,8 @@ export default function Login() {
                                             {isBusy ? t.common.processing : account.label}
                                         </p>
                                         <p className="text-xs text-flap-muted">
-                                            {account.school_name} · {account.country_code}
+                                            {account.school_name} ·{' '}
+                                            {countryLabel(account.country_code, t.common.countryNames)}
                                         </p>
                                     </div>
                                     <span className="shrink-0 rounded-md bg-accent-amber px-2 py-0.5 text-xs font-medium text-brand-navy">
@@ -137,6 +144,7 @@ export default function Login() {
                         })}
                     </div>
                 </aside>
+                )}
             </div>
         </AppLayout>
     );

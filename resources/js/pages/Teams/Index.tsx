@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Globe2, Plus, TrendingUp, Trophy, Users } fro
 import { type FormEvent, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { countryLabel } from '@/components/ui/CategoryBadge';
 import { Modal } from '@/components/ui/Modal';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
@@ -177,7 +178,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                                     </Link>
                                                     {isMyTeam && <Badge variant="gold">{t.teams.currentTeamBadge}</Badge>}
                                                     <span className="font-mono text-xs text-flap-muted">
-                                                        {team.country_codes.join(' · ')}
+                                                        {team.country_codes.map((code) => countryLabel(code, t.common.countryNames)).join(' · ')}
                                                     </span>
                                                 </div>
                                                 <p className="mt-1 line-clamp-2 text-xs leading-5 text-flap-muted">

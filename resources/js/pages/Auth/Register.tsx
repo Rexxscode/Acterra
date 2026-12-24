@@ -132,12 +132,11 @@ export default function Register() {
                                 onChange={(e) => setData('country_code', e.target.value)}
                                 className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3.5 py-2.5 text-sm"
                             >
-                                <option value="ID">Indonesia (ID)</option>
-                                <option value="MY">Malaysia (MY)</option>
-                                <option value="SG">Singapore (SG)</option>
-                                <option value="JP">Japan (JP)</option>
-                                <option value="AU">Australia (AU)</option>
-                                <option value="PH">Philippines (PH)</option>
+                                {Object.entries(t.common.countryNames).map(([code, label]) => (
+                                    <option key={code} value={code}>
+                                        {label}
+                                    </option>
+                                ))}
                             </select>
                         </div>
 

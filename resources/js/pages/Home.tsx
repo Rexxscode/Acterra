@@ -30,7 +30,7 @@ interface HomeProps {
 }
 
 export default function Home({ stats, pillarCounts, featuredMissions, dailyPhrase }: HomeProps) {
-    const { auth } = usePage<SharedProps>().props;
+    const { auth, demo_accounts } = usePage<SharedProps>().props;
     const { t, locale, pick } = useT();
     const { speak, speakingKey, isSupported } = useSpeech();
     const [startingDemo, setStartingDemo] = useState(false);
@@ -92,6 +92,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             : 'Paspor ekspedisi pelajar berwarna biru tua terbuka di samping kompas kuningan matte dan tiket kertas perforasi di meja terang';
 
     const handleQuickDemo = () => {
+        if (demo_accounts.length === 0) return;
         setStartingDemo(true);
         router.post(
             '/demo-login/explorer_id',
@@ -158,17 +159,19 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                                             <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                         </Link>
                                     </Button>
-                                    <Button
-                                        type="button"
-                                        size="lg"
-                                        variant="outline"
-                                        disabled={startingDemo}
-                                        onClick={handleQuickDemo}
-                                        className="w-full sm:w-auto"
-                                    >
-                                        <ArrowLeftRight className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
-                                        {startingDemo ? t.common.processing : t.home.ctaDemo}
-                                    </Button>
+                                    {demo_accounts.length > 0 && (
+                                        <Button
+                                            type="button"
+                                            size="lg"
+                                            variant="outline"
+                                            disabled={startingDemo}
+                                            onClick={handleQuickDemo}
+                                            className="w-full sm:w-auto"
+                                        >
+                                            <ArrowLeftRight className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                                            {startingDemo ? t.common.processing : t.home.ctaDemo}
+                                        </Button>
+                                    )}
                                 </>
                             )}
                         </div>

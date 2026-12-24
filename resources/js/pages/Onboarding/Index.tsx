@@ -140,12 +140,11 @@ export default function Onboarding() {
                                     onChange={(e) => setData('country_code', e.target.value)}
                                     className="mt-1.5 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 py-2 text-sm"
                                 >
-                                    <option value="ID">Indonesia</option>
-                                    <option value="MY">Malaysia</option>
-                                    <option value="SG">Singapore</option>
-                                    <option value="JP">Japan</option>
-                                    <option value="AU">Australia</option>
-                                    <option value="PH">Philippines</option>
+                                    {Object.entries(t.common.countryNames).map(([code, label]) => (
+                                        <option key={code} value={code}>
+                                            {label}
+                                        </option>
+                                    ))}
                                 </select>
                             </div>
                         </div>

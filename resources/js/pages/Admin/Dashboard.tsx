@@ -3,7 +3,7 @@ import { CheckCircle2, ExternalLink, Plus, RotateCcw } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { CategoryBadge } from '@/components/ui/CategoryBadge';
+import { CategoryBadge, countryLabel } from '@/components/ui/CategoryBadge';
 import { Modal } from '@/components/ui/Modal';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
@@ -360,7 +360,7 @@ export default function AdminDashboard({
                                                 </h2>
                                                 <p className="text-xs font-medium text-ink-muted">
                                                     {sub.explorer.name} ({sub.explorer.explorer_code}) ·{' '}
-                                                    {sub.explorer.school_name} ({sub.explorer.country_code})
+                                                    {sub.explorer.school_name} ({countryLabel(sub.explorer.country_code, t.common.countryNames)})
                                                 </p>
                                             </div>
                                             <span className="font-mono text-xs text-ink-muted tabular-nums">
