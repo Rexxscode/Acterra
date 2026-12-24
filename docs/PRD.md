@@ -90,7 +90,8 @@ flowchart LR
 | **Papan Tim** | `/teams` & `/teams/{slug}` | Publik (lihat) / Login (gabung) | Tab **Top Impact Points** & tab **Fastest Growing (7 Hari)**, tombol **Gabung / Buat Tim Lintas Sekolah**, daftar anggota beserta nama negara/sekolah, dan rincian kontribusi tiap anggota. |
 | **Language Hub** | `/language-hub` | Publik & Login | **Phrase & Culture Deck**: 18 kartu ungkapan kolaborasi lintas budaya (ID ↔ EN), audio *Web Speech API*, *Culture Tip*, dan status penguasaan. |
 | **Tentang ACTERRA** | `/about` | Publik | Latar belakang studi kasus, filosofi *Impact Over Points*, transparansi aturan poin & verifikasi, serta komitmen aksesibilitas WCAG. |
-| **Auth & Onboarding** | `/login`, `/register`, `/onboarding` | Tamu / Baru | Masuk/Daftar, tombol **Quick Demo Login**, dan wizard *Expedition Compass* 1 layar (Bahasa, Sekolah, Negara, Minat). |
+| **Auth & Onboarding** | `/login`, `/register`, `/forgot-password`, `/reset-password/{token}`, `/onboarding` | Tamu / Baru | Masuk/Daftar, tombol **Quick Demo Login**, pemulihan kata sandi lewat email, dan wizard *Expedition Compass* 1 layar (Bahasa, Sekolah, Negara, Minat). |
+| **Profil Penjelajah** | `/profile` | Login | Perbarui identitas sekolah/kota/negara, bahasa, minat pilar, dan ubah kata sandi (butuh kata sandi saat ini). |
 | **Dashboard Mentor** | `/admin` (tab Ringkasan, Antrean Review, Kelola Misi) | `admin` | 4 kartu KPI (penjelajah aktif, misi terpopuler, tim paling berkembang, antrean bukti), layar **Review Queue** (Approve / Request Revision), CRUD Misi dwibahasa, & Activity Logs. |
 
 ---
@@ -194,7 +195,7 @@ Seluruh operasi yang mengubah status misi, stempel, dan skor tim **wajib dijalan
 
 | Tabel | Kolom Utama | Constraint & Catatan |
 |---|---|---|
-| `users` | `id`, `name`, `email` (unique), `password`, `role` (`explorer`\|`team_leader`\|`admin`), `school_name`, `city`, `country_code` (`ID`,`JP`,`MY`,`SG`,`AU`), `explorer_code` (unique, mis. `ACT-2026-0041`), `locale` (`id`\|`en`), `interests_json` (jsonb), `team_id` (FK nullable), `total_points` (int default 0), `onboarding_completed_at` | Index pada `role`, `team_id`, `total_points`. |
+| `users` | `id`, `name`, `email` (unique), `password`, `role` (`explorer`\|`team_leader`\|`admin`), `school_name`, `city`, `country_code` (`ID`,`JP`,`MY`,`SG`,`AU`,`PH`), `explorer_code` (unique, mis. `ACT-2026-0041`), `locale` (`id`\|`en`), `interests_json` (jsonb), `team_id` (FK nullable), `total_points` (int default 0), `onboarding_completed_at` | Index pada `role`, `team_id`, `total_points`. |
 | `teams` | `id`, `name`, `slug` (unique), `description_id`, `description_en`, `leader_id` (FK `users`), `total_points` (int default 0), `created_at` | Pertumbuhan 7 hari dihitung dari agregasi `passport_stamps.points_awarded` anggota tim dengan `awarded_at >= now() - 7 days`, bukan kolom counter. |
 | `missions` | `id`, `slug` (unique), `category` (`technology`\|`language`\|`leadership`), `difficulty` (`beginner`\|`intermediate`\|`advanced`), `estimated_minutes` (int), `points` (int), `verification_mode` (`instant`\|`admin_review`), `stamp_code`, `title_id`, `title_en`, `summary_id`, `summary_en`, `objective_id`, `objective_en`, `evidence_prompt_id`, `evidence_prompt_en`, `is_featured` (bool), `status` (`draft`\|`published`\|`archived`) | Index pada `category`, `difficulty`, `status`. Kolom dwibahasa `_id`/`_en` menjaga query tetap cepat tanpa join berlebih. |
 | `mission_steps` | `id`, `mission_id` (FK cascade), `step_order` (int), `text_id`, `text_en` | 3–4 langkah jelas per misi. |
@@ -251,6 +252,11 @@ export interface SharedProps {
 | `POST` | `/locale` | `LocaleController@update` | Ganti bahasa `id` ↔ `en` (simpan di session & DB user) |
 | `POST` | `/demo-login/{key}` | `DemoAuthController@switch` | Quick Switch akun demo (`explorer_id`, `explorer_intl`, `admin`); nonaktif (404) bila `config('demo.enabled')` false |
 | `GET` / `POST` | `/onboarding` | `OnboardingController` | Profil singkat + *Expedition Compass* |
+| `GET` | `/profile` | `ProfileController@edit` | Halaman profil penjelajah |
+| `PATCH` | `/profile` | `ProfileController@update` | Perbarui identitas, locale, minat, dan/atau kata sandi |
+| `GET` / `POST` | `/forgot-password` | `AuthController@showForgotPassword` / `sendResetLink` | Minta tautan reset kata sandi via email |
+| `GET` | `/reset-password/{token}` | `AuthController@showResetPassword` | Formulir kata sandi baru |
+| `POST` | `/reset-password` | `AuthController@resetPassword` | Simpan kata sandi baru dengan token yang valid |
 | `GET` | `/missions` | `MissionController@index` | Katalog misi + query `?q=&category=&difficulty=&max_time=&mode=` |
 | `GET` | `/missions/{slug}` | `MissionController@show` | Detail misi + langkah + progres + riwayat submission |
 | `POST` | `/missions/{mission}/start` | `ParticipationController@start` | Mulai misi |
@@ -259,6 +265,7 @@ export interface SharedProps {
 | `GET` | `/passport` | `PassportController@show` | Buku Paspor Digital: profil, stempel, progres 3 pilar, linimasa |
 | `GET` | `/language-hub` | `LanguageHubController@index` | 18 *Phrase & Culture Cards* + status dikuasai |
 | `POST` | `/language-hub/{card}/master` | `LanguageHubController@toggleMaster` | Tandai kartu dikuasai |
+| `POST` | `/language-hub/merge-mastery` | `LanguageHubController@mergeMastery` | Gabungkan progres kartu tamu (`localStorage`) ke akun setelah login |
 | `GET` | `/teams` & `/teams/{slug}` | `TeamController@index` / `show` | Papan Tim (`Top Points` & `Fastest Growing`) + detail anggota |
 | `POST` | `/teams` & `POST /teams/{team}/join` | `TeamController@store` / `join` | Buat tim baru atau bergabung ke tim lintas sekolah |
 | `DELETE` | `/teams/leave` | `TeamController@leave` | Keluar dari tim saat ini |
