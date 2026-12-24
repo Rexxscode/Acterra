@@ -54,7 +54,6 @@ class ReviewSubmissionAction
 
                     if ($explorer->team) {
                         $explorer->team->increment('total_points', $mission->points);
-                        $explorer->team->increment('points_last_7d', $mission->points);
                     }
                 }
 

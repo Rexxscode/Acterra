@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ActivityLog;
+use App\Models\Team;
+use App\Models\TeamAppreciation;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+
+class TeamAppreciationController extends Controller
+{
+    public function store(Request $request, Team $team): RedirectResponse
+    {
+        $sender = $request->user();
+        $isEn = $request->session()->get('locale') === 'en';
+
+        if ($sender->team_id !== $team->id) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'recipient_id' => ['required', 'integer', 'exists:users,id'],
+            'message' => ['required', 'string', 'min:3', 'max:240'],
+        ]);
+
+        $recipientId = (int) $validated['recipient_id'];
+
+        if ($recipientId === $sender->id) {
+            throw ValidationException::withMessages([
+                'recipient_id' => $isEn
+                    ? 'Pick a teammate to appreciate.'
+                    : 'Pilih anggota tim lain untuk diapresiasi.',
+            ]);
+        }
+
+        $recipient = $team->members()->whereKey($recipientId)->first();
+        if (! $recipient) {
+            throw ValidationException::withMessages([
+                'recipient_id' => $isEn
+                    ? 'That explorer is not a member of this team.'
+                    : 'Penjelajah itu bukan anggota tim ini.',
+            ]);
+        }
+
+        $alreadySent = TeamAppreciation::where('team_id', $team->id)
+            ->where('sender_id', $sender->id)
+            ->where('recipient_id', $recipient->id)
+            ->exists();
+        if ($alreadySent) {
+            throw ValidationException::withMessages([
+                'recipient_id' => $isEn
+                    ? 'You already appreciated this teammate.'
+                    : 'Kamu sudah memberi apresiasi ke anggota ini.',
+            ]);
+        }
+
+        $appreciation = TeamAppreciation::create([
+            'team_id' => $team->id,
+            'sender_id' => $sender->id,
+            'recipient_id' => $recipient->id,
+            'message' => trim($validated['message']),
+        ]);
+
+        ActivityLog::create([
+            'actor_id' => $sender->id,
+            'action' => 'team.cosigned',
+            'subject_type' => TeamAppreciation::class,
+            'subject_id' => $appreciation->id,
+            'meta_json' => [
+                'explorer' => $sender->name,
+                'recipient' => $recipient->name,
+                'team' => $team->name,
+            ],
+        ]);
+
+        return back()->with(
+            'success',
+            $isEn
+                ? "Appreciation sent to {$recipient->name}"
+                : "Apresiasi terkirim untuk {$recipient->name}",
+        );
+    }
+}

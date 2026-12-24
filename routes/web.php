@@ -14,6 +14,7 @@ use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\PassportController;
 use App\Http\Controllers\SubmissionController;
+use App\Http\Controllers\TeamAppreciationController;
 use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +55,8 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
     Route::post('/teams/{team:slug}/join', [TeamController::class, 'join'])->name('teams.join');
     Route::delete('/teams/leave', [TeamController::class, 'leave'])->name('teams.leave');
+    Route::post('/teams/{team:slug}/appreciations', [TeamAppreciationController::class, 'store'])
+        ->name('teams.appreciations.store');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {

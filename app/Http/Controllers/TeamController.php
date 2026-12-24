@@ -14,6 +14,7 @@ class TeamController extends Controller
     public function index(): Response
     {
         $teams = Team::query()
+            ->withGrowth()
             ->with(['members' => fn ($q) => $q->with(['stamps.mission:id,category'])])
             ->get()
             ->map(fn (Team $team) => $this->serializeTeam($team, false))
@@ -26,7 +27,13 @@ class TeamController extends Controller
 
     public function show(Team $team): Response
     {
-        $team->load(['members' => fn ($q) => $q->with(['stamps.mission:id,category'])->orderByDesc('total_points')]);
+        $team = Team::query()
+            ->withGrowth()
+            ->with([
+                'members' => fn ($q) => $q->with(['stamps.mission:id,category'])->orderByDesc('total_points'),
+                'appreciations' => fn ($q) => $q->with(['sender:id,name', 'recipient:id,name'])->latest()->take(12),
+            ])
+            ->findOrFail($team->id);
 
         return Inertia::render('Teams/Show', [
             'team' => $this->serializeTeam($team, true),
@@ -109,7 +116,7 @@ class TeamController extends Controller
             'description_id' => $team->description_id,
             'description_en' => $team->description_en,
             'total_points' => $team->total_points,
-            'points_last_7d' => $team->points_last_7d,
+            'points_last_7d' => $team->pointsLast7Days(),
             'members_count' => $team->members->count(),
             'schools' => array_values(array_unique($schools)),
             'country_codes' => array_values(array_unique($countries)),
@@ -125,6 +132,16 @@ class TeamController extends Controller
                 'role' => $m->role,
                 'total_points' => $m->total_points,
                 'stamps_count' => $m->stamps->count(),
+            ])->all();
+
+            $payload['appreciations'] = $team->appreciations->map(fn ($a) => [
+                'id' => $a->id,
+                'sender_id' => $a->sender_id,
+                'sender_name' => $a->sender?->name,
+                'recipient_id' => $a->recipient_id,
+                'recipient_name' => $a->recipient?->name,
+                'message' => $a->message,
+                'created_at' => $a->created_at?->toIso8601String(),
             ])->all();
         }
 

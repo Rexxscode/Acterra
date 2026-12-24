@@ -80,7 +80,6 @@ class CompleteOrSubmitMissionAction
 
                     if ($user->team) {
                         $user->team->increment('total_points', $mission->points);
-                        $user->team->increment('points_last_7d', $mission->points);
                     }
 
                     ActivityLog::create([

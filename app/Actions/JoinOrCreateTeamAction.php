@@ -81,7 +81,6 @@ class JoinOrCreateTeamAction
                 'description_en' => $descriptionEn,
                 'leader_id' => $user->id,
                 'total_points' => $user->total_points,
-                'points_last_7d' => $user->total_points,
             ]);
 
             $user->update([

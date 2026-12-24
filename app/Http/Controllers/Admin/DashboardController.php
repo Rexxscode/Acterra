@@ -16,7 +16,7 @@ class DashboardController extends Controller
 {
     public function index(): Response
     {
-        $fastestTeam = Team::orderByDesc('points_last_7d')->first();
+        $fastestTeam = Team::withGrowth()->orderByDesc('points_last_7d')->first();
 
         $pendingSubmissions = Submission::query()
             ->where('status', 'submitted')
@@ -100,7 +100,7 @@ class DashboardController extends Controller
                 'pendingReviews' => $pendingSubmissions->count(),
                 'verifiedStamps' => PassportStamp::count(),
                 'fastestTeamName' => $fastestTeam?->name ?? '-',
-                'fastestTeamGrowth' => $fastestTeam?->points_last_7d ?? 0,
+                'fastestTeamGrowth' => $fastestTeam?->pointsLast7Days() ?? 0,
             ],
             'pendingSubmissions' => $pendingSubmissions,
             'popularMissions' => $popularMissions,

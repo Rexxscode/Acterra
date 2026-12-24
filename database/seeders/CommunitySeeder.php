@@ -28,7 +28,6 @@ class CommunitySeeder extends Seeder
                 'description_id' => 'Tim pelajar Indonesia & Malaysia yang fokus pada aksesibilitas digital sekolah dan pertukaran budaya.',
                 'description_en' => 'Indonesian and Malaysian high school squad focusing on school web accessibility and cultural exchange.',
                 'total_points' => 1450,
-                'points_last_7d' => 420,
             ],
             [
                 'name' => 'Pacific Young Builders',
@@ -36,7 +35,6 @@ class CommunitySeeder extends Seeder
                 'description_id' => 'Kolaborasi pelajar Jakarta, Osaka, dan Singapura yang merancang prototipe teknologi ramah lingkungan.',
                 'description_en' => 'Jakarta, Osaka, and Singapore students building lightweight eco-community web prototypes.',
                 'total_points' => 1320,
-                'points_last_7d' => 610,
             ],
             [
                 'name' => 'Archipelago Voices',
@@ -44,7 +42,6 @@ class CommunitySeeder extends Seeder
                 'description_id' => 'Komunitas pelajar lintas pulau yang menerjemahkan panduan lokal dan melatih kepemimpinan inklusif.',
                 'description_en' => 'Cross-island youth collective translating local guides and practicing inclusive leadership.',
                 'total_points' => 1180,
-                'points_last_7d' => 540,
             ],
             [
                 'name' => 'Meridian Civic Lab',
@@ -52,7 +49,6 @@ class CommunitySeeder extends Seeder
                 'description_id' => 'Tim Bogor & Melbourne yang aktif memetakan masalah lingkungan sekolah dan aksi sosial lintas kelas.',
                 'description_en' => 'Bogor and Melbourne students mapping local school challenges and leading cross-class actions.',
                 'total_points' => 940,
-                'points_last_7d' => 780,
             ],
             [
                 'name' => 'Lentera Digital',
@@ -60,7 +56,6 @@ class CommunitySeeder extends Seeder
                 'description_id' => 'Pelajar SMK Semarang & Penang yang membagikan panduan keamanan digital bagi siswa baru.',
                 'description_en' => 'Vocational students from Semarang and Penang sharing digital safety guides for new students.',
                 'total_points' => 860,
-                'points_last_7d' => 310,
             ],
             [
                 'name' => 'Horizon Youth Collective',
@@ -68,7 +63,6 @@ class CommunitySeeder extends Seeder
                 'description_id' => 'Tim baru asal Malang & Tokyo yang baru bergabung minggu ini dan melesat lewat misi bahasa & aksi mikro.',
                 'description_en' => 'Fresh squad from Malang and Tokyo accelerating rapidly through language and micro-action missions.',
                 'total_points' => 650,
-                'points_last_7d' => 650,
             ],
         ];
 
@@ -245,6 +239,10 @@ class CommunitySeeder extends Seeder
         $awardCompleted($seededUsers['chloe@acterra.demo'], 'translate-local-tips-global-peers', 'verified_gold', 2);
         $awardCompleted($seededUsers['farhan@acterra.demo'], 'lead-cross-class-mini-social-action', 'verified_gold', 3);
         $awardCompleted($seededUsers['salma@acterra.demo'], 'cross-border-culture-exchange-log', 'verified_gold', 1);
+        $awardCompleted($seededUsers['putri@acterra.demo'], 'student-digital-safety-guide', 'standard', 1);
+        $awardCompleted($seededUsers['daniel@acterra.demo'], 'master-five-cross-culture-phrases', 'standard', 2);
+        $awardCompleted($seededUsers['haruto@acterra.demo'], 'campus-micro-action-plan', 'standard', 1);
+        $awardCompleted($seededUsers['haruto@acterra.demo'], 'community-digital-prototype', 'verified_gold', 2);
 
         // 5. Seed 3 Under-Review Submissions Ready for Judges in Mentor Dashboard!
         $seedPending = function (User $user, string $slug, string $reflection, ?string $url) use ($missions): void {
