@@ -33,8 +33,29 @@ class LanguageHubController extends Controller
 
         return Inertia::render('LanguageHub/Index', [
             'cards' => $cards,
-            'masteredCount' => count($masteredIds),
         ]);
+    }
+
+    public function mergeMastery(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'max:200'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $validIds = PhraseCard::whereIn('id', $validated['ids'])->pluck('id');
+
+        foreach ($validIds as $phraseCardId) {
+            UserPhraseProgress::firstOrCreate(
+                [
+                    'user_id' => $request->user()->id,
+                    'phrase_card_id' => $phraseCardId,
+                ],
+                ['mastered_at' => now()],
+            );
+        }
+
+        return back();
     }
 
     public function toggleMaster(Request $request, PhraseCard $phraseCard): RedirectResponse

@@ -1,16 +1,6 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import {
-    ArrowRight,
-    CheckCircle2,
-    ChevronDown,
-    Languages,
-    Lightbulb,
-    MessageSquare,
-    RotateCcw,
-    Search,
-    Volume2,
-} from 'lucide-react';
-import { useState } from 'react';
+import { Head, router, usePage } from '@inertiajs/react';
+import { CheckCircle2, ChevronDown, Languages, Lightbulb, Search, Volume2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useOfflineDraft } from '@/hooks/useOfflineDraft';
@@ -22,88 +12,7 @@ import type { PhraseCard, PhraseCategory, SharedProps } from '@/types/models';
 
 interface LanguageHubProps {
     cards: PhraseCard[];
-    masteredCount: number;
 }
-
-interface QuizQuestion {
-    prompt_id: string;
-    prompt_en: string;
-    options: Array<{ text_id: string; text_en: string; correct: boolean }>;
-    explain_id: string;
-    explain_en: string;
-}
-
-const QUIZ_QUESTIONS: QuizQuestion[] = [
-    {
-        prompt_id: 'Jadwalmu minggu ini sangat padat karena ujian, tetapi teman tim dari Belanda meminta kamu mengerjakan bagian terbesar. Respons lintas budaya mana yang paling efektif?',
-        prompt_en: 'Your week is packed with exams, yet a Dutch teammate asks you to take the largest section. Which cross-cultural response works best?',
-        options: [
-            {
-                text_id: 'Bilang "nanti dicoba ya" supaya tidak menyinggung, meski kemungkinan besar terlambat.',
-                text_en: 'Say "I will try later" to stay polite, even though you will likely miss the deadline.',
-                correct: false,
-            },
-            {
-                text_id: 'Jelaskan jadwal ujianmu secara jujur dan tawarkan membantu bagian yang lebih ringan.',
-                text_en: 'Explain your exam schedule honestly upfront and offer to take a lighter section instead.',
-                correct: true,
-            },
-            {
-                text_id: 'Diam di grup chat sampai minggu ujian selesai.',
-                text_en: 'Stay silent in the group chat until exams are over.',
-                correct: false,
-            },
-        ],
-        explain_id: 'Di budaya komunikasi langsung, penolakan jujur disertai alternatif sangat dihargai karena menjaga kepercayaan jadwal tim.',
-        explain_en: 'In direct communication cultures, an honest refusal paired with an alternative protects team trust far better than vague promises.',
-    },
-    {
-        prompt_id: 'Saat rapat daring lintas negara, satu anggota yang bahasa utamanya bukan Inggris tampak diam. Apa langkah kepemimpinan inklusif terbaik?',
-        prompt_en: 'During an international online sync, a second-language teammate stays quiet. What is the strongest inclusive leadership move?',
-        options: [
-            {
-                text_id: 'Tanyakan apakah ada yang belum sempat berbagi ide, lalu beri jeda hening 5 detik sebelum lanjut.',
-                text_en: 'Ask if anyone has not shared yet, and pause 5 full seconds so they have time to formulate a reply.',
-                correct: true,
-            },
-            {
-                text_id: 'Langsung bagi tugas tanpa bertanya agar rapat cepat selesai.',
-                text_en: 'Assign tasks immediately without asking so the meeting ends faster.',
-                correct: false,
-            },
-            {
-                text_id: 'Minta dia berbicara panjang lebar di awal rapat tanpa persiapan.',
-                text_en: 'Put them on the spot for a long speech without notice.',
-                correct: false,
-            },
-        ],
-        explain_id: 'Jeda 5 detik memberi ruang aman bagi penutur bahasa kedua untuk menyusun kalimat tanpa tekanan.',
-        explain_en: 'A calm 5-second pause gives non-native speakers safe space to organize their thoughts.',
-    },
-    {
-        prompt_id: 'Kamu melihat tombol pada desain teman timmu terlalu kecil di layar ponsel. Bagaimana menyampaikan masukan agar tetap kolaboratif?',
-        prompt_en: 'You notice a button in your teammate’s design is too small on phones. How should you phrase the feedback?',
-        options: [
-            {
-                text_id: '"Desainmu salah, tombolnya kekecilan."',
-                text_en: '"Your design is wrong, this button is too tiny."',
-                correct: false,
-            },
-            {
-                text_id: 'Apresiasi bagian yang sudah kuat, lalu kaitkan saran dengan pengalaman pengguna ponsel.',
-                text_en: 'Appreciate what works well first, then anchor the suggestion to the mobile user experience.',
-                correct: true,
-            },
-            {
-                text_id: 'Ubah desainnya diam-diam tanpa memberi tahu.',
-                text_en: 'Change their design silently without telling them.',
-                correct: false,
-            },
-        ],
-        explain_id: 'Mengaitkan saran pada pengguna—bukan menyerang pribadi—menjaga harmoni di budaya langsung maupun tidak langsung.',
-        explain_en: 'Anchoring critique to user needs rather than the person works respectfully across every culture.',
-    },
-];
 
 export default function LanguageHubIndex({ cards }: LanguageHubProps) {
     const { auth } = usePage<SharedProps>().props;
@@ -121,9 +30,26 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
         [],
     );
 
-    const [quizStep, setQuizStep] = useState<number | null>(null);
-    const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
-    const [quizScore, setQuizScore] = useState(0);
+    const mergedGuestRef = useRef(false);
+
+    useEffect(() => {
+        if (!auth.user || mergedGuestRef.current || guestMastered.length === 0) {
+            return;
+        }
+        mergedGuestRef.current = true;
+        router.post(
+            '/language-hub/merge-mastery',
+            { ids: guestMastered },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => setGuestMastered([]),
+                onError: () => {
+                    mergedGuestRef.current = false;
+                },
+            },
+        );
+    }, [auth.user, guestMastered, setGuestMastered]);
 
     const isCardMastered = (card: PhraseCard) =>
         auth.user ? Boolean(card.is_mastered) : guestMastered.includes(card.id);
@@ -170,30 +96,6 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
         collaboration: t.languageHub.catCollaboration,
         polite_feedback: t.languageHub.catPoliteFeedback,
         daily: t.languageHub.catDaily,
-    };
-
-    const startQuiz = () => {
-        setQuizStep(0);
-        setSelectedIdx(null);
-        setQuizScore(0);
-    };
-
-    const chooseOption = (idx: number) => {
-        if (quizStep === null || selectedIdx !== null) return;
-        setSelectedIdx(idx);
-        if (QUIZ_QUESTIONS[quizStep].options[idx].correct) {
-            setQuizScore((prev) => prev + 1);
-        }
-    };
-
-    const nextQuestion = () => {
-        if (quizStep === null) return;
-        if (quizStep + 1 >= QUIZ_QUESTIONS.length) {
-            setQuizStep(QUIZ_QUESTIONS.length);
-        } else {
-            setQuizStep(quizStep + 1);
-            setSelectedIdx(null);
-        }
     };
 
     return (
@@ -404,121 +306,6 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                 </article>
                             );
                         })
-                    )}
-                </section>
-
-                {/* Quick 3-Question Cultural Context Quiz */}
-                <section className="mt-10 rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8">
-                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                        <div>
-                            <h2 className="inline-flex items-center gap-2 font-display text-xl font-medium text-white">
-                                <MessageSquare className="h-4 w-4 text-accent-amber" strokeWidth={1.5} aria-hidden="true" />
-                                {t.languageHub.quizTitle}
-                            </h2>
-                            <p className="mt-1 text-sm text-flap-muted">{t.languageHub.quizSubtitle}</p>
-                        </div>
-                        {quizStep === null && (
-                            <Button type="button" variant="amber" onClick={startQuiz}>
-                                {t.languageHub.quizStart}
-                            </Button>
-                        )}
-                    </div>
-
-                    {quizStep !== null && quizStep < QUIZ_QUESTIONS.length && (
-                        <div key={quizStep} className="motion-panel mt-6 border-t border-white/15 pt-6">
-                            <span className="font-mono text-xs font-semibold text-accent-amber tabular-nums">
-                                0{quizStep + 1} / 0{QUIZ_QUESTIONS.length}
-                            </span>
-                            <p className="mt-2 text-base font-semibold text-white">
-                                {pick(QUIZ_QUESTIONS[quizStep].prompt_id, QUIZ_QUESTIONS[quizStep].prompt_en)}
-                            </p>
-
-                            <div className="mt-4 space-y-2.5">
-                                {QUIZ_QUESTIONS[quizStep].options.map((opt, idx) => {
-                                    const picked = selectedIdx === idx;
-                                    const revealed = selectedIdx !== null;
-                                    return (
-                                        <button
-                                            key={idx}
-                                            type="button"
-                                            disabled={revealed}
-                                            onClick={() => chooseOption(idx)}
-                                            className={cn(
-                                                'min-h-[44px] w-full rounded-lg border px-4 py-3 text-left text-sm transition-colors cursor-pointer',
-                                                !revealed && 'border-white/15 bg-white/8 text-white hover:bg-white/15',
-                                                revealed &&
-                                                    opt.correct &&
-                                                    'border-status-live bg-status-success-fill/25 font-semibold text-white',
-                                                revealed &&
-                                                    picked &&
-                                                    !opt.correct &&
-                                                    'border-status-danger-border bg-destructive/30 text-white',
-                                                revealed &&
-                                                    !picked &&
-                                                    !opt.correct &&
-                                                    'border-white/10 bg-white/5 text-flap-muted',
-                                            )}
-                                        >
-                                            {pick(opt.text_id, opt.text_en)}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-
-                            {selectedIdx !== null && (
-                                <div
-                                    role="status"
-                                    aria-live="polite"
-                                    className="motion-panel mt-4 flex flex-col justify-between gap-3 rounded-lg bg-white/10 p-4 sm:flex-row sm:items-center"
-                                >
-                                    <p className="text-xs leading-relaxed text-flap-text">
-                                        <strong>
-                                            {QUIZ_QUESTIONS[quizStep].options[selectedIdx].correct
-                                                ? t.languageHub.quizCorrect
-                                                : t.languageHub.quizWrong}
-                                        </strong>{' '}
-                                        {pick(QUIZ_QUESTIONS[quizStep].explain_id, QUIZ_QUESTIONS[quizStep].explain_en)}
-                                    </p>
-                                    <Button
-                                        type="button"
-                                        variant="amber"
-                                        size="sm"
-                                        onClick={nextQuestion}
-                                        className="shrink-0"
-                                    >
-                                        {quizStep + 1 === QUIZ_QUESTIONS.length ? t.languageHub.quizDone : t.common.next}
-                                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                    </Button>
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {quizStep === QUIZ_QUESTIONS.length && (
-                        <div
-                            role="status"
-                            aria-live="polite"
-                            className="motion-panel mt-6 flex flex-col justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center"
-                        >
-                            <div>
-                                <p className="text-sm text-flap-muted">{t.languageHub.quizDone}</p>
-                                <p className="font-mono text-3xl font-bold text-accent-amber tabular-nums">
-                                    {quizScore} / {QUIZ_QUESTIONS.length}
-                                </p>
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                                <Button type="button" variant="outline" size="sm" onClick={startQuiz}>
-                                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                                    {t.languageHub.quizRetry}
-                                </Button>
-                                <Button asChild variant="amber" size="sm">
-                                    <Link href="/missions/master-five-cross-culture-phrases">
-                                        {t.missions.openMission} (ACT-LANG-01)
-                                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                    </Link>
-                                </Button>
-                            </div>
-                        </div>
                     )}
                 </section>
             </div>
