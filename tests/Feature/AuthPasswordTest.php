@@ -54,6 +54,27 @@ class AuthPasswordTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
+    public function test_forgot_password_response_does_not_reveal_whether_email_exists(): void
+    {
+        Notification::fake();
+        $known = User::where('email', 'raka@acterra.demo')->firstOrFail();
+
+        $this->post('/forgot-password', ['email' => $known->email])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success');
+
+        $knownMessage = session('success');
+        Notification::assertSentTo($known, ResetPassword::class);
+
+        $this->post('/forgot-password', ['email' => 'nobody@acterra.demo'])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success');
+
+        $this->assertSame($knownMessage, session('success'));
+    }
+
     public function test_reset_password_updates_password_with_a_valid_token(): void
     {
         $user = User::where('email', 'raka@acterra.demo')->firstOrFail();

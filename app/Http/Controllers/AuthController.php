@@ -104,22 +104,15 @@ class AuthController extends Controller
         ]);
 
         $isEn = $request->session()->get('locale') === 'en';
-        $status = Password::sendResetLink($validated);
 
-        if ($status === Password::RESET_LINK_SENT) {
-            return back()->with(
-                'success',
-                $isEn
-                    ? 'If that email is registered, a password reset link has been sent.'
-                    : 'Jika email terdaftar, tautan reset kata sandi sudah dikirim.',
-            );
-        }
+        Password::sendResetLink($validated);
 
-        return back()->withErrors([
-            'email' => $isEn
-                ? 'We could not send a reset link to that email right now. Please wait a minute and try again.'
-                : 'Tautan reset tidak dapat dikirim ke email tersebut saat ini. Tunggu satu menit lalu coba lagi.',
-        ])->onlyInput('email');
+        return back()->with(
+            'success',
+            $isEn
+                ? 'If that email is registered, a password reset link has been sent.'
+                : 'Jika email terdaftar, tautan reset kata sandi sudah dikirim.',
+        );
     }
 
     public function showResetPassword(Request $request, string $token): Response
