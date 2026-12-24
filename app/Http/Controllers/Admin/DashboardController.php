@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Mission;
-use App\Models\PassportStamp;
 use App\Models\Submission;
 use App\Models\Team;
 use App\Models\User;
@@ -49,6 +48,7 @@ class DashboardController extends Controller
         $popularMissions = Mission::query()
             ->withCount(['participations', 'stamps'])
             ->orderByDesc('participations_count')
+            ->orderBy('id')
             ->take(6)
             ->get()
             ->map(fn (Mission $m) => [
@@ -61,6 +61,8 @@ class DashboardController extends Controller
                 'participations_count' => $m->participations_count,
                 'stamps_count' => $m->stamps_count,
             ]);
+
+        $topMission = $popularMissions->first();
 
         $allMissions = Mission::query()
             ->withCount('participations')
@@ -113,7 +115,9 @@ class DashboardController extends Controller
             'kpis' => [
                 'activeExplorers' => User::where('role', '!=', 'admin')->count(),
                 'pendingReviews' => $pendingSubmissions->count(),
-                'verifiedStamps' => PassportStamp::count(),
+                'topMissionTitleId' => $topMission['title_id'] ?? null,
+                'topMissionTitleEn' => $topMission['title_en'] ?? null,
+                'topMissionParticipations' => $topMission['participations_count'] ?? 0,
                 'fastestTeamName' => $fastestTeam?->name ?? '-',
                 'fastestTeamGrowth' => $fastestTeam?->pointsLast7Days() ?? 0,
             ],

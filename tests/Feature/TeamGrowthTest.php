@@ -80,12 +80,20 @@ class TeamGrowthTest extends TestCase
                 ->where('teams.3.slug', 'meridian-civic-lab')
                 ->where('teams.3.points_last_7d', 750));
 
+        $topMission = Mission::query()
+            ->withCount('participations')
+            ->orderByDesc('participations_count')
+            ->orderBy('id')
+            ->firstOrFail();
+
         $this->actingAs($admin)
             ->get('/admin')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/Dashboard')
                 ->where('kpis.fastestTeamName', 'Meridian Civic Lab')
-                ->where('kpis.fastestTeamGrowth', 750));
+                ->where('kpis.fastestTeamGrowth', 750)
+                ->where('kpis.topMissionTitleEn', $topMission->title_en)
+                ->where('kpis.topMissionParticipations', $topMission->participations_count));
     }
 }

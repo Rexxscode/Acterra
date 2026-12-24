@@ -35,7 +35,7 @@ const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 
 export default function MissionShow({ mission, participation }: MissionShowProps) {
     const { auth } = usePage<SharedProps>().props;
-    const { t, pick } = useT();
+    const { t, pick, locale } = useT();
     const isOnline = useOnlineStatus();
 
     const userId = auth.user?.id ?? 'guest';
@@ -154,6 +154,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
     const isApproved = participation?.status === 'approved';
     const isUnderReview = participation?.status === 'under_review';
     const isRevision = participation?.status === 'revision_requested';
+    const submissionHistory = participation?.submissions ?? [];
     const canSubmit = Boolean(auth.user && participation && !isApproved && !isUnderReview);
 
     const draftKey = `acterra_draft_u${userId}_${mission.slug}`;
@@ -716,6 +717,65 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 </p>
                             </div>
                         )}
+                    </section>
+                )}
+
+                {/* Full Submission History & Mentor Notes */}
+                {submissionHistory.length > 1 && (
+                    <section className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6">
+                        <h2 className="font-display text-base font-semibold text-brand-navy">
+                            {t.missions.submissionHistoryTitle}
+                        </h2>
+                        <ol className="mt-3 divide-y divide-border-hairline">
+                            {submissionHistory.map((entry) => {
+                                const statusLabel =
+                                    entry.status === 'approved'
+                                        ? t.statuses.approved
+                                        : entry.status === 'revision_requested'
+                                          ? t.statuses.revision_requested
+                                          : t.statuses.under_review;
+
+                                return (
+                                    <li key={entry.id} className="py-3 first:pt-0 last:pb-0">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <Badge
+                                                variant={
+                                                    entry.status === 'approved'
+                                                        ? 'success'
+                                                        : entry.status === 'revision_requested'
+                                                          ? 'danger'
+                                                          : 'amber'
+                                                }
+                                            >
+                                                {statusLabel}
+                                            </Badge>
+                                            {entry.created_at && (
+                                                <span className="font-mono text-xs text-ink-muted tabular-nums">
+                                                    {new Date(entry.created_at).toLocaleString(
+                                                        locale === 'en' ? 'en-GB' : 'id-ID',
+                                                        {
+                                                            day: '2-digit',
+                                                            month: 'short',
+                                                            year: 'numeric',
+                                                            hour: '2-digit',
+                                                            minute: '2-digit',
+                                                        },
+                                                    )}
+                                                </span>
+                                            )}
+                                        </div>
+                                        {entry.reviewer_feedback && (
+                                            <p className="mt-2 text-xs leading-relaxed text-ink-body">
+                                                <span className="font-medium text-brand-navy">
+                                                    {t.missions.mentorFeedbackTitle}:
+                                                </span>{' '}
+                                                {entry.reviewer_feedback}
+                                            </p>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ol>
                     </section>
                 )}
             </div>

@@ -42,7 +42,7 @@ class Participation extends Model
 
     public function submissions(): HasMany
     {
-        return $this->hasMany(Submission::class)->latest();
+        return $this->hasMany(Submission::class)->latest('id');
     }
 
     public function latestSubmission(): HasOne

@@ -375,5 +375,16 @@ class SubmissionEvidenceTest extends TestCase
                 ->where('verification_badge', 'verified_gold')
                 ->exists(),
         );
+
+        $this->actingAs($raka)
+            ->get("/missions/{$mission->slug}")
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Missions/Show')
+                ->has('participation.submissions', 2)
+                ->where('participation.submissions.0.id', $resubmitted->id)
+                ->where('participation.submissions.1.id', $pending->id)
+                ->where('participation.submissions.1.status', 'revision_requested')
+                ->where('participation.submissions.1.reviewer_feedback', 'Tambahkan jumlah buku dan dokumentasi foto kegiatan.'));
     }
 }

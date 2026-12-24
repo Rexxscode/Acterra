@@ -89,6 +89,7 @@ export interface Participation {
     started_at: string;
     completed_at: string | null;
     latest_submission?: SubmissionRecord | null;
+    submissions?: SubmissionRecord[];
 }
 
 export interface PassportStamp {

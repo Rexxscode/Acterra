@@ -32,7 +32,7 @@ class MissionController extends Controller
             'objective_en' => ['required', 'string', 'min:10', 'max:600'],
             'evidence_prompt_id' => ['required', 'string', 'min:10', 'max:400'],
             'evidence_prompt_en' => ['required', 'string', 'min:10', 'max:400'],
-            'steps' => ['required', 'array', 'min:2', 'max:4'],
+            'steps' => ['required', 'array', 'min:3', 'max:4'],
             'steps.*.text_id' => ['required', 'string', 'max:280'],
             'steps.*.text_en' => ['required', 'string', 'max:280'],
         ];

@@ -42,6 +42,10 @@ class AdminMissionManagementTest extends TestCase
                     'text_en' => 'Collect three examples of AI use in class.',
                 ],
                 [
+                    'text_id' => 'Rancang panduan satu halaman untuk teman sekelas.',
+                    'text_en' => 'Draft a one-page guide for classmates.',
+                ],
+                [
                     'text_id' => 'Tulis panduan satu halaman dan bagikan.',
                     'text_en' => 'Write a one-page guide and share it.',
                 ],
@@ -69,8 +73,8 @@ class AdminMissionManagementTest extends TestCase
             'Understand ethical AI risks and draft a clear classroom guide.',
             $mission->objective_en,
         );
-        $this->assertCount(2, $mission->steps);
-        $this->assertSame([1, 2], $mission->steps->pluck('step_order')->all());
+        $this->assertCount(3, $mission->steps);
+        $this->assertSame([1, 2, 3], $mission->steps->pluck('step_order')->all());
         $this->assertTrue(
             ActivityLog::where('action', 'mission.created')
                 ->where('subject_id', $mission->id)
@@ -242,6 +246,15 @@ class AdminMissionManagementTest extends TestCase
                 'steps.0.text_id',
                 'steps.0.text_en',
             ]);
+
+        $this->actingAs($admin)
+            ->post('/admin/missions', $this->missionPayload([
+                'steps' => [
+                    ['text_id' => 'Satu', 'text_en' => 'One'],
+                    ['text_id' => 'Dua', 'text_en' => 'Two'],
+                ],
+            ]))
+            ->assertSessionHasErrors('steps');
 
         $this->actingAs($admin)
             ->post('/admin/missions', $this->missionPayload([

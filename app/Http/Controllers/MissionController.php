@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Mission;
+use App\Models\Submission;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -97,7 +98,7 @@ class MissionController extends Controller
         $participation = $user
             ? $user->participations()
                 ->where('mission_id', $mission->id)
-                ->with('latestSubmission')
+                ->with(['latestSubmission', 'submissions'])
                 ->first()
             : null;
 
@@ -118,21 +119,35 @@ class MissionController extends Controller
                 'status' => $participation->status,
                 'started_at' => $participation->started_at?->toIso8601String(),
                 'completed_at' => $participation->completed_at?->toIso8601String(),
-                'latest_submission' => $participation->latestSubmission ? [
-                    'id' => $participation->latestSubmission->id,
-                    'reflection_text' => $participation->latestSubmission->reflection_text,
-                    'evidence_url' => $participation->latestSubmission->evidence_url,
-                    'attachment_path' => $participation->latestSubmission->attachment_path
-                        ? '/storage/'.$participation->latestSubmission->attachment_path
-                        : null,
-                    'attachment_mime' => $participation->latestSubmission->attachment_mime,
-                    'status' => $participation->latestSubmission->status,
-                    'reviewer_feedback' => $participation->latestSubmission->reviewer_feedback,
-                    'reviewed_at' => $participation->latestSubmission->reviewed_at?->toIso8601String(),
-                    'created_at' => $participation->latestSubmission->created_at?->toIso8601String(),
-                ] : null,
+                'latest_submission' => $participation->latestSubmission
+                    ? $this->serializeSubmission($participation->latestSubmission)
+                    : null,
+                'submissions' => $participation->submissions
+                    ->map(fn (Submission $submission) => $this->serializeSubmission($submission))
+                    ->values()
+                    ->all(),
             ] : null,
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serializeSubmission(Submission $submission): array
+    {
+        return [
+            'id' => $submission->id,
+            'reflection_text' => $submission->reflection_text,
+            'evidence_url' => $submission->evidence_url,
+            'attachment_path' => $submission->attachment_path
+                ? '/storage/'.$submission->attachment_path
+                : null,
+            'attachment_mime' => $submission->attachment_mime,
+            'status' => $submission->status,
+            'reviewer_feedback' => $submission->reviewer_feedback,
+            'reviewed_at' => $submission->reviewed_at?->toIso8601String(),
+            'created_at' => $submission->created_at?->toIso8601String(),
+        ];
     }
 
     /**

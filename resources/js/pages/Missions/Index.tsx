@@ -35,7 +35,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
             if (searchText !== filters.q) {
                 applyFilter({ q: searchText });
             }
-        }, 260);
+        }, 250);
         return () => clearTimeout(timer);
     }, [searchText]);
 

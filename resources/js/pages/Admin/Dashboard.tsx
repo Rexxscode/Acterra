@@ -101,6 +101,7 @@ function emptyMissionForm(): MissionFormData {
         steps: [
             { text_id: '', text_en: '' },
             { text_id: '', text_en: '' },
+            { text_id: '', text_en: '' },
         ],
     };
 }
@@ -109,7 +110,9 @@ interface AdminDashboardProps {
     kpis: {
         activeExplorers: number;
         pendingReviews: number;
-        verifiedStamps: number;
+        topMissionTitleId: string | null;
+        topMissionTitleEn: string | null;
+        topMissionParticipations: number;
         fastestTeamName: string;
         fastestTeamGrowth: number;
     };
@@ -270,14 +273,13 @@ export default function AdminDashboard({
             objective_en: mission.objective_en,
             evidence_prompt_id: mission.evidence_prompt_id,
             evidence_prompt_en: mission.evidence_prompt_en,
-            steps:
-                mission.steps.length >= 2
-                    ? mission.steps.map((step) => ({ text_id: step.text_id, text_en: step.text_en }))
-                    : [
-                          ...mission.steps.map((step) => ({ text_id: step.text_id, text_en: step.text_en })),
-                          { text_id: '', text_en: '' },
-                          { text_id: '', text_en: '' },
-                      ].slice(0, 2),
+            steps: [
+                ...mission.steps.map((step) => ({ text_id: step.text_id, text_en: step.text_en })),
+                ...Array.from({ length: Math.max(0, 3 - mission.steps.length) }, () => ({
+                    text_id: '',
+                    text_en: '',
+                })),
+            ].slice(0, 4),
         });
         missionForm.clearErrors();
         setCreateModalOpen(false);
@@ -305,7 +307,7 @@ export default function AdminDashboard({
     };
 
     const removeStep = (index: number) => {
-        if (missionForm.data.steps.length <= 2) {
+        if (missionForm.data.steps.length <= 3) {
             return;
         }
         missionForm.setData(
@@ -383,9 +385,14 @@ export default function AdminDashboard({
                     </div>
 
                     <div className="rounded-xl border border-border-hairline bg-surface-card p-5">
-                        <div className="text-xs text-ink-muted">{t.admin.kpiVerifiedStamps}</div>
-                        <div className="mt-2 font-mono text-3xl font-medium text-brand-navy tabular-nums">
-                            {kpis.verifiedStamps}
+                        <div className="text-xs text-ink-muted">{t.admin.kpiTopMission}</div>
+                        <div className="mt-2 truncate font-display text-lg font-semibold text-brand-navy">
+                            {kpis.topMissionTitleId || kpis.topMissionTitleEn
+                                ? pick(String(kpis.topMissionTitleId ?? ''), String(kpis.topMissionTitleEn ?? ''))
+                                : '-'}
+                        </div>
+                        <div className="mt-1 font-mono text-xs text-brand-blue tabular-nums">
+                            {kpis.topMissionParticipations} {t.admin.activeCountLabel}
                         </div>
                     </div>
 
@@ -1176,7 +1183,7 @@ export default function AdminDashboard({
                                             size="sm"
                                             variant="outline"
                                             aria-label={`${t.admin.removeStep} ${index + 1}`}
-                                            disabled={missionForm.data.steps.length <= 2}
+                                            disabled={missionForm.data.steps.length <= 3}
                                             onClick={() => removeStep(index)}
                                         >
                                             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
