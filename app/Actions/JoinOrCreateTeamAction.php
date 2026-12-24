@@ -17,7 +17,15 @@ class JoinOrCreateTeamAction
                 return $team;
             }
 
+            if ($user->team_id) {
+                $previousTeam = Team::find($user->team_id);
+                if ($previousTeam) {
+                    $this->detach($user, $previousTeam);
+                }
+            }
+
             $user->update(['team_id' => $team->id]);
+            $team->increment('total_points', $user->total_points);
 
             ActivityLog::create([
                 'actor_id' => $user->id,
@@ -43,7 +51,12 @@ class JoinOrCreateTeamAction
             }
 
             $previousTeamId = $user->team_id;
-            $teamName = Team::whereKey($previousTeamId)->value('name');
+            $previousTeam = Team::find($previousTeamId);
+            $teamName = $previousTeam?->name;
+
+            if ($previousTeam) {
+                $this->detach($user, $previousTeam);
+            }
 
             $user->update([
                 'team_id' => null,
@@ -66,6 +79,13 @@ class JoinOrCreateTeamAction
     public function create(User $user, string $name, string $descriptionId, string $descriptionEn): Team
     {
         return DB::transaction(function () use ($user, $name, $descriptionId, $descriptionEn): Team {
+            if ($user->team_id) {
+                $previousTeam = Team::find($user->team_id);
+                if ($previousTeam) {
+                    $this->detach($user, $previousTeam);
+                }
+            }
+
             $baseSlug = Str::slug($name) ?: 'squad';
             $slug = $baseSlug;
             $counter = 2;
@@ -101,5 +121,30 @@ class JoinOrCreateTeamAction
 
             return $team;
         });
+    }
+
+    private function detach(User $user, Team $team): void
+    {
+        $team->update([
+            'total_points' => max(0, $team->total_points - $user->total_points),
+        ]);
+
+        if ($team->leader_id === $user->id) {
+            $replacement = User::query()
+                ->where('team_id', $team->id)
+                ->whereKeyNot($user->id)
+                ->orderByDesc('total_points')
+                ->first();
+
+            $team->update(['leader_id' => $replacement?->id]);
+
+            if ($replacement && $replacement->role !== 'admin') {
+                $replacement->update(['role' => 'team_leader']);
+            }
+        }
+
+        if ($user->role === 'team_leader') {
+            $user->update(['role' => 'explorer']);
+        }
     }
 }

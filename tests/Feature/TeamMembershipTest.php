@@ -77,4 +77,51 @@ class TeamMembershipTest extends TestCase
         $this->assertNull($raka->team_id);
         $this->assertSame('explorer', $raka->role);
     }
+
+    public function test_switching_team_moves_points_and_reassigns_previous_team_leader(): void
+    {
+        $aiko = User::where('email', 'aiko@acterra.demo')->firstOrFail();
+        $chloe = User::where('email', 'chloe@acterra.demo')->firstOrFail();
+        $previousTeam = Team::where('slug', 'pacific-young-builders')->firstOrFail();
+        $newTeam = Team::where('slug', 'nusantara-bridges')->firstOrFail();
+
+        $this->actingAs($aiko)
+            ->post("/teams/{$newTeam->slug}/join")
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $aiko->refresh();
+        $previousTeam->refresh();
+        $newTeam->refresh();
+        $chloe->refresh();
+
+        $this->assertSame($newTeam->id, $aiko->team_id);
+        $this->assertSame(1900, $newTeam->total_points);
+        $this->assertSame(870, $previousTeam->total_points);
+        $this->assertSame($chloe->id, $previousTeam->leader_id);
+        $this->assertSame('team_leader', $chloe->role);
+        $this->assertSame('explorer', $aiko->role);
+    }
+
+    public function test_leader_leaving_reduces_team_points_and_promotes_highest_point_member(): void
+    {
+        $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        $farhan = User::where('email', 'farhan@acterra.demo')->firstOrFail();
+        $team = Team::where('slug', 'nusantara-bridges')->firstOrFail();
+
+        $this->actingAs($raka)
+            ->delete('/teams/leave')
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $team->refresh();
+        $raka->refresh();
+        $farhan->refresh();
+
+        $this->assertSame(1050, $team->total_points);
+        $this->assertSame($farhan->id, $team->leader_id);
+        $this->assertSame('team_leader', $farhan->role);
+        $this->assertSame('explorer', $raka->role);
+        $this->assertNull($raka->team_id);
+    }
 }
