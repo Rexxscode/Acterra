@@ -35,6 +35,15 @@ class SubmissionController extends Controller
             );
         }
 
+        if ($result['pending_review']) {
+            return back()->with(
+                'success',
+                $isEn
+                    ? 'Your previous evidence is still awaiting mentor review. No new submission was created.'
+                    : 'Bukti sebelumnya masih menunggu ulasan mentor. Tidak ada pengajuan baru yang dibuat.',
+            );
+        }
+
         if ($result['approved'] && $result['stamp']) {
             return back()
                 ->with('success', $isEn ? 'Mission completed! Your stamp has been issued.' : 'Misi selesai! Stempel baru tercetak di paspormu.')

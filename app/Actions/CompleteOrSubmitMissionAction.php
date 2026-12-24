@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 class CompleteOrSubmitMissionAction
 {
     /**
-     * @return array{approved: bool, stamp: PassportStamp|null, submission: Submission|null, already_completed: bool}
+     * @return array{approved: bool, stamp: PassportStamp|null, submission: Submission|null, already_completed: bool, pending_review: bool}
      */
     public function execute(
         User $user,
@@ -45,6 +45,7 @@ class CompleteOrSubmitMissionAction
                     'stamp' => $existingStamp,
                     'submission' => $participation->latestSubmission,
                     'already_completed' => true,
+                    'pending_review' => false,
                 ];
             }
 
@@ -54,6 +55,7 @@ class CompleteOrSubmitMissionAction
                     'stamp' => null,
                     'submission' => $participation->latestSubmission,
                     'already_completed' => true,
+                    'pending_review' => false,
                 ];
             }
 
@@ -69,6 +71,7 @@ class CompleteOrSubmitMissionAction
                         'stamp' => null,
                         'submission' => $pending,
                         'already_completed' => false,
+                        'pending_review' => true,
                     ];
                 }
             }
@@ -136,6 +139,7 @@ class CompleteOrSubmitMissionAction
                     'stamp' => $stamp,
                     'submission' => $submission,
                     'already_completed' => false,
+                    'pending_review' => false,
                 ];
             }
 
@@ -160,6 +164,7 @@ class CompleteOrSubmitMissionAction
                 'stamp' => null,
                 'submission' => $submission,
                 'already_completed' => false,
+                'pending_review' => false,
             ];
         });
     }

@@ -166,7 +166,11 @@ class SubmissionEvidenceTest extends TestCase
 
         $this->actingAs($raka)
             ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
-            ->assertRedirect();
+            ->assertRedirect()
+            ->assertSessionHas(
+                'success',
+                'Bukti sebelumnya masih menunggu ulasan mentor. Tidak ada pengajuan baru yang dibuat.',
+            );
 
         $this->assertSame(
             1,
