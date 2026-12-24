@@ -1,48 +1,40 @@
 # ACTERRA — Make Actions Matter
 
-**Global Student Impact Passport** built for the **Web Design and Development Competition — IDN International Festival 2026** (*"Young Innovators, Global Explorers"* — Technology · Language · Leadership).
+A Global Student Impact Passport built for the Web Design and Development Competition at IDN International Festival 2026 ("Young Innovators, Global Explorers" — Technology, Language, Leadership).
 
-> **Full Product Requirements & Architecture Contract:** see [`docs/PRD.md`](docs/PRD.md).
->
-> **Brand & logo guidelines ("The Terrace"):** see [`docs/brand.md`](docs/brand.md) — assets in `public/images/brand/`.
+- Product requirements and architecture contract: [docs/PRD.md](docs/PRD.md)
+- Brand and logo guidelines ("The Terrace"): [docs/brand.md](docs/brand.md), assets in `public/images/brand/`
 
----
+## Why ACTERRA exists
 
-## Why ACTERRA?
+Student clubs, social actions, and language exchanges usually vanish inside group chats, leaving nothing a school or scholarship committee can check. Points-and-badges apps have the opposite problem: they reward clicking, and new squads lose interest fast.
 
-Student clubs, social actions, and language exchanges often disappear inside group chats with no verifiable record. Meanwhile, shallow *Points–Badges–Leaderboard* apps can trigger click-farming and demotivate new squads.
+ACTERRA covers three gaps in one Laravel and Inertia application:
 
-**ACTERRA** solves three core student challenges in one cohesive web application:
-1. **Discovery Gap → Expedition Compass & Mission Catalog:** 12 curated bilingual missions across **Technology**, **Language**, and **Leadership** with search, pillar/difficulty/verification filters, duration estimates, and onboarding recommendations.
-2. **Cross-Cultural Friction → Full ID/EN Localization & Language Hub:** 18 interactive **Phrase & Culture Cards** with Web Speech API pronunciation, contextual **Culture Tips**, mastery tracking, and a 3-question cultural quiz.
-3. **Credibility Gap → Impact Over Points & Digital Passport:** **Dual-Track Verification** (instant standard stamps for practice missions, mentor-reviewed **Verified Gold Stamps** for impact missions), an interactive **Impact Passport** booklet with custom SVG ink stamps + MRZ strip + printable summary card, and a **Cross-School Teams Board** featuring both **Top Impact Points** and **Fastest Growing (7 Days)**.
-
----
+1. **Finding something worth doing.** Expedition Compass and the mission catalog list 12 bilingual missions across Technology, Language, and Leadership, with search, filters for pillar, difficulty, verification track, and duration, plus three starter recommendations after onboarding.
+2. **Working across cultures.** The interface and mission content ship in Indonesian and English. Language Hub has 18 Phrase & Culture Cards with Web Speech API pronunciation, culture notes, mastery tracking, and a three-question quiz.
+3. **Proving it happened.** Practice missions award an instant standard stamp. Impact missions go through mentor review and earn a Verified Gold Stamp. Both kinds land in the Impact Passport booklet as SVG ink stamps, with an MRZ strip and a printable summary card. The cross-school Teams board ranks squads by total impact points and by fastest growth over 7 days.
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Laravel 13 (PHP 8.3+), Modular Actions & Policies |
-| Bridge | Inertia.js v3 (`inertia-laravel ^3.8` & `@inertiajs/react ^3.12`) |
-| Frontend | React 19, TypeScript (strict), Tailwind CSS v4, Radix UI (`shadcn/ui` conventions), Lucide React |
-| Fonts | `Manrope`, `Inter`, `JetBrains Mono` (bundled via `laravel-vite-plugin` Bunny fonts) |
-| Database | PostgreSQL (Production) / SQLite (Local Development & Testing) |
-| Offline & A11y | Service Worker (`public/sw.js`), Web Manifest, `localStorage` auto-save drafts, WCAG 2.1 AA contrast & keyboard navigation |
-
----
+| Backend | Laravel 13 (PHP 8.3+), modular Actions and Policies |
+| Bridge | Inertia.js v3 (`inertia-laravel ^3.8` and `@inertiajs/react ^3.12`) |
+| Frontend | React 19, TypeScript (strict), Tailwind CSS v4, Radix UI (shadcn/ui conventions), Lucide React |
+| Fonts | `Manrope`, `Instrument Sans`, `JetBrains Mono` (bundled through `laravel-vite-plugin` Bunny fonts) |
+| Database | PostgreSQL (production) or SQLite (local development and testing) |
+| Offline and a11y | Service Worker (`public/sw.js`), Web Manifest, `localStorage` draft auto-save, WCAG 2.1 AA contrast, keyboard navigation |
 
 ## Quick Demo Accounts (1-Click Judge Switcher)
 
-Use the **Judge Demo Mode** floating button (bottom-right) or `/login` to test all roles instantly without registration:
+Use the **Judge Demo Mode** floating button (bottom-right) or `/login` to enter any role without registering:
 
 | Account | Email | Password | Role | Highlights |
 |---|---|---|---|---|
 | **Raka Pratama** (SMAN 3 Bandung, ID) | `raka@acterra.demo` | `acterra2026` | `team_leader` | 3 stamps (2 standard + 1 Gold), 1 pending submission, member of *Nusantara Bridges* |
 | **Aiko Tanaka** (Osaka Senior High, JP) | `aiko@acterra.demo` | `acterra2026` | `explorer` | English default UI, 3 stamps, 1 pending submission, member of *Pacific Young Builders* |
 | **Bu Sari Wijaya** (Coordinator, ID) | `mentor@acterra.demo` | `acterra2026` | `admin` | Access to `/admin` Mentor Tower with 3 pending evidence submissions ready to approve |
-
----
 
 ## Local Setup
 
@@ -57,11 +49,11 @@ cp .env.example .env
 php artisan key:generate
 php artisan storage:link
 
-# Local SQLite quick start (or configure DB_CONNECTION=pgsql in .env for PostgreSQL)
+# Local SQLite quick start (or set DB_CONNECTION=pgsql in .env for PostgreSQL)
 php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
 php artisan migrate:fresh --seed
 
-# Build assets & start servers
+# Build assets and start the server
 npm run build
 php artisan serve
 ```
@@ -71,11 +63,9 @@ php artisan serve
 ```bash
 npm run typecheck   # Strict TypeScript check
 npm run build       # Production Vite + Tailwind v4 bundle
-php artisan test    # Automated PHPUnit feature tests (RBAC, instant & review stamps, teams, language hub)
+php artisan test    # Feature tests: RBAC, instant and review stamps, teams, language hub
 php vendor/bin/pint --test
 ```
-
----
 
 ## Project Structure
 
@@ -96,7 +86,7 @@ Acterra/
 │   ├── components/              # ui/, passport/ (InkStamp, StampModal), missions/ (MissionTicketCard)
 │   ├── hooks/                   # useOnlineStatus, useOfflineDraft, useSpeech
 │   ├── i18n/                    # Full ID & EN dictionaries + useT()
-│   ├── layouts/                 # AppLayout (Desktop + 5-tab Mobile bottom nav + Offline banner + Demo switcher)
+│   ├── layouts/                 # AppLayout (desktop + 5-tab mobile bottom nav, offline banner, demo switcher)
 │   ├── pages/                   # Home, About, Auth/*, Onboarding, Missions/*, Passport, LanguageHub, Teams/*, Admin
 │   └── types/models.ts          # Shared TypeScript interfaces
 └── tests/Feature/               # End-to-end feature test suite
@@ -106,4 +96,4 @@ Acterra/
 
 ## AI Assistance Disclosure
 
-In accordance with the IDN International Festival 2026 guidelines, AI coding and strategy tools were used to assist with research synthesis, PRD structuring, boilerplate scaffolding, and code review. All architectural decisions, copy validation, testing, and final curation are reviewed and owned by the team.
+Under the IDN International Festival 2026 guidelines, AI coding and strategy tools helped with research synthesis, PRD structuring, boilerplate scaffolding, and code review. The team reviewed and owns every architectural decision, copy check, test result, and final curation.

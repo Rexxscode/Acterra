@@ -113,7 +113,7 @@ export const en: TranslationSchema = {
     about: {
         title: 'About ACTERRA',
         headline: 'Why we built a verified impact passport instead of a shallow points app',
-        intro: 'Meaningful student actions—from social initiatives to language clubs and tech prototypes—often vanish in chat threads with no credible record. ACTERRA documents both micro-actions and cross-border teamwork honestly.',
+        intro: 'Student actions, from social initiatives to language clubs and tech prototypes, often vanish in chat threads with no credible record. ACTERRA documents both micro-actions and cross-border teamwork.',
         principlesTitle: 'Five Product Principles',
         p1Title: 'Impact Over Points',
         p1Desc: 'Points are milestones, never a substitute for real contribution and reflection.',

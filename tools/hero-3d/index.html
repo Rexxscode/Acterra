@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ACTERRA — Hero 3D still life</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #f4f6fa;
+      }
+      #world {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      #error:not([hidden]) {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font: 16px system-ui, sans-serif;
+        color: #10264c;
+        background: #f4f6fa;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="world" aria-label="3D still life: navy impact passport, brass compass and expedition ticket on a light desk"></canvas>
+    <div id="error" hidden></div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

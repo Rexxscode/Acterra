@@ -74,7 +74,11 @@ class MissionController extends Controller
             'meta_json' => ['code' => $mission->code, 'title' => $mission->title_en],
         ]);
 
-        return back()->with('success', "Mission {$mission->code} published!");
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with('success', $isEn
+            ? "Mission {$mission->code} published!"
+            : "Misi {$mission->code} diterbitkan!");
     }
 
     public function toggleStatus(Request $request, Mission $mission): RedirectResponse
@@ -90,6 +94,9 @@ class MissionController extends Controller
             'meta_json' => ['code' => $mission->code, 'status' => $nextStatus],
         ]);
 
-        return back()->with('success', "{$mission->code} → {$nextStatus}");
+        $isEn = $request->session()->get('locale') === 'en';
+        $statusId = $nextStatus === 'published' ? 'diterbitkan' : 'diarsipkan';
+
+        return back()->with('success', $isEn ? "{$mission->code} → {$nextStatus}" : "{$mission->code} → {$statusId}");
     }
 }

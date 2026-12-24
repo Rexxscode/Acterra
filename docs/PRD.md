@@ -122,15 +122,15 @@ Arah visual mempertahankan identitas **ACTERRA**: bersih, terpercaya, dan elegan
 
 | Token | Hex | Rasio Kontras & Aturan Pemakaian Ketat |
 |---|---|---|
-| **Deep Navy** (`--brand-navy`) | `#10264C` | Heading utama, navbar/brand, teks di permukaan terang & di atas Amber (~14:1 di Cloud White — **AAA**). |
-| **Atlas Blue** (`--brand-blue`) | `#2864DB` | Tombol aksi utama (CTA), tautan, tab aktif (~5,2:1 di putih — **AA**). |
-| **Expedition Amber** (`--accent-amber`) | `#F2A93B` | **Hanya** latar badge, aksen stempel emas (*Verified Gold*), & elemen grafis. **Wajib** pakai teks `#10264C` di atasnya (~7,4:1 — **AAA**). **Dilarang** jadi teks di latar putih! |
-| **Cloud White** (`--surface-bg`) | `#F4F6FA` | Latar halaman utama; kartu memakai `#FFFFFF` + border `#E2E8F0`. |
-| **Impact Green (Text)** (`--status-success-text`) | `#127A5B` | Teks & badge status selesai/terverifikasi di latar putih (~5,2:1 — **AA**). |
-| **Impact Green (Fill)** (`--status-success-fill`) | `#168B68` | Ikon, progress bar, & tombol sukses dengan teks `#FFFFFF`. |
-| **Slate Ink** (`--text-body`) | `#263348` | Teks paragraf utama; teks sekunder memakai `#475569` (kontras ≥ 5,7:1). |
+| **Deep Navy** (`--brand-navy`) | `#10264C` | Heading utama, navbar/brand, teks di permukaan terang & di atas Amber (13,83:1 di Cloud White — **AAA**). |
+| **Atlas Blue** (`--brand-blue`) | `#2864DB` | Tombol aksi utama (CTA), tautan, tab aktif (5,34:1 di putih — **AA**; 4,93:1 di Cloud White). |
+| **Expedition Amber** (`--accent-amber`) | `#F2A93B` | **Hanya** latar badge, aksen stempel emas (*Verified Gold*), & elemen grafis. **Wajib** pakai teks `#10264C` di atasnya (7,49:1 — **AAA**). **Dilarang** jadi teks di latar putih (2,00:1)! |
+| **Cloud White** (`--surface-bg`) | `#F4F6FA` | Latar halaman utama; kartu memakai `#FFFFFF` + border `#E0E5EE`. |
+| **Impact Green (Text)** (`--status-success-text`) | `#157557` | Teks & badge status selesai/terverifikasi di latar putih (5,65:1 — **AA**). |
+| **Impact Green (Fill)** (`--status-success-fill`) | `#168362` | Ikon, progress bar, & tombol sukses dengan teks `#FFFFFF` (4,71:1 — **AA**). |
+| **Slate Ink** (`--text-body`) | `#374151` | Teks paragraf utama (10,31:1 di putih); teks muted memakai `#596375` (6,06:1 di putih — **AA**); heading `#111827` (`--ink-primary`). |
 
-- **Tipografi:** `Manrope` (heading, angka poin, tajuk paspor), `Inter` (body, form, tabel), dan `JetBrains Mono` (kode paspor `ACT-2026-0142` & tanggal stempel).
+- **Tipografi:** `Manrope` (heading, angka poin, tajuk paspor), `Instrument Sans` (body, form, tabel), dan `JetBrains Mono` (kode paspor `ACT-2026-0142` & tanggal stempel).
 - **Identitas 3 Pilar Misi:**
   - `Technology` → Atlas Blue (`#2864DB`) + ikon `Cpu`
   - `Language` → Deep Teal (`#0F766E`) + ikon `Languages`

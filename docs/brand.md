@@ -91,4 +91,4 @@ Varian tersedia: **navy**, **hitam** (`#000000`), **putih** (`#FFFFFF`, untuk la
 
 ### Tipografi UI
 - Heading & wordmark: **Manrope** (600 untuk wordmark).
-- Body: **Inter** · Kode paspor/MRZ: **JetBrains Mono**.
+- Body: **Instrument Sans** · Kode paspor/MRZ: **JetBrains Mono**.

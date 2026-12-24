@@ -108,16 +108,19 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
 
             {/* Scene Hero (unslop Pass 6 & 8: editorial passport scene + calm text space + rising split-flap bar) */}
             <section className="relative overflow-hidden border-b border-border-hairline bg-surface-bg">
-                {/* Desktop full-bleed background scene softly blended into #F5F7FA */}
+                {/* Desktop full-bleed background scene softly blended into #F4F6FA */}
                 <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
-                    <img
-                        src="/images/hero-expedition.jpg"
-                        alt=""
-                        width={1408}
-                        height={768}
-                        fetchPriority="high"
-                        className="animate-hero-scene h-full w-full object-cover object-[right_top] select-none"
-                    />
+                    <picture className="block h-full w-full">
+                        <source srcSet="/images/hero-expedition-3d.webp" type="image/webp" />
+                        <img
+                            src="/images/hero-expedition-3d.jpg"
+                            alt=""
+                            width={2816}
+                            height={1536}
+                            fetchPriority="high"
+                            className="animate-hero-scene h-full w-full object-cover object-[right_top] select-none"
+                        />
+                    </picture>
                     <div className="absolute inset-0 bg-gradient-to-r from-surface-bg via-surface-bg/85 via-55% to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-surface-bg to-transparent" />
                 </div>
@@ -173,14 +176,17 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
 
                     {/* Mobile editorial illustration stacked cleanly after actions */}
                     <div className="mt-8 overflow-hidden rounded-xl border border-border-hairline bg-surface-bg md:hidden">
-                        <img
-                            src="/images/hero-expedition.jpg"
-                            alt={heroAlt}
-                            width={1408}
-                            height={768}
-                            fetchPriority="high"
-                            className="h-44 w-full object-cover object-right"
-                        />
+                        <picture className="block">
+                            <source srcSet="/images/hero-expedition-3d.webp" type="image/webp" />
+                            <img
+                                src="/images/hero-expedition-3d.jpg"
+                                alt={heroAlt}
+                                width={2816}
+                                height={1536}
+                                fetchPriority="high"
+                                className="h-44 w-full object-cover object-right"
+                            />
+                        </picture>
                     </div>
                 </div>
             </section>
