@@ -10,7 +10,7 @@ diubah pada tahap persiapan ini**, dan tidak ada dependensi tool baru yang masuk
 | --- | --- | --- | --- |
 | `3dviz-pro-max` | terpasang + sudah dipakai | `tools/hero-3d/` | Bench 3D offline (Vite + three). Menghasilkan `public/images/hero-expedition-3d.{webp,jpg}` dan sudah di-wire di `Home.tsx` pada tugas sebelumnya. Tidak ada runtime 3D di bundel aplikasi. |
 | `cangjie-skill` v2.5.0 | terpasang bersih (paket rilis resmi) + siap | `tools/cangjie/`, `books/acterra-playbook/`, `dist/acterra-playbook/`, `.opencode/skills/acterra-playbook/` | Pipeline RIA-TV++ untuk `docs/PRD.md` + `docs/brand.md` sudah selesai; `doctor` PASS; validator 0 error. Tahap 4 masih parsial. |
-| `humanizer` v5.0.2 | terpasang, **persiapan saja** | `tools/humanizer/` | Panduan voice ID/EN + backlog review-only (`review-backlog.md`). Belum ada copy yang diubah. |
+| `humanizer` v5.0.2 | terpasang + backlog diterapkan | `tools/humanizer/` | Panduan voice ID/EN + backlog (`review-backlog.md`). Edit copy P2/P3 sudah diterapkan di `en.ts`, `id.ts`, dan `README.md`. |
 
 ## Aturan bench
 

@@ -91,7 +91,7 @@ flowchart LR
 | **Language Hub** | `/language-hub` | Publik & Login | **Phrase & Culture Deck**: 18 kartu ungkapan kolaborasi lintas budaya (ID ↔ EN), audio *Web Speech API*, *Culture Tip*, status penguasaan, dan Mini Quiz 3 soal. |
 | **Tentang ACTERRA** | `/about` | Publik | Latar belakang studi kasus, filosofi *Impact Over Points*, transparansi aturan poin & verifikasi, serta komitmen aksesibilitas WCAG. |
 | **Auth & Onboarding** | `/login`, `/register`, `/onboarding` | Tamu / Baru | Masuk/Daftar, tombol **Quick Demo Login**, dan wizard *Expedition Compass* 1 layar (Bahasa, Sekolah, Negara, Minat). |
-| **Dashboard Mentor** | `/admin`, `/admin/reviews`, `/admin/missions` | `admin` | 4 kartu KPI (penjelajah aktif, misi terpopuler, tim paling berkembang, antrean bukti), layar **Review Queue** (Approve / Request Revision), CRUD Misi dwibahasa, & Activity Logs. |
+| **Dashboard Mentor** | `/admin` (tab Ringkasan, Antrean Review, Kelola Misi) | `admin` | 4 kartu KPI (penjelajah aktif, misi terpopuler, tim paling berkembang, antrean bukti), layar **Review Queue** (Approve / Request Revision), CRUD Misi dwibahasa, & Activity Logs. |
 
 ---
 
@@ -160,7 +160,7 @@ Acterra/
 │   └── Policies/              # SubmissionPolicy, MissionPolicy, TeamPolicy
 ├── database/
 │   ├── migrations/            # Skema PostgreSQL ketat dengan foreign key & index
-│   └── seeders/               # DemoSeeder (3 akun demo, 15 explorer, 12 misi ID/EN, 18 kartu bahasa, 6 tim)
+│   └── seeders/               # MissionSeeder (12 misi), PhraseCardSeeder (18 kartu), CommunitySeeder (3 akun demo, 15 explorer, 6 tim)
 ├── resources/js/
 │   ├── types/                 # Kontrak TypeScript pusat (models.ts, inertia.d.ts) — SINGLE SOURCE OF TRUTH
 │   ├── i18n/                  # Kamus statis UI (id.ts, en.ts) + hook useT()
@@ -193,13 +193,14 @@ Seluruh operasi yang mengubah status misi, stempel, dan skor tim **wajib dijalan
 | Tabel | Kolom Utama | Constraint & Catatan |
 |---|---|---|
 | `users` | `id`, `name`, `email` (unique), `password`, `role` (`explorer`\|`team_leader`\|`admin`), `school_name`, `city`, `country_code` (`ID`,`JP`,`MY`,`SG`,`AU`), `explorer_code` (unique, mis. `ACT-2026-0041`), `locale` (`id`\|`en`), `interests_json` (jsonb), `team_id` (FK nullable), `total_points` (int default 0), `onboarding_completed_at` | Index pada `role`, `team_id`, `total_points`. |
-| `teams` | `id`, `name`, `slug` (unique), `description_id`, `description_en`, `leader_id` (FK `users`), `total_points` (int default 0), `points_last_7d` (int default 0), `created_at` | `points_last_7d` menggerakkan tab **Fastest Growing**. |
+| `teams` | `id`, `name`, `slug` (unique), `description_id`, `description_en`, `leader_id` (FK `users`), `total_points` (int default 0), `created_at` | Pertumbuhan 7 hari dihitung dari agregasi `passport_stamps.points_awarded` anggota tim dengan `awarded_at >= now() - 7 days`, bukan kolom counter. |
 | `missions` | `id`, `slug` (unique), `category` (`technology`\|`language`\|`leadership`), `difficulty` (`beginner`\|`intermediate`\|`advanced`), `estimated_minutes` (int), `points` (int), `verification_mode` (`instant`\|`admin_review`), `stamp_code`, `title_id`, `title_en`, `summary_id`, `summary_en`, `objective_id`, `objective_en`, `evidence_prompt_id`, `evidence_prompt_en`, `is_featured` (bool), `status` (`draft`\|`published`\|`archived`) | Index pada `category`, `difficulty`, `status`. Kolom dwibahasa `_id`/`_en` menjaga query tetap cepat tanpa join berlebih. |
 | `mission_steps` | `id`, `mission_id` (FK cascade), `step_order` (int), `text_id`, `text_en` | 3–4 langkah jelas per misi. |
 | `participations` | `id`, `user_id` (FK), `mission_id` (FK), `completed_step_ids` (jsonb default `[]`), `status` (`in_progress`\|`under_review`\|`approved`\|`revision_requested`), `started_at`, `completed_at` | **Unique `(user_id, mission_id)`** — mencegah klaim poin ganda. |
 | `submissions` | `id`, `participation_id` (FK), `reflection_text` (text), `evidence_url` (nullable), `attachment_path` (nullable), `attachment_mime` (nullable), `status` (`submitted`\|`approved`\|`revision_requested`), `reviewer_id` (FK `users` nullable), `reviewer_feedback` (text nullable), `reviewed_at` | Validasi server: MIME `image/jpeg,image/png,image/webp,application/pdf`, maks. 5 MB. |
 | `passport_stamps` | `id`, `user_id` (FK), `mission_id` (FK), `stamp_code`, `verification_badge` (`standard`\|`verified_gold`), `points_awarded` (int), `awarded_at` | **Unique `(user_id, mission_id)`**. Sumber kebenaran Paspor Saya. |
-| `phrase_cards` | `id`, `category` (`ice_breaker`\|`collaboration`\|`polite_feedback`\|`daily`), `phrase_id`, `phrase_en`, `pronunciation_hint`, `context_id`, `context_en`, `culture_tip_id`, `culture_tip_en` | 18 kartu terkurasi di `DemoSeeder`. |
+| `phrase_cards` | `id`, `category` (`ice_breaker`\|`collaboration`\|`polite_feedback`\|`daily`), `phrase_id`, `phrase_en`, `pronunciation_hint`, `context_id`, `context_en`, `culture_tip_id`, `culture_tip_en` | 18 kartu terkurasi di `PhraseCardSeeder`. |
+| `team_appreciations` | `id`, `team_id` (FK cascade), `sender_id` (FK), `recipient_id` (FK), `message` (string 240), `created_at` | **Unique `(team_id, sender_id, recipient_id)`** — satu co-sign per pasangan anggota per tim. |
 | `user_phrase_progress` | `id`, `user_id` (FK), `phrase_card_id` (FK), `mastered_at` | Unique `(user_id, phrase_card_id)`. |
 | `activity_logs` | `id`, `actor_id` (FK `users`), `action` (string), `subject_type`, `subject_id`, `meta_json` (jsonb), `created_at` | Audit trail aksi mentor & pencapaian utama. |
 
@@ -246,7 +247,7 @@ export interface SharedProps {
 |---|---|---|---|
 | `GET` | `/` | `HomeController@index` | Beranda + 3 misi unggulan + *Daily Phrase* + statistik dampak |
 | `POST` | `/locale` | `LocaleController@update` | Ganti bahasa `id` ↔ `en` (simpan di session & DB user) |
-| `POST` | `/demo-login/{key}` | `DemoAuthController@switch` | Quick Switch akun demo (`explorer_id`, `explorer_intl`, `admin`) |
+| `POST` | `/demo-login/{key}` | `DemoAuthController@switch` | Quick Switch akun demo (`explorer_id`, `explorer_intl`, `admin`); nonaktif (404) bila `config('demo.enabled')` false |
 | `GET` / `POST` | `/onboarding` | `OnboardingController` | Profil singkat + *Expedition Compass* |
 | `GET` | `/missions` | `MissionController@index` | Katalog misi + query `?q=&category=&difficulty=&max_time=&mode=` |
 | `GET` | `/missions/{slug}` | `MissionController@show` | Detail misi + langkah + progres + riwayat submission |
@@ -258,14 +259,19 @@ export interface SharedProps {
 | `POST` | `/language-hub/{card}/master` | `LanguageHubController@toggleMaster` | Tandai kartu dikuasai |
 | `GET` | `/teams` & `/teams/{slug}` | `TeamController@index` / `show` | Papan Tim (`Top Points` & `Fastest Growing`) + detail anggota |
 | `POST` | `/teams` & `POST /teams/{team}/join` | `TeamController@store` / `join` | Buat tim baru atau bergabung ke tim lintas sekolah |
+| `DELETE` | `/teams/leave` | `TeamController@leave` | Keluar dari tim saat ini |
+| `POST` | `/teams/{team}/appreciations` | `TeamAppreciationController@store` | Peer appreciation / co-sign antar anggota tim |
 | `GET` | `/about` | `AboutController@index` | Tentang ACTERRA, filosofi *Impact Over Points*, aturan poin & aksesibilitas |
-| `GET` | `/admin` | `Admin\DashboardController@index` | Dashboard Mentor/Koordinator (4 KPI + misi populer + tim berkembang + log) |
-| `GET` / `POST` | `/admin/reviews` & `/admin/reviews/{submission}` | `Admin\ReviewController` | Antrean review + aksi `approve` / `request_revision` |
-| `Resource` | `/admin/missions` | `Admin\MissionController` | CRUD misi dwibahasa oleh Mentor/Admin |
+| `GET` | `/admin` | `Admin\DashboardController@index` | Dashboard Mentor/Koordinator dengan tab Ringkasan, Antrean Review, dan Kelola Misi |
+| `POST` | `/admin/reviews/{submission}` | `Admin\ReviewController@review` | Aksi `approve` / `request_revision` atas bukti |
+| `POST` | `/admin/missions` | `Admin\MissionController@store` | Terbitkan misi dwibahasa baru |
+| `PATCH` | `/admin/missions/{mission}/toggle-status` | `Admin\MissionController@toggleStatus` | Terbitkan / arsipkan misi |
+
+> Quick Demo Switcher aktif di `local`/`testing` dan bisa dipaksa lewat `DEMO_MODE`; di `production` endpoint mengembalikan 404 secara default.
 
 ---
 
-## 10. Paket Data Seed Terkurasi (`DemoSeeder`)
+## 10. Paket Data Seed Terkurasi (`CommunitySeeder`)
 
 ### A. 12 Misi Orisinal (4 per Pilar)
 | # | Pilar | Judul Misi (ID / EN) | Kesulitan | Waktu | Jalur | Poin |
@@ -284,7 +290,7 @@ export interface SharedProps {
 | 12 | **Leadership** | Proyek Dampak Tim Lintas Sekolah / *Cross-School Team Impact Project* | Advanced | 60 min | `admin_review` | 300 |
 
 ### B. Data Seed Komunitas
-- **6 Tim Lintas Sekolah & Negara** (*Nusantara Bridges* [Bandung, Surabaya, Kuala Lumpur], *Pacific Young Builders* [Jakarta, Osaka, Singapore], *Archipelago Voices* [Yogyakarta, Makassar, Manila], *Meridian Civic Lab* [Bogor, Melbourne], *Lentera Digital* [Semarang, Penang], *Horizon Youth Collective* [Malang, Tokyo]) dengan variasi `total_points` vs `points_last_7d` agar tab **Fastest Growing** menampilkan urutan berbeda dan adil untuk tim baru.
+- **6 Tim Lintas Sekolah & Negara** (*Nusantara Bridges* [Bandung, Surabaya, Kuala Lumpur], *Pacific Young Builders* [Jakarta, Osaka, Singapore], *Archipelago Voices* [Yogyakarta, Makassar, Manila], *Meridian Civic Lab* [Bogor, Melbourne], *Lentera Digital* [Semarang, Penang], *Horizon Youth Collective* [Malang, Tokyo]) dengan stempel berstempel waktu (`passport_stamps.awarded_at`) dalam 7 hari terakhir sehingga tab **Fastest Growing** menampilkan urutan berbeda dari total poin dan adil untuk tim baru.
 - **3 Akun Demo + 15 Penjelajah Dummy** + **3 pengajuan bukti berstatus `under_review`** siap di-approve juri di Dashboard Mentor.
 - **18 Kartu Ungkapan & Budaya (*Phrase & Culture Deck*)** lengkap ID + EN + *Culture Tip*.
 
@@ -294,7 +300,7 @@ export interface SharedProps {
 
 | Hari | Tanggal | Target Utama FE & BE | Output Terukur |
 |---|---|---|---|
-| **1** | 20 Des | Konfirmasi hosting ke panitia · Setup TypeScript, shadcn/ui, Lucide, PostgreSQL · Migrasi, `models.ts`, & `DemoSeeder` | DB termigrasi + 12 misi, 6 tim, 18 kartu bahasa ter-seed |
+| **1** | 20 Des | Konfirmasi hosting ke panitia · Setup TypeScript, shadcn/ui, Lucide, PostgreSQL · Migrasi, `models.ts`, & `CommunitySeeder` | DB termigrasi + 12 misi, 6 tim, 18 kartu bahasa ter-seed |
 | **2** | 21 Des | Auth + Quick Demo Switcher + Onboarding Compass + `AppLayout` (Navbar ID/EN, Offline Banner, Demo Bar) + **Beranda** & **Tentang ACTERRA** | Layout responsif & alih bahasa ID/EN aktif global |
 | **3** | 22 Des | **Daftar Misi** (pencarian + filter lengkap + banner Compass) & **Detail Misi** (checklist tersimpan + auto-save draft offline + Form Bukti & Klaim Instan) | Alur 1–3 jalan mulus di desktop & mobile 360px |
 | **4** | 23 Des | **Paspor Saya** (*PassportBook* + stempel SVG unik + animasi cap tinta + kartu ringkasan portofolio) | **Hero UI (30%)** selesai dan memukau |

@@ -1,8 +1,31 @@
 # Backlog review-only — humanizer
 
-Status: **belum ada perubahan diterapkan.** Semua usulan di bawah menunggu lampu hijau
-operator. Nomor baris mengacu pada file saat review (24 Des 2026). Skill `humanizer`
-5.0.2; pola merujuk bab di `SKILL.md` (`1` = not X but Y, dst.).
+Status: **diterapkan 24 Des 2026 di branch `feat/audit-hardening`.** Semua usulan P2 dan
+P3 sudah masuk ke `resources/js/i18n/en.ts`, `resources/js/i18n/id.ts`, dan `README.md`
+dengan lampu hijau operator. Nomor baris mengacu pada file saat review awal (24 Des 2026).
+Skill `humanizer` 5.0.2; pola merujuk bab di `SKILL.md` (`1` = not X but Y, dst.).
+
+## Status penerapan
+
+| # | Status | Catatan |
+| --- | --- | --- |
+| 1 | diterapkan | `about.p4Desc` versi baru |
+| 2 | diterapkan | `about.p2Desc` EN tanpa `&`, "for momentum" dihapus |
+| 3 | diterapkan | `about.p5Desc` EN dirapikan ke standar kontras |
+| 4 | diterapkan | paritas EN/ID: klaim teknologi & bahasa disamakan |
+| 5 | diterapkan | `about.p1Desc` ID |
+| 6 | diterapkan | `about.p2Desc` ID kini menyebut syarat bukti |
+| 7 | diterapkan | `about.p5Desc` ID |
+| 8 | diterapkan | `teams.subtitle` EN + ID disamakan ke klaim terverifikasi mentor |
+| 9 | diterapkan | istilah dipilih: "Mentor & Coordinator Dashboard" |
+| 10 | diterapkan | `passport.tierLadderTitle` ID & EN |
+| 11 | dipertahankan | kontras produk `about.headline` sengaja tidak diubah |
+| 12 | diterapkan | `common.demoSwitchHint` → "full flow" |
+| 13 | diterapkan | `home.pillarsDesc` EN + ID tanpa "always/selalu" dan "newcomers" |
+| 14 | diterapkan | `onboarding.subtitle` EN |
+| 15 | diterapkan | `home.subheadline` ID: "menaklukkan" → "menjalankan" |
+| 16 | diterapkan | `admin.title` ID → "Dasbor Mentor & Koordinator" |
+| 17 | diterapkan | kalimat disclosure README dirapikan |
 
 Cakupan review awal: `resources/js/i18n/en.ts` (351 baris), `resources/js/i18n/id.ts`
 (351 baris), `README.md` (99 baris) dibaca penuh. `database/seeders/*.php` hanya

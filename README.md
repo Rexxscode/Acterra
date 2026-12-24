@@ -13,7 +13,7 @@ ACTERRA covers three gaps in one Laravel and Inertia application:
 
 1. **Finding something worth doing.** Expedition Compass and the mission catalog list 12 bilingual missions across Technology, Language, and Leadership, with search, filters for pillar, difficulty, verification track, and duration, plus three starter recommendations after onboarding.
 2. **Working across cultures.** The interface and mission content ship in Indonesian and English. Language Hub has 18 Phrase & Culture Cards with Web Speech API pronunciation, culture notes, mastery tracking, and a three-question quiz.
-3. **Proving it happened.** Practice missions award an instant standard stamp. Impact missions go through mentor review and earn a Verified Gold Stamp. Both kinds land in the Impact Passport booklet as SVG ink stamps, with an MRZ strip and a printable summary card. The cross-school Teams board ranks squads by total impact points and by fastest growth over 7 days.
+3. **Proving it happened.** Practice missions award an instant standard stamp. Impact missions go through mentor review and earn a Verified Gold Stamp. Both kinds land in the Impact Passport booklet as SVG ink stamps, with an MRZ strip and a printable summary card. The cross-school Teams board ranks squads by total impact points and by fastest growth over the last 7 days (computed from stamp award timestamps), and team pages include peer appreciation co-signs.
 
 ## Tech Stack
 
@@ -34,7 +34,9 @@ Use the **Judge Demo Mode** floating button (bottom-right) or `/login` to enter 
 |---|---|---|---|---|
 | **Raka Pratama** (SMAN 3 Bandung, ID) | `raka@acterra.demo` | `acterra2026` | `team_leader` | 3 stamps (2 standard + 1 Gold), 1 pending submission, member of *Nusantara Bridges* |
 | **Aiko Tanaka** (Osaka Senior High, JP) | `aiko@acterra.demo` | `acterra2026` | `explorer` | English default UI, 3 stamps, 1 pending submission, member of *Pacific Young Builders* |
-| **Bu Sari Wijaya** (Coordinator, ID) | `mentor@acterra.demo` | `acterra2026` | `admin` | Access to `/admin` Mentor Tower with 3 pending evidence submissions ready to approve |
+| **Bu Sari Wijaya** (Coordinator, ID) | `mentor@acterra.demo` | `acterra2026` | `admin` | Access to the `/admin` Mentor & Coordinator Dashboard with 3 pending evidence submissions ready to approve |
+
+The switcher is enabled by default outside production. Set `DEMO_MODE=false` to hide it and return 404 from the demo-login endpoint.
 
 ## Local Setup
 
@@ -96,4 +98,4 @@ Acterra/
 
 ## AI Assistance Disclosure
 
-Under the IDN International Festival 2026 guidelines, AI coding and strategy tools helped with research synthesis, PRD structuring, boilerplate scaffolding, and code review. The team reviewed and owns every architectural decision, copy check, test result, and final curation.
+Under the IDN International Festival 2026 guidelines, AI coding and strategy tools helped with research synthesis, PRD structuring, boilerplate scaffolding, and code review. The team reviewed the architecture, copy, tests, and final submission.

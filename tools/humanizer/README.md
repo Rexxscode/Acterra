@@ -1,8 +1,8 @@
 # humanizer — persiapan untuk copy ACTERRA
 
-Status: **siap dipakai, belum ada satu pun konten yang diubah.** Folder ini hanya
-menyimpan panduan adaptasi dan backlog review-only supaya saat operator bilang "gas",
-edit copy bisa langsung dikerjakan tanpa mengulang survei.
+Status: **siap dipakai; backlog P2/P3 sudah diterapkan 24 Des 2026** di branch
+`feat/audit-hardening` setelah lampu hijau operator. Folder ini menyimpan panduan
+adaptasi dan catatan keputusan supaya edit copy berikutnya tidak mengulang survei.
 
 ## Skill
 
@@ -47,9 +47,10 @@ copywriting murni harus memicu `humanizer`, bukan `acterra-playbook`.
 
 - **Sekarang (persiapan): review-only.** Temuan ada di `review-backlog.md`; file
   aplikasi tidak disentuh.
-- **Saat eksekusi nanti:** ikuti `SKILL.md` humanizer — baca file penuh dari disk,
-  edit hanya prosa, pertahankan kode/format/angka, lalu bandingkan `en.ts` ↔ `id.ts`
-  per key (kedua bahasa harus sepadan makna), dan jalankan `npm run typecheck`.
+- **Saat eksekusi:** ikuti `SKILL.md` humanizer - baca file penuh dari disk, edit hanya
+  prosa, pertahankan kode/format/angka, lalu bandingkan `en.ts` ↔ `id.ts` per key
+  (kedua bahasa harus sepadan makna), dan jalankan `npm run typecheck`. Backlog P2/P3
+  sudah diterapkan 24 Des 2026; lihat `review-backlog.md` bagian Status penerapan.
 
 ## Batas yang jujur
 
@@ -57,4 +58,5 @@ copywriting murni harus memicu `humanizer`, bukan `acterra-playbook`.
 - `MissionSeeder.php` dan `PhraseCardSeeder.php` hanya dipindai kata stok/tanda pola,
   belum dibaca baris per baris.
 - `docs/PRD.md` dan `docs/brand.md` belum direview untuk prosa; hanya dipindai kata kunci.
-- Tidak ada perubahan diterapkan, jadi tidak ada klaim "sudah dihumanize".
+- Tidak ada perubahan tersisa dari backlog review awal; klaim "sudah dihumanize"
+  dibatasi pada 17 item di `review-backlog.md`.
