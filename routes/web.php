@@ -79,6 +79,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::post('/reviews/{submission}', [AdminReviewController::class, 'review'])->name('reviews.decide');
     Route::post('/missions', [AdminMissionController::class, 'store'])->name('missions.store');
+    Route::patch('/missions/{mission}', [AdminMissionController::class, 'update'])->name('missions.update');
+    Route::delete('/missions/{mission}', [AdminMissionController::class, 'destroy'])->name('missions.destroy');
     Route::patch('/missions/{mission}/toggle-status', [AdminMissionController::class, 'toggleStatus'])
         ->name('missions.toggle');
 });

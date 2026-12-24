@@ -12,23 +12,35 @@ use Illuminate\Support\Str;
 
 class MissionController extends Controller
 {
-    public function store(Request $request): RedirectResponse
+    /**
+     * @return array<string, mixed>
+     */
+    private function rules(): array
     {
-        $validated = $request->validate([
+        return [
             'category' => ['required', 'in:technology,language,leadership'],
             'difficulty' => ['required', 'in:beginner,intermediate,advanced'],
             'estimated_minutes' => ['required', 'integer', 'min:5', 'max:240'],
             'points' => ['required', 'integer', 'min:50', 'max:1000'],
             'verification_mode' => ['required', 'in:instant,admin_review'],
+            'is_featured' => ['nullable', 'boolean'],
             'title_id' => ['required', 'string', 'min:5', 'max:160'],
             'title_en' => ['required', 'string', 'min:5', 'max:160'],
             'summary_id' => ['required', 'string', 'min:10', 'max:400'],
             'summary_en' => ['required', 'string', 'min:10', 'max:400'],
-            'step_1_id' => ['required', 'string', 'max:280'],
-            'step_1_en' => ['required', 'string', 'max:280'],
-            'step_2_id' => ['required', 'string', 'max:280'],
-            'step_2_en' => ['required', 'string', 'max:280'],
-        ]);
+            'objective_id' => ['required', 'string', 'min:10', 'max:600'],
+            'objective_en' => ['required', 'string', 'min:10', 'max:600'],
+            'evidence_prompt_id' => ['required', 'string', 'min:10', 'max:400'],
+            'evidence_prompt_en' => ['required', 'string', 'min:10', 'max:400'],
+            'steps' => ['required', 'array', 'min:2', 'max:4'],
+            'steps.*.text_id' => ['required', 'string', 'max:280'],
+            'steps.*.text_en' => ['required', 'string', 'max:280'],
+        ];
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate($this->rules());
 
         $mission = DB::transaction(function () use ($request, $validated): Mission {
             $prefix = strtoupper(substr($validated['category'], 0, 4));
@@ -78,17 +90,21 @@ class MissionController extends Controller
                 'title_en' => $validated['title_en'],
                 'summary_id' => $validated['summary_id'],
                 'summary_en' => $validated['summary_en'],
-                'objective_id' => $validated['summary_id'],
-                'objective_en' => $validated['summary_en'],
-                'evidence_prompt_id' => 'Tuliskan ringkasan hasil dan pelajaran utama dari aksi nyatamu.',
-                'evidence_prompt_en' => 'Write a brief summary of your results and main takeaway.',
+                'objective_id' => $validated['objective_id'],
+                'objective_en' => $validated['objective_en'],
+                'evidence_prompt_id' => $validated['evidence_prompt_id'],
+                'evidence_prompt_en' => $validated['evidence_prompt_en'],
+                'is_featured' => (bool) ($validated['is_featured'] ?? false),
                 'status' => 'published',
             ]);
 
-            $mission->steps()->createMany([
-                ['step_order' => 1, 'text_id' => $validated['step_1_id'], 'text_en' => $validated['step_1_en']],
-                ['step_order' => 2, 'text_id' => $validated['step_2_id'], 'text_en' => $validated['step_2_en']],
-            ]);
+            foreach (array_values($validated['steps']) as $index => $step) {
+                $mission->steps()->create([
+                    'step_order' => $index + 1,
+                    'text_id' => $step['text_id'],
+                    'text_en' => $step['text_en'],
+                ]);
+            }
 
             ActivityLog::create([
                 'actor_id' => $request->user()->id,
@@ -106,6 +122,85 @@ class MissionController extends Controller
         return back()->with('success', $isEn
             ? "Mission {$mission->code} published!"
             : "Misi {$mission->code} diterbitkan!");
+    }
+
+    public function update(Request $request, Mission $mission): RedirectResponse
+    {
+        $validated = $request->validate($this->rules());
+
+        DB::transaction(function () use ($request, $mission, $validated): void {
+            $mission->update([
+                'category' => $validated['category'],
+                'difficulty' => $validated['difficulty'],
+                'estimated_minutes' => $validated['estimated_minutes'],
+                'points' => $validated['points'],
+                'verification_mode' => $validated['verification_mode'],
+                'title_id' => $validated['title_id'],
+                'title_en' => $validated['title_en'],
+                'summary_id' => $validated['summary_id'],
+                'summary_en' => $validated['summary_en'],
+                'objective_id' => $validated['objective_id'],
+                'objective_en' => $validated['objective_en'],
+                'evidence_prompt_id' => $validated['evidence_prompt_id'],
+                'evidence_prompt_en' => $validated['evidence_prompt_en'],
+                'is_featured' => (bool) ($validated['is_featured'] ?? false),
+            ]);
+
+            $steps = array_values($validated['steps']);
+            foreach ($steps as $index => $step) {
+                $mission->steps()->updateOrCreate(
+                    ['step_order' => $index + 1],
+                    ['text_id' => $step['text_id'], 'text_en' => $step['text_en']],
+                );
+            }
+            $mission->steps()->where('step_order', '>', count($steps))->delete();
+
+            ActivityLog::create([
+                'actor_id' => $request->user()->id,
+                'action' => 'mission.updated',
+                'subject_type' => Mission::class,
+                'subject_id' => $mission->id,
+                'meta_json' => ['code' => $mission->code, 'title' => $mission->title_en],
+            ]);
+        });
+
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with('success', $isEn
+            ? "Mission {$mission->code} updated!"
+            : "Misi {$mission->code} diperbarui!");
+    }
+
+    public function destroy(Request $request, Mission $mission): RedirectResponse
+    {
+        $isEn = $request->session()->get('locale') === 'en';
+
+        if ($mission->participations()->exists()) {
+            return back()->with(
+                'error',
+                $isEn
+                    ? "{$mission->code} already has explorer history. Archive it instead of deleting."
+                    : "{$mission->code} sudah punya riwayat penjelajah. Arsipkan saja, jangan dihapus.",
+            );
+        }
+
+        $code = $mission->code;
+
+        DB::transaction(function () use ($request, $mission, $code): void {
+            ActivityLog::create([
+                'actor_id' => $request->user()->id,
+                'action' => 'mission.deleted',
+                'subject_type' => Mission::class,
+                'subject_id' => $mission->id,
+                'meta_json' => ['code' => $code],
+            ]);
+
+            $mission->delete();
+        });
+
+        return back()->with('success', $isEn
+            ? "Mission {$code} deleted."
+            : "Misi {$code} dihapus.");
     }
 
     public function toggleStatus(Request $request, Mission $mission): RedirectResponse

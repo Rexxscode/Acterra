@@ -64,6 +64,7 @@ class DashboardController extends Controller
 
         $allMissions = Mission::query()
             ->withCount('participations')
+            ->with(['steps' => fn ($q) => $q->orderBy('step_order')])
             ->orderByDesc('id')
             ->get()
             ->map(fn (Mission $m) => [
@@ -75,8 +76,22 @@ class DashboardController extends Controller
                 'estimated_minutes' => $m->estimated_minutes,
                 'points' => $m->points,
                 'verification_mode' => $m->verification_mode,
+                'stamp_code' => $m->stamp_code,
+                'is_featured' => $m->is_featured,
                 'title_id' => $m->title_id,
                 'title_en' => $m->title_en,
+                'summary_id' => $m->summary_id,
+                'summary_en' => $m->summary_en,
+                'objective_id' => $m->objective_id,
+                'objective_en' => $m->objective_en,
+                'evidence_prompt_id' => $m->evidence_prompt_id,
+                'evidence_prompt_en' => $m->evidence_prompt_en,
+                'steps' => $m->steps->map(fn ($step) => [
+                    'id' => $step->id,
+                    'step_order' => $step->step_order,
+                    'text_id' => $step->text_id,
+                    'text_en' => $step->text_en,
+                ])->values(),
                 'status' => $m->status,
                 'participations_count' => $m->participations_count,
             ]);

@@ -1,5 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { CheckCircle2, ExternalLink, Plus, RotateCcw } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -33,6 +33,13 @@ interface PendingSubmission {
     };
 }
 
+interface AdminMissionStep {
+    id: number;
+    step_order: number;
+    text_id: string;
+    text_en: string;
+}
+
 interface AdminMissionRow {
     id: number;
     code: string;
@@ -42,10 +49,60 @@ interface AdminMissionRow {
     estimated_minutes: number;
     points: number;
     verification_mode: VerificationMode;
+    stamp_code: string;
+    is_featured: boolean;
     title_id: string;
     title_en: string;
+    summary_id: string;
+    summary_en: string;
+    objective_id: string;
+    objective_en: string;
+    evidence_prompt_id: string;
+    evidence_prompt_en: string;
+    steps: AdminMissionStep[];
     status: 'draft' | 'published' | 'archived';
     participations_count: number;
+}
+
+interface MissionFormData {
+    category: MissionCategory;
+    difficulty: MissionDifficulty;
+    estimated_minutes: number;
+    points: number;
+    verification_mode: VerificationMode;
+    is_featured: boolean;
+    title_id: string;
+    title_en: string;
+    summary_id: string;
+    summary_en: string;
+    objective_id: string;
+    objective_en: string;
+    evidence_prompt_id: string;
+    evidence_prompt_en: string;
+    steps: Array<{ text_id: string; text_en: string }>;
+}
+
+function emptyMissionForm(): MissionFormData {
+    return {
+        category: 'technology',
+        difficulty: 'beginner',
+        estimated_minutes: 20,
+        points: 100,
+        verification_mode: 'instant',
+        is_featured: false,
+        title_id: '',
+        title_en: '',
+        summary_id: '',
+        summary_en: '',
+        objective_id: '',
+        objective_en: '',
+        evidence_prompt_id: '',
+        evidence_prompt_en: '',
+        steps: [
+            { text_id: '', text_en: '' },
+            { text_id: '', text_en: '' },
+        ],
+    };
 }
 
 interface AdminDashboardProps {
@@ -119,6 +176,14 @@ export default function AdminDashboard({
                 `Menerbitkan misi baru (${meta.code ?? ''})`,
                 `Published new mission (${meta.code ?? ''})`,
             ],
+            'mission.updated': [
+                `Memperbarui misi (${meta.code ?? ''})`,
+                `Updated mission (${meta.code ?? ''})`,
+            ],
+            'mission.deleted': [
+                `Menghapus misi (${meta.code ?? ''})`,
+                `Deleted mission (${meta.code ?? ''})`,
+            ],
             'mission.status_changed': [
                 `Mengubah status misi (${meta.code ?? ''}): ${localizedStatus}`,
                 `Updated mission (${meta.code ?? ''}): ${localizedStatus}`,
@@ -140,25 +205,14 @@ export default function AdminDashboard({
     );
     const [feedbackById, setFeedbackById] = useState<Record<number, string>>({});
     const [createModalOpen, setCreateModalOpen] = useState(false);
+    const [editingMission, setEditingMission] = useState<AdminMissionRow | null>(null);
     const [confirmApproveSub, setConfirmApproveSub] = useState<PendingSubmission | null>(null);
     const [confirmToggleMission, setConfirmToggleMission] = useState<AdminMissionRow | null>(null);
+    const [confirmDeleteMission, setConfirmDeleteMission] = useState<AdminMissionRow | null>(null);
     const [busyKey, setBusyKey] = useState<string | null>(null);
 
-    const missionForm = useForm({
-        category: 'technology' as MissionCategory,
-        difficulty: 'beginner' as MissionDifficulty,
-        estimated_minutes: 20,
-        points: 100,
-        verification_mode: 'instant' as VerificationMode,
-        title_id: '',
-        title_en: '',
-        summary_id: '',
-        summary_en: '',
-        step_1_id: '',
-        step_1_en: '',
-        step_2_id: '',
-        step_2_en: '',
-    });
+    const missionForm = useForm<MissionFormData>(emptyMissionForm());
+    const stepErrors = missionForm.errors as Record<string, string | undefined>;
 
     const decide = (submissionId: number, decision: 'approve' | 'request_revision') => {
         setBusyKey(`${decision}-${submissionId}`);
@@ -193,12 +247,98 @@ export default function AdminDashboard({
         );
     };
 
-    const submitNewMission = (e: FormEvent) => {
+    const openCreateMission = () => {
+        missionForm.setData(emptyMissionForm());
+        missionForm.clearErrors();
+        setEditingMission(null);
+        setCreateModalOpen(true);
+    };
+
+    const openEditMission = (mission: AdminMissionRow) => {
+        missionForm.setData({
+            category: mission.category,
+            difficulty: mission.difficulty,
+            estimated_minutes: mission.estimated_minutes,
+            points: mission.points,
+            verification_mode: mission.verification_mode,
+            is_featured: mission.is_featured,
+            title_id: mission.title_id,
+            title_en: mission.title_en,
+            summary_id: mission.summary_id,
+            summary_en: mission.summary_en,
+            objective_id: mission.objective_id,
+            objective_en: mission.objective_en,
+            evidence_prompt_id: mission.evidence_prompt_id,
+            evidence_prompt_en: mission.evidence_prompt_en,
+            steps:
+                mission.steps.length >= 2
+                    ? mission.steps.map((step) => ({ text_id: step.text_id, text_en: step.text_en }))
+                    : [
+                          ...mission.steps.map((step) => ({ text_id: step.text_id, text_en: step.text_en })),
+                          { text_id: '', text_en: '' },
+                          { text_id: '', text_en: '' },
+                      ].slice(0, 2),
+        });
+        missionForm.clearErrors();
+        setCreateModalOpen(false);
+        setEditingMission(mission);
+    };
+
+    const closeMissionModal = () => {
+        setCreateModalOpen(false);
+        setEditingMission(null);
+        missionForm.clearErrors();
+    };
+
+    const updateStep = (index: number, field: 'text_id' | 'text_en', value: string) => {
+        missionForm.setData(
+            'steps',
+            missionForm.data.steps.map((step, i) => (i === index ? { ...step, [field]: value } : step)),
+        );
+    };
+
+    const addStep = () => {
+        if (missionForm.data.steps.length >= 4) {
+            return;
+        }
+        missionForm.setData('steps', [...missionForm.data.steps, { text_id: '', text_en: '' }]);
+    };
+
+    const removeStep = (index: number) => {
+        if (missionForm.data.steps.length <= 2) {
+            return;
+        }
+        missionForm.setData(
+            'steps',
+            missionForm.data.steps.filter((_, i) => i !== index),
+        );
+    };
+
+    const submitMission = (e: FormEvent) => {
         e.preventDefault();
-        missionForm.post('/admin/missions', {
+        const options = {
+            preserveScroll: true,
             onSuccess: () => {
                 setCreateModalOpen(false);
+                setEditingMission(null);
                 missionForm.reset();
+            },
+        };
+
+        if (editingMission) {
+            missionForm.patch(`/admin/missions/${editingMission.id}`, options);
+        } else {
+            missionForm.post('/admin/missions', options);
+        }
+    };
+
+    const executeDeleteMission = (mission: AdminMissionRow) => {
+        setBusyKey(`delete-${mission.id}`);
+        router.delete(`/admin/missions/${mission.id}`, {
+            preserveScroll: true,
+            onFinish: () => {
+                setBusyKey(null);
+                setConfirmDeleteMission(null);
             },
         });
     };
@@ -215,7 +355,7 @@ export default function AdminDashboard({
                         </h1>
                         <p className="mt-2 text-sm text-ink-muted">{t.admin.subtitle}</p>
                     </div>
-                    <Button type="button" variant="primary" size="sm" onClick={() => setCreateModalOpen(true)}>
+                    <Button type="button" variant="primary" size="sm" onClick={openCreateMission}>
                         <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         {t.admin.createMissionBtn}
                     </Button>
@@ -537,21 +677,41 @@ export default function AdminDashboard({
                                     <p className="mt-1.5 font-display text-sm font-bold text-brand-navy">
                                         {pick(m.title_id, m.title_en)}
                                     </p>
-                                    <div className="mt-3 flex items-center justify-between gap-2">
+                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                                         <CategoryBadge category={m.category} />
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            disabled={busyKey === `toggle-${m.id}`}
-                                            onClick={() => setConfirmToggleMission(m)}
-                                        >
-                                            {busyKey === `toggle-${m.id}`
-                                                ? t.common.processing
-                                                : m.status === 'published'
-                                                  ? t.admin.actionArchive
-                                                  : t.admin.actionPublish}
-                                        </Button>
+                                        <div className="flex items-center gap-1.5">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={busyKey !== null}
+                                                onClick={() => openEditMission(m)}
+                                            >
+                                                {t.admin.actionEdit}
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={busyKey !== null}
+                                                onClick={() => setConfirmDeleteMission(m)}
+                                            >
+                                                {t.admin.actionDelete}
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={busyKey === `toggle-${m.id}`}
+                                                onClick={() => setConfirmToggleMission(m)}
+                                            >
+                                                {busyKey === `toggle-${m.id}`
+                                                    ? t.common.processing
+                                                    : m.status === 'published'
+                                                      ? t.admin.actionArchive
+                                                      : t.admin.actionPublish}
+                                            </Button>
+                                        </div>
                                     </div>
                                 </li>
                             ))}
@@ -587,19 +747,39 @@ export default function AdminDashboard({
                                                 </Badge>
                                             </td>
                                             <td className="py-3 pl-3 text-right">
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="outline"
-                                                    disabled={busyKey === `toggle-${m.id}`}
-                                                    onClick={() => setConfirmToggleMission(m)}
-                                                >
-                                                    {busyKey === `toggle-${m.id}`
-                                                        ? t.common.processing
-                                                        : m.status === 'published'
-                                                          ? t.admin.actionArchive
-                                                          : t.admin.actionPublish}
-                                                </Button>
+                                                <div className="flex items-center justify-end gap-1.5">
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        variant="outline"
+                                                        disabled={busyKey !== null}
+                                                        onClick={() => openEditMission(m)}
+                                                    >
+                                                        {t.admin.actionEdit}
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        variant="outline"
+                                                        disabled={busyKey !== null}
+                                                        onClick={() => setConfirmDeleteMission(m)}
+                                                    >
+                                                        {t.admin.actionDelete}
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        variant="outline"
+                                                        disabled={busyKey === `toggle-${m.id}`}
+                                                        onClick={() => setConfirmToggleMission(m)}
+                                                    >
+                                                        {busyKey === `toggle-${m.id}`
+                                                            ? t.common.processing
+                                                            : m.status === 'published'
+                                                              ? t.admin.actionArchive
+                                                              : t.admin.actionPublish}
+                                                    </Button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}
@@ -694,14 +874,54 @@ export default function AdminDashboard({
                 )}
             </Modal>
 
-            {/* Create New Bilingual Mission Modal — Fully Labeled, Grouped, Accessible & Error-Aware */}
+            {/* Confirm Delete Mission Modal */}
             <Modal
-                open={createModalOpen}
-                onOpenChange={setCreateModalOpen}
-                title={t.admin.createMissionBtn}
+                open={Boolean(confirmDeleteMission)}
+                onOpenChange={(open) => {
+                    if (!open) setConfirmDeleteMission(null);
+                }}
+                title={t.admin.confirmDeleteTitle}
+                description={t.admin.confirmDeleteDesc}
+            >
+                {confirmDeleteMission && (
+                    <div className="space-y-4">
+                        <p className="text-sm font-semibold text-brand-navy">
+                            {confirmDeleteMission.code} —{' '}
+                            {pick(confirmDeleteMission.title_id, confirmDeleteMission.title_en)}
+                        </p>
+                        <div className="flex justify-end gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setConfirmDeleteMission(null)}
+                            >
+                                {t.common.cancel}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="primary"
+                                size="sm"
+                                disabled={busyKey !== null}
+                                onClick={() => executeDeleteMission(confirmDeleteMission)}
+                            >
+                                {busyKey ? t.common.processing : t.admin.actionDelete}
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </Modal>
+
+            {/* Create / Edit Bilingual Mission Modal — Fully Labeled, Grouped, Accessible & Error-Aware */}
+            <Modal
+                open={createModalOpen || editingMission !== null}
+                onOpenChange={(open) => {
+                    if (!open) closeMissionModal();
+                }}
+                title={editingMission ? t.admin.editMissionBtn : t.admin.createMissionBtn}
                 className="max-w-xl"
             >
-                <form onSubmit={submitNewMission} className="space-y-5">
+                <form onSubmit={submitMission} className="space-y-5">
                     <fieldset className="space-y-3">
                         <legend className="font-display text-sm font-medium text-brand-navy">
                             {t.admin.sectionSettings}
@@ -824,6 +1044,16 @@ export default function AdminDashboard({
                                 )}
                             </div>
                         </div>
+
+                        <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold text-brand-navy">
+                            <input
+                                type="checkbox"
+                                checked={missionForm.data.is_featured}
+                                onChange={(e) => missionForm.setData('is_featured', e.target.checked)}
+                                className="h-4 w-4 rounded border-input accent-brand-blue"
+                            />
+                            {t.admin.labelFeatured}
+                        </label>
                     </fieldset>
 
                     <fieldset className="space-y-3 border-t border-border-hairline pt-4">
@@ -868,51 +1098,102 @@ export default function AdminDashboard({
                                 </p>
                             )}
                         </div>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                            <div>
-                                <label
-                                    htmlFor="mission_step_1_id"
-                                    className="block text-xs font-semibold text-brand-navy"
+                        <div>
+                            <label htmlFor="mission_objective_id" className="block text-xs font-semibold text-brand-navy">
+                                {t.admin.labelObjectiveId}
+                            </label>
+                            <textarea
+                                id="mission_objective_id"
+                                rows={2}
+                                required
+                                aria-invalid={Boolean(missionForm.errors.objective_id)}
+                                value={missionForm.data.objective_id}
+                                onChange={(e) => missionForm.setData('objective_id', e.target.value)}
+                                className="mt-1 w-full rounded-lg border border-input bg-surface-card px-3 py-2 text-sm"
+                            />
+                            {missionForm.errors.objective_id && (
+                                <p role="alert" className="mt-1 text-xs text-destructive">
+                                    {missionForm.errors.objective_id}
+                                </p>
+                            )}
+                        </div>
+                        <div>
+                            <label
+                                htmlFor="mission_evidence_prompt_id"
+                                className="block text-xs font-semibold text-brand-navy"
+                            >
+                                {t.admin.labelEvidencePromptId}
+                            </label>
+                            <input
+                                id="mission_evidence_prompt_id"
+                                type="text"
+                                required
+                                aria-invalid={Boolean(missionForm.errors.evidence_prompt_id)}
+                                value={missionForm.data.evidence_prompt_id}
+                                onChange={(e) => missionForm.setData('evidence_prompt_id', e.target.value)}
+                                className="mt-1 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 text-sm"
+                            />
+                            {missionForm.errors.evidence_prompt_id && (
+                                <p role="alert" className="mt-1 text-xs text-destructive">
+                                    {missionForm.errors.evidence_prompt_id}
+                                </p>
+                            )}
+                        </div>
+                        <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-brand-navy">{t.admin.stepsLegend}</span>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={missionForm.data.steps.length >= 4}
+                                    onClick={addStep}
                                 >
-                                    {t.admin.labelStep1Id}
-                                </label>
-                                <input
-                                    id="mission_step_1_id"
-                                    type="text"
-                                    required
-                                    aria-invalid={Boolean(missionForm.errors.step_1_id)}
-                                    value={missionForm.data.step_1_id}
-                                    onChange={(e) => missionForm.setData('step_1_id', e.target.value)}
-                                    className="mt-1 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 text-sm"
-                                />
-                                {missionForm.errors.step_1_id && (
-                                    <p role="alert" className="mt-1 text-xs text-destructive">
-                                        {missionForm.errors.step_1_id}
-                                    </p>
-                                )}
+                                    <Plus className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                                    {t.admin.addStep}
+                                </Button>
                             </div>
-                            <div>
-                                <label
-                                    htmlFor="mission_step_2_id"
-                                    className="block text-xs font-semibold text-brand-navy"
-                                >
-                                    {t.admin.labelStep2Id}
-                                </label>
-                                <input
-                                    id="mission_step_2_id"
-                                    type="text"
-                                    required
-                                    aria-invalid={Boolean(missionForm.errors.step_2_id)}
-                                    value={missionForm.data.step_2_id}
-                                    onChange={(e) => missionForm.setData('step_2_id', e.target.value)}
-                                    className="mt-1 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 text-sm"
-                                />
-                                {missionForm.errors.step_2_id && (
-                                    <p role="alert" className="mt-1 text-xs text-destructive">
-                                        {missionForm.errors.step_2_id}
-                                    </p>
-                                )}
-                            </div>
+                            {missionForm.data.steps.map((step, index) => (
+                                <div key={`step-id-${index}`}>
+                                    <label
+                                        htmlFor={`mission_step_${index}_id`}
+                                        className="block text-xs font-semibold text-brand-navy"
+                                    >
+                                        {`${t.admin.stepWord} ${index + 1} (ID)`}
+                                    </label>
+                                    <div className="mt-1 flex gap-2">
+                                        <input
+                                            id={`mission_step_${index}_id`}
+                                            type="text"
+                                            required
+                                            aria-invalid={Boolean(stepErrors[`steps.${index}.text_id`])}
+                                            value={step.text_id}
+                                            onChange={(e) => updateStep(index, 'text_id', e.target.value)}
+                                            className="min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 text-sm"
+                                        />
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            aria-label={`${t.admin.removeStep} ${index + 1}`}
+                                            disabled={missionForm.data.steps.length <= 2}
+                                            onClick={() => removeStep(index)}
+                                        >
+                                            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                                        </Button>
+                                    </div>
+                                    {stepErrors[`steps.${index}.text_id`] && (
+                                        <p role="alert" className="mt-1 text-xs text-destructive">
+                                            {stepErrors[`steps.${index}.text_id`]}
+                                        </p>
+                                    )}
+                                </div>
+                            ))}
+                            {missionForm.errors.steps && (
+                                <p role="alert" className="mt-1 text-xs text-destructive">
+                                    {missionForm.errors.steps}
+                                </p>
+                            )}
                         </div>
                     </fieldset>
 
@@ -958,56 +1239,77 @@ export default function AdminDashboard({
                                 </p>
                             )}
                         </div>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                            <div>
-                                <label
-                                    htmlFor="mission_step_1_en"
-                                    className="block text-xs font-semibold text-brand-navy"
-                                >
-                                    {t.admin.labelStep1En}
-                                </label>
-                                <input
-                                    id="mission_step_1_en"
-                                    type="text"
-                                    required
-                                    aria-invalid={Boolean(missionForm.errors.step_1_en)}
-                                    value={missionForm.data.step_1_en}
-                                    onChange={(e) => missionForm.setData('step_1_en', e.target.value)}
-                                    className="mt-1 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 text-sm"
-                                />
-                                {missionForm.errors.step_1_en && (
-                                    <p role="alert" className="mt-1 text-xs text-destructive">
-                                        {missionForm.errors.step_1_en}
-                                    </p>
-                                )}
-                            </div>
-                            <div>
-                                <label
-                                    htmlFor="mission_step_2_en"
-                                    className="block text-xs font-semibold text-brand-navy"
-                                >
-                                    {t.admin.labelStep2En}
-                                </label>
-                                <input
-                                    id="mission_step_2_en"
-                                    type="text"
-                                    required
-                                    aria-invalid={Boolean(missionForm.errors.step_2_en)}
-                                    value={missionForm.data.step_2_en}
-                                    onChange={(e) => missionForm.setData('step_2_en', e.target.value)}
-                                    className="mt-1 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 text-sm"
-                                />
-                                {missionForm.errors.step_2_en && (
-                                    <p role="alert" className="mt-1 text-xs text-destructive">
-                                        {missionForm.errors.step_2_en}
-                                    </p>
-                                )}
-                            </div>
+                        <div>
+                            <label htmlFor="mission_objective_en" className="block text-xs font-semibold text-brand-navy">
+                                {t.admin.labelObjectiveEn}
+                            </label>
+                            <textarea
+                                id="mission_objective_en"
+                                rows={2}
+                                required
+                                aria-invalid={Boolean(missionForm.errors.objective_en)}
+                                value={missionForm.data.objective_en}
+                                onChange={(e) => missionForm.setData('objective_en', e.target.value)}
+                                className="mt-1 w-full rounded-lg border border-input bg-surface-card px-3 py-2 text-sm"
+                            />
+                            {missionForm.errors.objective_en && (
+                                <p role="alert" className="mt-1 text-xs text-destructive">
+                                    {missionForm.errors.objective_en}
+                                </p>
+                            )}
+                        </div>
+                        <div>
+                            <label
+                                htmlFor="mission_evidence_prompt_en"
+                                className="block text-xs font-semibold text-brand-navy"
+                            >
+                                {t.admin.labelEvidencePromptEn}
+                            </label>
+                            <input
+                                id="mission_evidence_prompt_en"
+                                type="text"
+                                required
+                                aria-invalid={Boolean(missionForm.errors.evidence_prompt_en)}
+                                value={missionForm.data.evidence_prompt_en}
+                                onChange={(e) => missionForm.setData('evidence_prompt_en', e.target.value)}
+                                className="mt-1 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 text-sm"
+                            />
+                            {missionForm.errors.evidence_prompt_en && (
+                                <p role="alert" className="mt-1 text-xs text-destructive">
+                                    {missionForm.errors.evidence_prompt_en}
+                                </p>
+                            )}
+                        </div>
+                        <div className="space-y-2">
+                            {missionForm.data.steps.map((step, index) => (
+                                <div key={`step-en-${index}`}>
+                                    <label
+                                        htmlFor={`mission_step_${index}_en`}
+                                        className="block text-xs font-semibold text-brand-navy"
+                                    >
+                                        {`${t.admin.stepWord} ${index + 1} (EN)`}
+                                    </label>
+                                    <input
+                                        id={`mission_step_${index}_en`}
+                                        type="text"
+                                        required
+                                        aria-invalid={Boolean(stepErrors[`steps.${index}.text_en`])}
+                                        value={step.text_en}
+                                        onChange={(e) => updateStep(index, 'text_en', e.target.value)}
+                                        className="mt-1 min-h-[44px] w-full rounded-lg border border-input bg-surface-card px-3 text-sm"
+                                    />
+                                    {stepErrors[`steps.${index}.text_en`] && (
+                                        <p role="alert" className="mt-1 text-xs text-destructive">
+                                            {stepErrors[`steps.${index}.text_en`]}
+                                        </p>
+                                    )}
+                                </div>
+                            ))}
                         </div>
                     </fieldset>
 
                     <div className="flex justify-end gap-2 border-t border-border-hairline pt-4">
-                        <Button type="button" variant="outline" size="sm" onClick={() => setCreateModalOpen(false)}>
+                        <Button type="button" variant="outline" size="sm" onClick={closeMissionModal}>
                             {t.common.cancel}
                         </Button>
                         <Button type="submit" variant="primary" size="sm" disabled={missionForm.processing}>
