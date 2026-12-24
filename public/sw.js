@@ -1,5 +1,5 @@
-const CACHE_NAME = 'acterra-shell-v2';
-const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/language-hub', '/missions'];
+const CACHE_NAME = 'acterra-shell-v3';
+const SHELL_ASSETS = ['/manifest.webmanifest'];
 const PUBLIC_CACHEABLE_PATHS = new Set(['/', '/missions', '/language-hub', '/teams', '/about']);
 
 self.addEventListener('install', (event) => {
@@ -37,11 +37,17 @@ self.addEventListener('fetch', (event) => {
         request.destination === 'font' ||
         request.destination === 'image';
 
-    // Network-first strategy: cache static assets and public pages only (never authenticated HTML)
+    // Network-first strategy: cache static assets and guest public pages only.
+    // Authenticated responses carry Cache-Control: no-store plus X-Acterra-Private: 1,
+    // so per-user Inertia props never land in the shared cache.
     event.respondWith(
         fetch(request)
             .then((response) => {
-                if (response.ok && (isStaticAsset || isPublicNavigate)) {
+                const cacheControl = (response.headers.get('cache-control') || '').toLowerCase();
+                const isPrivate =
+                    response.headers.get('x-acterra-private') === '1' || cacheControl.includes('no-store');
+
+                if (response.ok && !isPrivate && (isStaticAsset || isPublicNavigate)) {
                     const copy = response.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
                 }
