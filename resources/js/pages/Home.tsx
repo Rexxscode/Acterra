@@ -31,7 +31,7 @@ interface HomeProps {
 
 export default function Home({ stats, pillarCounts, featuredMissions, dailyPhrase }: HomeProps) {
     const { auth, demo_accounts } = usePage<SharedProps>().props;
-    const { t, locale, pick } = useT();
+    const { t, pick } = useT();
     const { speak, speakingKey, isSupported } = useSpeech();
     const [startingDemo, setStartingDemo] = useState(false);
 
@@ -86,11 +86,6 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
         { step: '05', title: t.home.step5Title, desc: t.home.step5Desc },
     ];
 
-    const heroAlt =
-        locale === 'en'
-            ? 'Open deep navy student expedition passport with a matte brass compass and perforated paper boarding ticket on a calm desk'
-            : 'Paspor ekspedisi pelajar berwarna biru tua terbuka di samping kompas kuningan matte dan tiket kertas perforasi di meja terang';
-
     const handleQuickDemo = () => {
         if (demo_accounts.length === 0) return;
         setStartingDemo(true);
@@ -109,9 +104,9 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
 
             {/* Scene Hero (unslop Pass 6 & 8: editorial passport scene + calm text space + rising split-flap bar) */}
             <section className="relative overflow-hidden border-b border-border-hairline bg-surface-bg">
-                {/* Desktop full-bleed background scene softly blended into #F4F6FA */}
-                <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
-                    <picture className="block h-full w-full">
+                {/* Full-bleed background scene softly blended into #F4F6FA */}
+                <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                    <picture className="absolute inset-y-0 right-0 block h-full w-[80%] sm:w-[72%] md:inset-0 md:w-full">
                         <source srcSet="/images/hero-expedition-3d.webp" type="image/webp" />
                         <img
                             src="/images/hero-expedition-3d.jpg"
@@ -119,11 +114,12 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                             width={2816}
                             height={1536}
                             fetchPriority="high"
-                            className="animate-hero-scene h-full w-full object-cover object-[right_top] select-none"
+                            className="animate-hero-scene h-full w-full object-cover object-right select-none md:object-[right_top]"
                         />
                     </picture>
-                    <div className="absolute inset-0 bg-gradient-to-r from-surface-bg via-surface-bg/85 via-55% to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-surface-bg to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-surface-bg via-surface-bg/90 to-surface-bg/50 md:hidden" />
+                    <div className="absolute inset-0 hidden bg-gradient-to-r from-surface-bg via-surface-bg/85 via-55% to-transparent md:block" />
+                    <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-bg to-transparent md:h-32" />
                 </div>
 
                 <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-24">
@@ -177,20 +173,6 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                         </div>
                     </div>
 
-                    {/* Mobile editorial illustration stacked cleanly after actions */}
-                    <div className="mt-8 overflow-hidden rounded-xl border border-border-hairline bg-surface-bg md:hidden">
-                        <picture className="block">
-                            <source srcSet="/images/hero-expedition-3d.webp" type="image/webp" />
-                            <img
-                                src="/images/hero-expedition-3d.jpg"
-                                alt={heroAlt}
-                                width={2816}
-                                height={1536}
-                                fetchPriority="high"
-                                className="h-44 w-full object-cover object-right"
-                            />
-                        </picture>
-                    </div>
                 </div>
             </section>
 
@@ -235,33 +217,36 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                         <p className="mt-3 text-sm leading-6 text-ink-muted sm:text-base">{t.home.pillarsDesc}</p>
                     </div>
 
-                    <div className="divide-y divide-border-hairline overflow-hidden rounded-xl border border-border-hairline bg-surface-card lg:col-span-8">
+                    <div className="lg:col-span-8">
                         {pillars.map((pillar) => {
                             const Icon = pillar.icon;
                             return (
                                 <Link
                                     key={pillar.key}
                                     href={pillar.href}
-                                    className="group flex flex-col justify-between gap-4 p-5 transition-colors duration-150 hover:bg-surface-bg/70 sm:flex-row sm:items-center sm:p-6"
+                                    className="group flex flex-col justify-between gap-4 border-b border-border-hairline py-6 first:pt-0 sm:flex-row sm:items-center"
                                 >
-                                    <div className="flex items-start gap-3">
-                                        <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-brand-navy">
+                                    <div className="flex items-start gap-4">
+                                        <span className="mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-brand-navy">
                                             <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                         </span>
                                         <div>
-                                            <div className="flex flex-wrap items-center gap-2">
+                                            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                                                <span className="font-mono text-[11px] tracking-[0.08em] text-ink-muted">
+                                                    {pillar.routeCode}
+                                                </span>
                                                 <span
-                                                    className={`h-2 w-2 shrink-0 rounded-full ${pillar.dotClass}`}
+                                                    className={`h-2 w-2 shrink-0 self-center rounded-full ${pillar.dotClass}`}
                                                     aria-hidden="true"
                                                 />
-                                                <h3 className="font-display text-base font-semibold text-brand-navy group-hover:text-brand-blue">
+                                                <h3 className="font-display text-lg font-semibold text-brand-navy group-hover:text-brand-blue">
                                                     {pillar.title}
                                                 </h3>
                                                 <span className="font-mono text-xs text-ink-muted tabular-nums">
                                                     {pillar.count} {t.home.missionsCountSuffix}
                                                 </span>
                                             </div>
-                                            <p className="mt-1.5 max-w-lg text-sm leading-6 text-ink-muted">
+                                            <p className="mt-2 max-w-lg text-sm leading-6 text-ink-muted">
                                                 {pillar.desc}
                                             </p>
                                         </div>

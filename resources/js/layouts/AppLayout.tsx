@@ -171,7 +171,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     const isErrorFlash = Boolean(flash.error && !flash.success);
 
     return (
-        <div className="flex min-h-screen flex-col bg-surface-bg text-ink-body">
+        <div className="flex min-h-dvh flex-col bg-surface-bg text-ink-body">
             <a
                 href="#main-content"
                 className="no-print sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand-navy focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
@@ -399,7 +399,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     <div
                                         role="dialog"
                                         aria-label={t.nav.accountMenuLabel}
-                                        className="motion-popover fixed inset-x-4 top-16 z-50 rounded-2xl bg-surface-card p-3 text-ink-body shadow-[0_8px_24px_rgba(16,38,76,0.12)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-64"
+                                        className="motion-popover fixed inset-x-4 top-16 z-50 rounded-2xl bg-surface-card p-3 text-ink-body shadow-[0_8px_24px_rgba(16,38,76,0.12)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-3 sm:w-64"
                                     >
                                         <div className="border-b border-border-hairline px-2 pb-3">
                                             <p className="font-display text-sm font-semibold text-brand-navy">
@@ -556,7 +556,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             {/* Mobile Fixed 5-Tab Bottom Navigation (56px = 4px grid) */}
             <nav
                 aria-label={t.nav.mobileNavLabel}
-                className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border-hairline bg-surface-card lg:hidden"
+                className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border-hairline bg-surface-card pb-[env(safe-area-inset-bottom)] lg:hidden"
             >
                 {mobileTabs.map((item) => {
                     const Icon = item.icon;

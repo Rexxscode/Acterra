@@ -70,6 +70,7 @@ export function InkStamp({
     return (
         <div
             role="img"
+            data-stamp-animate={animate ? 'true' : undefined}
             className={cn(
                 'relative inline-flex select-none items-center justify-center rounded-full border-2 border-dashed',
                 theme.ring,

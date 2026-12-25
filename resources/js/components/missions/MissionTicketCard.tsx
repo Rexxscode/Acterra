@@ -1,8 +1,11 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { ArrowRight, CheckCircle2, Clock, ShieldCheck, Zap } from 'lucide-react';
+import { type MouseEvent, useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { CategoryBadge } from '@/components/ui/CategoryBadge';
 import { useT } from '@/i18n/useT';
+import { markMissionTicketArrival } from '@/lib/missionTransition';
+import { playPaperTearSound } from '@/lib/paperTear';
 import { cn } from '@/lib/utils';
 import type { Mission } from '@/types/models';
 
@@ -36,6 +39,62 @@ function TicketBarcode({ seed }: { seed: string }) {
 
 export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicketCardProps) {
     const { t, pick } = useT();
+    const [tearing, setTearing] = useState(false);
+    const navigationTimer = useRef<number | null>(null);
+    const bodyRef = useRef<HTMLDivElement | null>(null);
+    const stubRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (navigationTimer.current !== null) {
+                window.clearTimeout(navigationTimer.current);
+            }
+        };
+    }, []);
+
+    const missionHref = `/missions/${mission.slug}`;
+
+    const handleOpenMission = (event: MouseEvent<Element>) => {
+        if (tearing) {
+            event.preventDefault();
+            return;
+        }
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+
+        setTearing(true);
+        playPaperTearSound();
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) {
+            navigationTimer.current = window.setTimeout(() => router.visit(missionHref), 140);
+            return;
+        }
+
+        // Name the torn left piece so the browser morphs it straight into the mission header card,
+        // and give the detached stub its own layer so it keeps flying while the catalog fades.
+        const body = bodyRef.current;
+        if (body) {
+            body.style.viewTransitionName = 'mission-ticket-body';
+            body.querySelectorAll<HTMLElement>('[data-mission-title]').forEach((el) => {
+                el.style.viewTransitionName = 'mission-title-morph';
+            });
+            body.querySelectorAll<HTMLElement>('[data-mission-summary]').forEach((el) => {
+                el.style.viewTransitionName = 'mission-summary-morph';
+            });
+        }
+        if (stubRef.current) {
+            stubRef.current.style.viewTransitionName = 'mission-ticket-stub';
+        }
+
+        markMissionTicketArrival();
+
+        // Let the stub lift off the perforation, then start the page transition.
+        navigationTimer.current = window.setTimeout(
+            () => router.visit(missionHref, { viewTransition: true }),
+            360,
+        );
+    };
 
     const title = pick(mission.title_id, mission.title_en);
     const summary = pick(mission.summary_id, mission.summary_en);
@@ -64,9 +123,12 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
               : t.missions.openMission;
 
     return (
-        <article className="group relative flex flex-col overflow-hidden rounded-xl border border-border-hairline bg-surface-card transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-brand-blue/50 focus-within:border-brand-blue md:flex-row">
+        <article
+            data-tearing={tearing ? 'true' : 'false'}
+            className="ticket-card group relative flex flex-col overflow-hidden rounded-xl border border-border-hairline transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-brand-blue/50 focus-within:border-brand-blue md:flex-row"
+        >
             {/* Main ticket body */}
-            <div className="flex flex-1 flex-col justify-between p-5">
+            <div ref={bodyRef} className="ticket-body flex flex-1 flex-col justify-between bg-surface-card p-5">
                 <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
@@ -76,15 +138,15 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
                         {statusBadge}
                     </div>
 
-                    <Heading className="mt-3 font-display text-lg leading-snug font-semibold text-brand-navy">
-                        <Link
-                            href={`/missions/${mission.slug}`}
-                            className="after:absolute after:inset-0 hover:text-brand-blue focus-visible:outline-none"
-                        >
-                            {title}
-                        </Link>
+                    <Heading
+                        data-mission-title
+                        className="mt-3 font-display text-lg leading-snug font-semibold text-brand-navy"
+                    >
+                        {title}
                     </Heading>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">{summary}</p>
+                    <p data-mission-summary className="mt-2 text-sm leading-relaxed text-ink-muted">
+                        {summary}
+                    </p>
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted">
@@ -112,7 +174,10 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
             </div>
 
             {/* Perforated boarding-pass stub (signature detail) */}
-            <div className="relative flex items-center justify-between gap-4 border-t border-dashed border-border-hairline bg-surface-bg/60 px-5 py-4 transition-colors duration-150 group-hover:border-brand-blue/40 md:w-52 md:shrink-0 md:flex-col md:items-stretch md:justify-between md:border-t-0 md:border-l md:p-5">
+            <div
+                ref={stubRef}
+                className="ticket-stub relative flex items-center justify-between gap-4 border-t border-dashed border-border-hairline bg-surface-bg/60 px-5 py-4 transition-colors duration-150 group-hover:border-brand-blue/40 md:w-52 md:shrink-0 md:flex-col md:items-stretch md:justify-between md:border-t-0 md:border-l md:p-5"
+            >
                 {/* Mobile horizontal semicircular perforation notches */}
                 <span
                     aria-hidden="true"
@@ -144,13 +209,15 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
                     </div>
                 </div>
 
-                <span
-                    aria-hidden="true"
+                <Link
+                    href={missionHref}
+                    onClick={handleOpenMission}
+                    aria-busy={tearing}
                     className={cn(
-                        'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 md:w-full',
+                        'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue md:min-h-9 md:w-full',
                         status === 'approved'
-                            ? 'border border-border-hairline bg-surface-card text-brand-navy group-hover:bg-secondary'
-                            : 'bg-brand-blue text-white group-hover:bg-brand-blue-hover',
+                            ? 'border border-border-hairline bg-surface-card text-brand-navy hover:bg-secondary'
+                            : 'bg-brand-blue text-white hover:bg-brand-blue-hover',
                     )}
                 >
                     {ctaLabel}
@@ -159,7 +226,7 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
                         strokeWidth={1.5}
                         aria-hidden="true"
                     />
-                </span>
+                </Link>
             </div>
         </article>
     );
