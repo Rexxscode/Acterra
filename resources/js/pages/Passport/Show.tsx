@@ -97,7 +97,7 @@ export default function PassportShow({
             <Head title={t.passport.title} />
 
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-                <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <header data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                             {t.passport.title}
@@ -117,6 +117,8 @@ export default function PassportShow({
 
                 {/* Open Impact Passport Spread (Signature Moment) */}
                 <section
+                    data-aos="fade-up"
+                    data-aos-delay="60"
                     aria-label={t.passport.bookletLabel}
                     className="mt-6 grid overflow-hidden rounded-2xl border border-brand-navy/15 bg-surface-card lg:grid-cols-12"
                 >
@@ -327,7 +329,10 @@ export default function PassportShow({
 
                         {/* First-Time Starter Launchpad */}
                         {stamps.length === 0 && (
-                            <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl bg-brand-navy p-5 text-white sm:flex-row sm:items-center">
+                            <div
+                                data-aos="fade-up"
+                                className="mt-5 flex flex-col justify-between gap-4 rounded-xl bg-brand-navy p-5 text-white sm:flex-row sm:items-center"
+                            >
                                 <div>
                                     <p className="inline-flex items-center gap-2 font-display text-sm font-medium text-accent-amber">
                                         <BrandSymbol className="h-4 w-4" />
@@ -361,6 +366,8 @@ export default function PassportShow({
                                         <button
                                             key={slot.id}
                                             type="button"
+                                            data-aos="zoom-in"
+                                            data-aos-delay={Math.min((idx % 6) * 40, 160)}
                                             onClick={() => setSelectedStamp(earned)}
                                             className="group flex flex-col items-center justify-between bg-surface-card px-3 py-5 text-center transition-colors duration-150 hover:bg-info-soft/45 cursor-pointer"
                                         >
@@ -386,6 +393,8 @@ export default function PassportShow({
                                     <Link
                                         key={slot.id}
                                         href={`/missions/${slot.slug}`}
+                                        data-aos="zoom-in"
+                                        data-aos-delay={Math.min((idx % 6) * 40, 160)}
                                         className="flex flex-col items-center justify-between bg-surface-card/90 px-3 py-5 text-center transition-colors duration-150 hover:bg-surface-card"
                                     >
                                         <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full border border-dashed border-ink-muted/45 px-2 text-ink-muted">
@@ -406,16 +415,21 @@ export default function PassportShow({
                 </section>
 
                 {/* Chronological Expedition Activity Log */}
-                <section className="mt-8 rounded-xl border border-border-hairline bg-surface-card p-6">
+                <section
+                    data-aos="fade-up"
+                    className="mt-8 rounded-xl border border-border-hairline bg-surface-card p-6"
+                >
                     <h2 className="font-display text-lg font-semibold text-brand-navy">{t.passport.timelineTitle}</h2>
 
                     {timeline.length === 0 ? (
                         <p className="mt-3 text-sm text-ink-muted">{t.passport.noTimeline}</p>
                     ) : (
                         <ol className="mt-4 divide-y divide-border-hairline">
-                            {timeline.map((item) => (
+                            {timeline.map((item, idx) => (
                                 <li
                                     key={item.id}
+                                    data-aos="fade-up"
+                                    data-aos-delay={Math.min(idx * 50, 200)}
                                     className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center"
                                 >
                                     <div className="flex flex-wrap items-center gap-3">

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { startAuthFlight } from '@/lib/authFlightTransition';
 
 export default function Register() {
     const { t } = useT();
@@ -30,7 +31,7 @@ export default function Register() {
             <Head title={t.auth.registerTitle} />
 
             <div className="mx-auto max-w-xl px-4 py-10 sm:px-6 lg:py-14">
-                <section className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
+                <section data-aos="fade-up" className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
                     <h1 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy">
                         {t.auth.registerTitle}
                     </h1>
@@ -199,7 +200,11 @@ export default function Register() {
 
                     <p className="mt-5 text-center text-sm text-ink-muted">
                         {t.auth.hasAccount}{' '}
-                        <Link href="/login" className="font-semibold text-brand-blue hover:underline">
+                        <Link
+                            href="/login"
+                            onClick={(event) => startAuthFlight('/login', 'to-login', event)}
+                            className="font-semibold text-brand-blue hover:underline"
+                        >
                             {t.nav.login}
                         </Link>
                     </p>

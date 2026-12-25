@@ -12,6 +12,8 @@ import {
 import { useState } from 'react';
 import { MissionTicketCard } from '@/components/missions/MissionTicketCard';
 import { Button } from '@/components/ui/Button';
+import { CountUp } from '@/components/ui/CountUp';
+import { SplitText } from '@/components/ui/SplitText';
 import { useSpeech } from '@/hooks/useSpeech';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
@@ -123,15 +125,26 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                 </div>
 
                 <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-24">
-                    <div className="animate-hero-rise max-w-3xl">
-                        <h1 className="font-display text-3xl leading-[1.08] font-medium tracking-[-0.02em] text-brand-navy sm:text-5xl lg:text-[50px]">
-                            {t.home.headline}
-                        </h1>
-                        <p className="mt-5 max-w-[34rem] text-base leading-7 text-ink-body sm:text-lg">
-                            {t.home.subheadline}
-                        </p>
+                    <div className="max-w-3xl">
+                        <SplitText
+                            as="h1"
+                            text={t.home.headline}
+                            by="char"
+                            stagger={0.016}
+                            duration={0.62}
+                            className="font-display text-3xl leading-[1.08] font-medium tracking-[-0.02em] text-brand-navy sm:text-5xl lg:text-[50px]"
+                        />
+                        <SplitText
+                            as="p"
+                            text={t.home.subheadline}
+                            by="word"
+                            delay={0.28}
+                            stagger={0.024}
+                            duration={0.55}
+                            className="mt-5 max-w-[34rem] text-base leading-7 text-ink-body sm:text-lg"
+                        />
 
-                        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <div className="animate-hero-rise mt-8 flex flex-col gap-3 [animation-delay:650ms] sm:flex-row sm:items-center motion-reduce:[animation-delay:0ms]">
                             {auth.user ? (
                                 <>
                                     <Button asChild size="lg" variant="primary" className="w-full sm:w-auto">
@@ -178,7 +191,10 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
 
             {/* Live Hinged Split-Flap Telemetry Section (separated from opening hero for 3-second clarity) */}
             <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
-                <div className="overflow-hidden rounded-2xl border border-brand-navy bg-flap-bg text-flap-text">
+                <div
+                    data-aos="fade-up"
+                    className="overflow-hidden rounded-2xl border border-brand-navy bg-flap-bg text-flap-text"
+                >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
                         <div className="flex items-center gap-3">
                             <h2 className="font-display text-sm font-medium text-white">
@@ -198,7 +214,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                                     className="flap-tile animate-flap-flip inline-flex rounded-md bg-flap-tile px-3 py-1 font-mono text-2xl font-medium text-white tabular-nums sm:text-3xl"
                                     style={{ animationDelay: `${idx * 45}ms` }}
                                 >
-                                    {item.value}
+                                    <CountUp value={item.value} delay={0.12 + idx * 0.06} />
                                 </div>
                                 <p className="mt-2 text-xs text-flap-muted">{item.label}</p>
                             </div>
@@ -210,7 +226,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             {/* Three Student Impact Pillars — Asymmetric Split Route Directory */}
             <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
                 <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-                    <div className="lg:col-span-4">
+                    <div data-aos="fade-right" className="lg:col-span-4">
                         <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
                             {t.home.pillarsTitle}
                         </h2>
@@ -218,12 +234,14 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                     </div>
 
                     <div className="lg:col-span-8">
-                        {pillars.map((pillar) => {
+                        {pillars.map((pillar, idx) => {
                             const Icon = pillar.icon;
                             return (
                                 <Link
                                     key={pillar.key}
                                     href={pillar.href}
+                                    data-aos="fade-left"
+                                    data-aos-delay={idx * 80}
                                     className="group flex flex-col justify-between gap-4 border-b border-border-hairline py-6 first:pt-0 sm:flex-row sm:items-center"
                                 >
                                     <div className="flex items-start gap-4">
@@ -269,7 +287,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
 
             {/* Featured Missions (Boarding Pass Ticket Cards) */}
             <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
                             {t.home.featuredTitle}
@@ -285,8 +303,10 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                 </div>
 
                 <div className="mt-6 flex flex-col gap-4">
-                    {featuredMissions.map((mission) => (
-                        <MissionTicketCard key={mission.id} mission={mission} />
+                    {featuredMissions.map((mission, idx) => (
+                        <div key={mission.id} data-aos="fade-up" data-aos-delay={Math.min(idx * 80, 240)}>
+                            <MissionTicketCard mission={mission} />
+                        </div>
                     ))}
                 </div>
             </section>
@@ -294,7 +314,10 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             {/* Daily Phrase & Culture Tip Preview */}
             {dailyPhrase && (
                 <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-                    <div className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
+                    <div
+                        data-aos="zoom-in-up"
+                        className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8"
+                    >
                         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                             <div className="flex items-center gap-3">
                                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-brand-navy">
@@ -358,12 +381,15 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
 
             {/* 5-Step Connected Expedition Itinerary (no decorative 01/02 ordinals) */}
             <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-                <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy">
+                <h2
+                    data-aos="fade-up"
+                    className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy"
+                >
                     {t.home.howItWorksTitle}
                 </h2>
                 <ol className="mt-6 grid divide-y divide-border-hairline overflow-hidden rounded-xl border border-border-hairline bg-surface-card lg:grid-cols-5 lg:divide-x lg:divide-y-0">
-                    {journeySteps.map((item) => (
-                        <li key={item.step} className="p-5">
+                    {journeySteps.map((item, idx) => (
+                        <li key={item.step} data-aos="fade-up" data-aos-delay={Math.min(idx * 60, 240)} className="p-5">
                             <h3 className="font-display text-base font-semibold text-brand-navy">{item.title}</h3>
                             <p className="mt-2 text-xs leading-5 text-ink-muted">{item.desc}</p>
                         </li>

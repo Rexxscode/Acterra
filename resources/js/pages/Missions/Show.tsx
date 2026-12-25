@@ -307,6 +307,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
 
                 {/* Mission Header Ticket */}
                 <section
+                    data-aos="fade-up"
                     style={{ viewTransitionName: 'mission-ticket-body' }}
                     className="mt-2 rounded-xl border border-border-hairline bg-surface-card"
                 >
@@ -462,8 +463,13 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                     {!auth.user ? (
                         <div className="mt-5">
                             <ol className="divide-y divide-border-hairline border-y border-border-hairline">
-                                {steps.map((step) => (
-                                    <li key={step.id} className="flex items-start gap-3 py-4 text-sm text-ink-body">
+                                {steps.map((step, idx) => (
+                                    <li
+                                        key={step.id}
+                                        data-aos="fade-up"
+                                        data-aos-delay={Math.min(idx * 60, 240)}
+                                        className="flex items-start gap-3 py-4 text-sm text-ink-body"
+                                    >
                                         <span className="font-mono text-xs text-ink-muted tabular-nums">
                                             0{step.step_order}
                                         </span>
@@ -482,8 +488,13 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                     ) : !participation ? (
                         <div className="mt-5">
                             <ol className="divide-y divide-border-hairline border-y border-border-hairline">
-                                {steps.map((step) => (
-                                    <li key={step.id} className="flex items-start gap-3 py-4 text-sm text-ink-body">
+                                {steps.map((step, idx) => (
+                                    <li
+                                        key={step.id}
+                                        data-aos="fade-up"
+                                        data-aos-delay={Math.min(idx * 60, 240)}
+                                        className="flex items-start gap-3 py-4 text-sm text-ink-body"
+                                    >
                                         <span className="font-mono text-xs text-ink-muted tabular-nums">
                                             0{step.step_order}
                                         </span>
@@ -505,10 +516,14 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         </div>
                     ) : (
                         <ul className="mt-5 divide-y divide-border-hairline border-y border-border-hairline">
-                            {steps.map((step) => {
+                            {steps.map((step, idx) => {
                                 const checked = completedStepIds.includes(step.id);
                                 return (
-                                    <li key={step.id}>
+                                    <li
+                                        key={step.id}
+                                        data-aos="fade-up"
+                                        data-aos-delay={Math.min(idx * 60, 240)}
+                                    >
                                         <label
                                             className={cn(
                                                 'flex min-h-12 cursor-pointer items-start gap-3 px-2 py-3 text-sm transition-colors duration-150',
@@ -758,7 +773,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                             {t.missions.submissionHistoryTitle}
                         </h2>
                         <ol className="mt-3 divide-y divide-border-hairline">
-                            {submissionHistory.map((entry) => {
+                            {submissionHistory.map((entry, idx) => {
                                 const statusLabel =
                                     entry.status === 'approved'
                                         ? t.statuses.approved
@@ -767,7 +782,12 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                           : t.statuses.under_review;
 
                                 return (
-                                    <li key={entry.id} className="py-3 first:pt-0 last:pb-0">
+                                    <li
+                                        key={entry.id}
+                                        data-aos="fade-up"
+                                        data-aos-delay={Math.min(idx * 60, 240)}
+                                        className="py-3 first:pt-0 last:pb-0"
+                                    >
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <Badge
                                                 variant={

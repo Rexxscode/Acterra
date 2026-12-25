@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { countryLabel } from '@/components/ui/CategoryBadge';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { startAuthFlight } from '@/lib/authFlightTransition';
 import type { SharedProps } from '@/types/models';
 
 export default function Login() {
@@ -40,6 +41,7 @@ export default function Login() {
             <div className="mx-auto grid max-w-4xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-14">
                 {/* Standard Email Login */}
                 <section
+                    data-aos="fade-right"
                     className={`rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8 ${
                         demo_accounts.length > 0 ? 'lg:col-span-7' : 'max-w-xl lg:col-span-12'
                     }`}
@@ -109,7 +111,11 @@ export default function Login() {
 
                     <p className="mt-5 text-center text-sm text-ink-muted">
                         {t.auth.noAccount}{' '}
-                        <Link href="/register" className="font-semibold text-brand-blue hover:underline">
+                        <Link
+                            href="/register"
+                            onClick={(event) => startAuthFlight('/register', 'to-register', event)}
+                            className="font-semibold text-brand-blue hover:underline"
+                        >
                             {t.nav.register}
                         </Link>
                     </p>
@@ -117,7 +123,11 @@ export default function Login() {
 
                 {/* 1-Click Reviewer Demo Access */}
                 {demo_accounts.length > 0 && (
-                <aside className="rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8 lg:col-span-5">
+                <aside
+                    data-aos="fade-left"
+                    data-aos-delay="100"
+                    className="rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8 lg:col-span-5"
+                >
                     <h2 className="inline-flex items-center gap-2 font-display text-lg font-medium text-white">
                         <ArrowLeftRight className="h-4 w-4 text-accent-amber" strokeWidth={1.5} aria-hidden="true" />
                         {t.auth.quickDemoHeading}

@@ -20,7 +20,7 @@ export default function About() {
             <Head title={t.about.title} />
 
             <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:py-14">
-                <section className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-10">
+                <section data-aos="fade-up" className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-10">
                     <h1 className="max-w-3xl font-display text-3xl leading-tight font-medium tracking-[-0.015em] text-brand-navy sm:text-4xl">
                         {t.about.headline}
                     </h1>
@@ -32,10 +32,15 @@ export default function About() {
                             {t.about.principlesTitle}
                         </h2>
                         <ol className="mt-5 divide-y divide-border-hairline border-y border-border-hairline">
-                            {principles.map((item) => {
+                            {principles.map((item, idx) => {
                                 const Icon = item.icon;
                                 return (
-                                    <li key={item.title} className="flex items-start gap-4 py-4">
+                                    <li
+                                        key={item.title}
+                                        data-aos="fade-up"
+                                        data-aos-delay={Math.min(idx * 60, 240)}
+                                        className="flex items-start gap-4 py-4"
+                                    >
                                         <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-brand-navy">
                                             <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                         </span>
@@ -58,7 +63,7 @@ export default function About() {
                         </ol>
                     </div>
 
-                    <div className="mt-8 pt-2">
+                    <div data-aos="fade-up" className="mt-8 pt-2">
                         <h2 className="font-display text-xl font-medium text-brand-navy">{t.about.rulesTitle}</h2>
                         <ul className="mt-4 max-w-prose space-y-3 text-sm leading-relaxed text-ink-body">
                             <li className="flex items-start gap-2.5">
@@ -76,7 +81,7 @@ export default function About() {
                         </ul>
                     </div>
 
-                    <div className="mt-8 flex flex-wrap gap-3 border-t border-border-hairline pt-6">
+                    <div data-aos="fade-up" data-aos-delay="80" className="mt-8 flex flex-wrap gap-3 border-t border-border-hairline pt-6">
                         <Button asChild variant="primary">
                             <Link href="/missions">
                                 {t.home.ctaExplore}

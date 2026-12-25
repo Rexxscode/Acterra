@@ -368,6 +368,47 @@
     animation: popover-enter 180ms var(--ease-unslop) both;
 }
 
+/* Floating mobile dock: gentle rise on mount, spring-tracking active pill */
+@keyframes dock-enter {
+    0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.motion-dock {
+    animation: dock-enter 320ms var(--ease-unslop) both;
+}
+
+.motion-dock-indicator {
+    transition:
+        transform 340ms cubic-bezier(0.34, 1.4, 0.64, 1),
+        opacity 180ms ease;
+    will-change: transform;
+}
+
+.motion-nav-capsule {
+    transition:
+        transform 340ms cubic-bezier(0.34, 1.4, 0.64, 1),
+        width 340ms cubic-bezier(0.34, 1.4, 0.64, 1),
+        opacity 180ms ease;
+    will-change: transform, width;
+}
+
+.motion-dock-tab-icon {
+    transition:
+        transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        color 180ms ease;
+}
+
+.motion-dock-tab[aria-current='page'] .motion-dock-tab-icon {
+    transform: translateY(-2px) scale(1.08);
+}
+
 @keyframes flash-enter {
     0% {
         opacity: 0;
@@ -728,6 +769,15 @@
     }
 }
 
+/* Keep AOS targets visible when motion is reduced (AOS also disabled via init) */
+@media (prefers-reduced-motion: reduce) {
+    [data-aos] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}
+
 /* Intentional prefers-reduced-motion: remove spatial movement, preserve legible opacity state feedback */
 @media (prefers-reduced-motion: reduce) {
     html {
@@ -753,8 +803,18 @@
     .animate-hero-scene,
     .motion-panel,
     .motion-popover,
-    .motion-flash {
+    .motion-flash,
+    .motion-dock {
         animation: overlay-in 140ms ease-out both;
+    }
+    .motion-dock-indicator,
+    .motion-nav-capsule {
+        transition: opacity 120ms ease;
+    }
+    .motion-dock-tab-icon,
+    .motion-dock-tab[aria-current='page'] .motion-dock-tab-icon {
+        transition: none;
+        transform: none;
     }
     .animate-flap-flip {
         animation: flap-pulse-reduced 150ms ease-out both;
@@ -955,6 +1015,250 @@
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Auth transition: airplane / cloud flight between Login and Register */
+:root {
+    --auth-flight-duration: 1300ms;
+    --auth-flight-ease: cubic-bezier(0.48, 0.02, 0.22, 1);
+    --auth-flight-rig-anim: auth-flight-rig-right;
+    --auth-flight-clip-anim: auth-flight-clip-right;
+    --auth-flight-old-anim: auth-flight-old-right;
+}
+
+html[data-auth-flight='to-login'] {
+    --auth-flight-rig-anim: auth-flight-rig-left;
+    --auth-flight-clip-anim: auth-flight-clip-left;
+    --auth-flight-old-anim: auth-flight-old-left;
+}
+
+.auth-flight-root {
+    display: none;
+}
+
+html[data-auth-flight] .auth-flight-root {
+    display: block;
+}
+
+.auth-flight-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.auth-flight-sky {
+    view-transition-name: auth-flight-sky;
+    background: linear-gradient(
+        180deg,
+        rgba(228, 237, 255, 0.62) 0%,
+        rgba(213, 227, 255, 0.46) 55%,
+        rgba(226, 236, 255, 0.6) 100%
+    );
+}
+
+.auth-flight-rig {
+    view-transition-name: auth-flight-rig;
+}
+
+.auth-flight-rig-inner {
+    position: absolute;
+    inset: 0;
+}
+
+html[data-auth-flight='to-login'] .auth-flight-rig-inner {
+    transform: scaleX(-1);
+    transform-origin: center;
+}
+
+.auth-flight-rig-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.auth-flight-plane {
+    position: absolute;
+    top: 50%;
+    left: 24.3vw;
+    width: clamp(96px, 20.5vw, 262px);
+    height: auto;
+    overflow: visible;
+    transform: translate(-84.3%, -50%);
+}
+
+.auth-flight-trail {
+    position: absolute;
+    inset: 0;
+}
+
+.auth-flight-trail-dot {
+    position: absolute;
+    top: 50%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: #466fdd;
+    transform: translate(-50%, -50%);
+}
+
+.auth-flight-dot {
+    position: absolute;
+    left: 49.75%;
+    width: clamp(10px, 1.33vw, 17px);
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: #12264f;
+    transform: translate(-50%, -50%);
+}
+
+.auth-flight-dot-top {
+    top: 17.5%;
+}
+
+.auth-flight-dot-bottom {
+    top: 82.5%;
+}
+
+@keyframes auth-flight-old-right {
+    0% {
+        opacity: 1;
+        filter: grayscale(0) brightness(1);
+        transform: scale(1) rotate(0deg);
+    }
+    20% {
+        opacity: 1;
+        filter: grayscale(0.6) brightness(0.86);
+        transform: scale(0.992) rotate(-0.5deg);
+    }
+    100% {
+        opacity: 1;
+        filter: grayscale(0.8) brightness(0.8);
+        transform: scale(0.98) rotate(-1.2deg);
+    }
+}
+
+@keyframes auth-flight-old-left {
+    0% {
+        opacity: 1;
+        filter: grayscale(0) brightness(1);
+        transform: scale(1) rotate(0deg);
+    }
+    20% {
+        opacity: 1;
+        filter: grayscale(0.6) brightness(0.86);
+        transform: scale(0.992) rotate(0.5deg);
+    }
+    100% {
+        opacity: 1;
+        filter: grayscale(0.8) brightness(0.8);
+        transform: scale(0.98) rotate(1.2deg);
+    }
+}
+
+@keyframes auth-flight-clip-right {
+    0% {
+        opacity: 1;
+        clip-path: polygon(118vw 0, 100% 0, 100% 100%, 118vw 100%, 116.6vw 78%, 116vw 50%, 116.6vw 22%);
+    }
+    100% {
+        opacity: 1;
+        clip-path: polygon(-14vw 0, 100% 0, 100% 100%, -14vw 100%, -15.4vw 78%, -16vw 50%, -15.4vw 22%);
+    }
+}
+
+@keyframes auth-flight-clip-left {
+    0% {
+        opacity: 1;
+        clip-path: polygon(0 0, -26vw 0, -24.6vw 22%, -24vw 50%, -24.6vw 78%, -26vw 100%, 0 100%);
+    }
+    100% {
+        opacity: 1;
+        clip-path: polygon(0 0, 118vw 0, 119.4vw 22%, 120vw 50%, 119.4vw 78%, 118vw 100%, 0 100%);
+    }
+}
+
+@keyframes auth-flight-rig-right {
+    0% {
+        transform: translateX(67vw);
+    }
+    100% {
+        transform: translateX(-65vw);
+    }
+}
+
+@keyframes auth-flight-rig-left {
+    0% {
+        transform: translateX(-75vw);
+    }
+    100% {
+        transform: translateX(69vw);
+    }
+}
+
+@keyframes auth-flight-sky-drift {
+    0% {
+        opacity: 0;
+        transform: scale(1.04) translateX(1vw);
+    }
+    10% {
+        opacity: 1;
+    }
+    75% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.04) translateX(-1vw);
+    }
+}
+
+::view-transition-group(root) {
+    animation: none;
+}
+
+::view-transition-group(auth-flight-sky) {
+    z-index: 2;
+    animation: none;
+}
+
+::view-transition-group(auth-flight-rig) {
+    z-index: 3;
+    animation: none;
+}
+
+::view-transition-old(root) {
+    animation-name: var(--auth-flight-old-anim);
+    animation-duration: var(--auth-flight-duration);
+    animation-timing-function: var(--auth-flight-ease);
+    animation-fill-mode: both;
+}
+
+::view-transition-new(root) {
+    animation-name: var(--auth-flight-clip-anim);
+    animation-duration: var(--auth-flight-duration);
+    animation-timing-function: var(--auth-flight-ease);
+    animation-fill-mode: both;
+}
+
+::view-transition-old(auth-flight-sky),
+::view-transition-old(auth-flight-rig) {
+    display: none;
+}
+
+::view-transition-new(auth-flight-sky) {
+    animation-name: auth-flight-sky-drift;
+    animation-duration: var(--auth-flight-duration);
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+}
+
+::view-transition-new(auth-flight-rig) {
+    animation-name: var(--auth-flight-rig-anim);
+    animation-duration: var(--auth-flight-duration);
+    animation-timing-function: var(--auth-flight-ease);
+    animation-fill-mode: both;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .mission-transition .mission-reveal,
     .mission-transition .mission-reveal-meta,
@@ -962,6 +1266,9 @@
         opacity: 1;
         animation: none;
         transform: none;
+    }
+    html[data-auth-flight] .auth-flight-root {
+        display: none;
     }
     ::view-transition-old(root),
     ::view-transition-new(root),

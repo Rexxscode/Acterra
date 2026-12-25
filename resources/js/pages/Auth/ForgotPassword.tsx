@@ -21,7 +21,7 @@ export default function ForgotPassword() {
             <Head title={t.auth.forgotTitle} />
 
             <div className="mx-auto max-w-lg px-4 py-10 sm:px-6 lg:py-16">
-                <section className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
+                <section data-aos="fade-up" className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
                     <Mail className="h-6 w-6 text-brand-blue" strokeWidth={1.5} aria-hidden="true" />
                     <h1 className="mt-4 font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy">
                         {t.auth.forgotTitle}

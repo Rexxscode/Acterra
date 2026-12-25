@@ -82,7 +82,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
             <Head title={t.missions.title} />
 
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-                <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <header data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                             {t.missions.title}
@@ -96,7 +96,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
 
                 {/* Compact Expedition Compass Strip */}
                 {auth.user && compassMissions.length > 0 && !hasActiveFilters && (
-                    <section className="mt-6 overflow-hidden rounded-xl bg-brand-navy text-white">
+                    <section data-aos="fade-up" className="mt-6 overflow-hidden rounded-xl bg-brand-navy text-white">
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
                             <div className="flex items-center gap-3">
                                 <Compass className="h-4 w-4 shrink-0 text-accent-amber" strokeWidth={1.5} aria-hidden="true" />
@@ -151,6 +151,8 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
 
                 {/* Search & Progressive-Disclosure Filters (8px control radius, 4px rhythm) */}
                 <section
+                    data-aos="fade-up"
+                    data-aos-delay="60"
                     aria-label={t.missions.filtersLabel}
                     className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5"
                 >
@@ -346,7 +348,11 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                             )}
                         </div>
                     ) : (
-                        missions.map((mission) => <MissionTicketCard key={mission.id} mission={mission} />)
+                        missions.map((mission, idx) => (
+                            <div key={mission.id} data-aos="fade-up" data-aos-delay={Math.min((idx % 5) * 50, 200)}>
+                                <MissionTicketCard mission={mission} />
+                            </div>
+                        ))
                     )}
                 </section>
             </div>

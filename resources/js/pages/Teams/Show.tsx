@@ -96,7 +96,10 @@ export default function TeamShow({ team }: TeamShowProps) {
                 </Link>
 
                 {/* Team Header Card */}
-                <section className="mt-2 rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8">
+                <section
+                    data-aos="fade-up"
+                    className="mt-2 rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8"
+                >
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
@@ -177,7 +180,11 @@ export default function TeamShow({ team }: TeamShowProps) {
 
                 {/* Pillar Distribution + Individual Member Contributions */}
                 <div className="mt-6 grid gap-6 lg:grid-cols-12">
-                    <section className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-4">
+                    <section
+                        data-aos="fade-right"
+                        data-aos-delay="60"
+                        className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-4"
+                    >
                         <h2 className="font-display text-base font-semibold text-brand-navy">
                             {t.teams.pillarBreakdownTitle}
                         </h2>
@@ -218,7 +225,11 @@ export default function TeamShow({ team }: TeamShowProps) {
                         </div>
                     </section>
 
-                    <section className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-8">
+                    <section
+                        data-aos="fade-left"
+                        data-aos-delay="100"
+                        className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-8"
+                    >
                         <h2 className="font-display text-base font-semibold text-brand-navy">
                             {t.teams.membersContribTitle}
                         </h2>
@@ -298,7 +309,10 @@ export default function TeamShow({ team }: TeamShowProps) {
                 </div>
 
                 {/* Peer Appreciation / Co-Sign */}
-                <section className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6">
+                <section
+                    data-aos="fade-up"
+                    className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6"
+                >
                     <div>
                         <h2 className="font-display text-base font-semibold text-brand-navy">
                             {t.teams.appreciationTitle}
@@ -310,8 +324,13 @@ export default function TeamShow({ team }: TeamShowProps) {
                         <p className="mt-4 text-sm text-ink-muted">{t.teams.appreciationEmpty}</p>
                     ) : (
                         <ul className="mt-4 divide-y divide-border-hairline">
-                            {(team.appreciations ?? []).map((item) => (
-                                <li key={item.id} className="py-3">
+                            {(team.appreciations ?? []).map((item, idx) => (
+                                <li
+                                    key={item.id}
+                                    data-aos="fade-up"
+                                    data-aos-delay={Math.min(idx * 50, 200)}
+                                    className="py-3"
+                                >
                                     <p className="text-sm font-semibold text-brand-navy">
                                         {item.sender_name} → {item.recipient_name}
                                     </p>

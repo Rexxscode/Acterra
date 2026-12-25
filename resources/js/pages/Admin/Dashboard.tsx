@@ -350,7 +350,7 @@ export default function AdminDashboard({
             <Head title={t.admin.title} />
 
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-                <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <header data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                             {t.admin.title}
@@ -365,14 +365,21 @@ export default function AdminDashboard({
 
                 {/* 4 Quiet Numbers-Only Stat Cards (unslop Details pass: no decorative corner icons) */}
                 <section className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label={t.admin.kpiLabel}>
-                    <div className="rounded-xl border border-border-hairline bg-surface-card p-5">
+                    <div
+                        data-aos="fade-up"
+                        className="rounded-xl border border-border-hairline bg-surface-card p-5"
+                    >
                         <div className="text-xs text-ink-muted">{t.admin.kpiActiveExplorers}</div>
                         <div className="mt-2 font-mono text-3xl font-medium text-brand-navy tabular-nums">
                             {kpis.activeExplorers}
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-border-hairline bg-surface-card p-5">
+                    <div
+                        data-aos="fade-up"
+                        data-aos-delay="60"
+                        className="rounded-xl border border-border-hairline bg-surface-card p-5"
+                    >
                         <div className="text-xs text-ink-muted">{t.admin.kpiPendingReviews}</div>
                         <div
                             className={cn(
@@ -384,7 +391,11 @@ export default function AdminDashboard({
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-border-hairline bg-surface-card p-5">
+                    <div
+                        data-aos="fade-up"
+                        data-aos-delay="120"
+                        className="rounded-xl border border-border-hairline bg-surface-card p-5"
+                    >
                         <div className="text-xs text-ink-muted">{t.admin.kpiTopMission}</div>
                         <div className="mt-2 truncate font-display text-lg font-semibold text-brand-navy">
                             {kpis.topMissionTitleId || kpis.topMissionTitleEn
@@ -396,7 +407,11 @@ export default function AdminDashboard({
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-border-hairline bg-surface-card p-5">
+                    <div
+                        data-aos="fade-up"
+                        data-aos-delay="180"
+                        className="rounded-xl border border-border-hairline bg-surface-card p-5"
+                    >
                         <div className="text-xs text-ink-muted">{t.admin.kpiFastestTeam}</div>
                         <div className="mt-2 truncate font-display text-lg font-semibold text-brand-navy">
                             {kpis.fastestTeamName}
@@ -409,6 +424,7 @@ export default function AdminDashboard({
 
                 {/* Admin Tabs */}
                 <div
+                    data-aos="fade-up"
                     className="mt-6 flex gap-2 overflow-x-auto border-b border-border-hairline pb-3"
                     role="tablist"
                     aria-label={t.admin.tabsLabel}
@@ -480,7 +496,7 @@ export default function AdminDashboard({
                                 <p className="mt-2 text-sm font-medium text-ink-muted">{t.admin.reviewQueueEmpty}</p>
                             </div>
                         ) : (
-                            pendingSubmissions.map((sub) => {
+                            pendingSubmissions.map((sub, idx) => {
                                 const feedbackValue = feedbackById[sub.id] ?? '';
                                 const hasFeedback = feedbackValue.trim().length > 0;
                                 const isSubmittingRow =
@@ -489,6 +505,8 @@ export default function AdminDashboard({
                                 return (
                                     <article
                                         key={sub.id}
+                                        data-aos="fade-up"
+                                        data-aos-delay={Math.min(idx * 60, 240)}
                                         className="rounded-xl border border-border-hairline bg-surface-card p-6"
                                     >
                                         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -608,7 +626,10 @@ export default function AdminDashboard({
                         aria-labelledby="admin-tab-overview"
                         className="motion-panel mt-6 grid gap-6 lg:grid-cols-12"
                     >
-                        <section className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-7">
+                        <section
+                            data-aos="fade-right"
+                            className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-7"
+                        >
                             <h2 className="font-display text-base font-semibold text-brand-navy">
                                 {t.admin.popularMissionsTitle}
                             </h2>
@@ -636,7 +657,11 @@ export default function AdminDashboard({
                             </ul>
                         </section>
 
-                        <section className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-5">
+                        <section
+                            data-aos="fade-left"
+                            data-aos-delay="80"
+                            className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-5"
+                        >
                             <h2 className="font-display text-base font-semibold text-brand-navy">
                                 {t.admin.recentLogsTitle}
                             </h2>
@@ -669,6 +694,7 @@ export default function AdminDashboard({
                         id="admin-panel-missions"
                         role="tabpanel"
                         aria-labelledby="admin-tab-missions"
+                        data-aos="fade-up"
                         className="motion-panel mt-6 rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5"
                     >
                         {/* Mobile stacked rows (< md) — hairline dividers, zero nested cards */}

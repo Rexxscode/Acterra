@@ -14,19 +14,24 @@ import {
     WifiOff,
     X,
 } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AuthFlightOverlay } from '@/components/auth/AuthFlightOverlay';
 import { BrandIcon, BrandLockup } from '@/components/brand/Logo';
 import { StampModal } from '@/components/passport/StampModal';
 import { Button } from '@/components/ui/Button';
 import { countryLabel } from '@/components/ui/CategoryBadge';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useT } from '@/i18n/useT';
+import { initAos } from '@/lib/aos';
 import { cn } from '@/lib/utils';
 import type { NewStampFlash, SharedProps } from '@/types/models';
 
 interface AppLayoutProps {
     children: ReactNode;
 }
+
+let lastKnownMobileTabIndex: number | null = null;
+let lastKnownDesktopTabIndex: number | null = null;
 
 function shortDisplayName(fullName: string): string {
     const parts = fullName.trim().split(/\s+/);
@@ -46,6 +51,8 @@ function getInitials(fullName: string): string {
 
 export function AppLayout({ children }: AppLayoutProps) {
     const { url, props } = usePage<SharedProps>();
+    const pathname = url.split('?')[0];
+    const isAuthFlightRoute = pathname === '/login' || pathname === '/register';
     const { auth, flash, demo_accounts } = props;
     const { t, locale } = useT();
     const isOnline = useOnlineStatus();
@@ -59,6 +66,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
     const demoMenuRef = useRef<HTMLDivElement | null>(null);
     const accountMenuRef = useRef<HTMLDivElement | null>(null);
+    const desktopItemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
     const wasOfflineRef = useRef(false);
 
     useEffect(() => {
@@ -66,6 +74,10 @@ export function AppLayout({ children }: AppLayoutProps) {
             document.documentElement.lang = locale;
         }
     }, [locale]);
+
+    useEffect(() => {
+        initAos();
+    }, [url]);
 
     useEffect(() => {
         if (!isOnline) {
@@ -167,6 +179,80 @@ export function AppLayout({ children }: AppLayoutProps) {
               ]
             : navItems.slice(0, 5);
 
+    const activeMobileIndex = mobileTabs.findIndex((item) => item.match(url));
+    const [indicatorIndex, setIndicatorIndex] = useState<number>(() => lastKnownMobileTabIndex ?? activeMobileIndex);
+
+    useEffect(() => {
+        const previous = lastKnownMobileTabIndex;
+        lastKnownMobileTabIndex = activeMobileIndex;
+        if (previous === null || previous === activeMobileIndex) {
+            setIndicatorIndex(activeMobileIndex);
+            return;
+        }
+        const frame = window.requestAnimationFrame(() => setIndicatorIndex(activeMobileIndex));
+        return () => window.cancelAnimationFrame(frame);
+    }, [activeMobileIndex]);
+
+    const desktopItems =
+        auth.user?.role === 'admin'
+            ? [
+                  ...navItems,
+                  {
+                      href: '/admin',
+                      label: t.nav.admin,
+                      icon: ShieldCheck,
+                      match: (u: string) => u.startsWith('/admin'),
+                  },
+              ]
+            : navItems;
+    const activeDesktopIndex = desktopItems.findIndex((item) => item.match(url));
+    const [desktopCapsule, setDesktopCapsule] = useState<{ left: number; width: number } | null>(null);
+    const [desktopCapsuleReady, setDesktopCapsuleReady] = useState(false);
+
+    useLayoutEffect(() => {
+        const items = desktopItemRefs.current;
+        const measure = (el: HTMLElement) => ({ left: el.offsetLeft, width: el.offsetWidth });
+        const activeEl = activeDesktopIndex >= 0 ? items[activeDesktopIndex] : null;
+        const previousIndex = lastKnownDesktopTabIndex;
+        lastKnownDesktopTabIndex = activeDesktopIndex;
+
+        if (!activeEl) {
+            setDesktopCapsule(null);
+            return;
+        }
+
+        const target = measure(activeEl);
+        const previousEl = previousIndex !== null && previousIndex >= 0 ? items[previousIndex] : null;
+        let frame: number | undefined;
+
+        if (previousEl && previousIndex !== activeDesktopIndex) {
+            setDesktopCapsuleReady(false);
+            setDesktopCapsule(measure(previousEl));
+            frame = window.requestAnimationFrame(() => {
+                setDesktopCapsuleReady(true);
+                setDesktopCapsule(target);
+            });
+        } else {
+            setDesktopCapsuleReady(true);
+            setDesktopCapsule(target);
+        }
+
+        const handleResize = () => {
+            const el = activeDesktopIndex >= 0 ? desktopItemRefs.current[activeDesktopIndex] : null;
+            if (el) {
+                setDesktopCapsule(measure(el));
+            }
+        };
+        window.addEventListener('resize', handleResize);
+
+        return () => {
+            if (frame !== undefined) {
+                window.cancelAnimationFrame(frame);
+            }
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [activeDesktopIndex, url, locale, auth.user?.role]);
+
     const flashMessage = flash.success || flash.error;
     const isErrorFlash = Boolean(flash.error && !flash.success);
 
@@ -215,40 +301,48 @@ export function AppLayout({ children }: AppLayoutProps) {
                     </Link>
 
                     {/* Desktop Links */}
-                    <nav aria-label={t.nav.mainNavLabel} className="hidden items-center gap-1 lg:flex">
-                        {navItems.map((item) => {
-                            const active = item.match(url);
+                    <nav
+                        aria-label={t.nav.mainNavLabel}
+                        className="relative hidden items-center gap-0.5 rounded-full bg-surface-card/90 p-1.5 backdrop-blur-xl lg:flex"
+                    >
+                        {desktopCapsule && activeDesktopIndex >= 0 && (
+                            <span
+                                aria-hidden="true"
+                                className="motion-nav-capsule pointer-events-none absolute top-1/2 left-0 h-9 rounded-full bg-brand-navy"
+                                style={{
+                                    width: desktopCapsule.width,
+                                    transform: `translate(${desktopCapsule.left}px, -50%)`,
+                                    transition: desktopCapsuleReady ? undefined : 'none',
+                                }}
+                            />
+                        )}
+                        {desktopItems.map((item, index) => {
+                            const active = index === activeDesktopIndex;
+                            const Icon = item.icon;
                             return (
                                 <Link
                                     key={item.href}
+                                    ref={(el) => {
+                                        desktopItemRefs.current[index] = el as HTMLAnchorElement | null;
+                                    }}
                                     href={item.href}
                                     aria-current={active ? 'page' : undefined}
                                     className={cn(
-                                        'rounded-lg px-3 py-2 text-sm transition-colors duration-150',
-                                        active
-                                            ? 'bg-secondary font-medium text-brand-navy'
-                                            : 'text-ink-muted hover:bg-muted hover:text-brand-navy',
+                                        'motion-dock-tab relative z-10 inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-2 text-sm transition-[color,transform] duration-200 active:scale-95 motion-reduce:active:scale-100',
+                                        active ? 'font-medium text-white' : 'text-ink-muted hover:text-brand-navy',
                                     )}
                                 >
+                                    {item.href === '/admin' && (
+                                        <Icon
+                                            className="motion-dock-tab-icon h-4 w-4"
+                                            strokeWidth={1.6}
+                                            aria-hidden="true"
+                                        />
+                                    )}
                                     {item.label}
                                 </Link>
                             );
                         })}
-                        {auth.user?.role === 'admin' && (
-                            <Link
-                                href="/admin"
-                                aria-current={url.startsWith('/admin') ? 'page' : undefined}
-                                className={cn(
-                                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150',
-                                    url.startsWith('/admin')
-                                        ? 'bg-secondary text-brand-navy'
-                                        : 'text-ink-muted hover:bg-muted hover:text-brand-navy',
-                                )}
-                            >
-                                <ShieldCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                                {t.nav.admin}
-                            </Link>
-                        )}
                     </nav>
 
                     {/* Right Controls: Quiet Demo Switcher + Language + User/Auth */}
@@ -517,12 +611,16 @@ export function AppLayout({ children }: AppLayoutProps) {
             )}
 
             {/* Main Content with gentle route continuity */}
-            <main id="main-content" key={url.split('?')[0]} className="motion-panel flex-1 pb-24 lg:pb-12">
+            <main
+                id="main-content"
+                key={url.split('?')[0]}
+                className="motion-panel flex-1 pb-[calc(env(safe-area-inset-bottom)+7rem)] lg:pb-12"
+            >
                 {children}
             </main>
 
             {/* Quiet Footer */}
-            <footer className="no-print border-t border-border-hairline bg-surface-card pb-24 lg:pb-8">
+            <footer className="no-print border-t border-border-hairline bg-surface-card pb-[calc(env(safe-area-inset-bottom)+7rem)] lg:pb-8">
                 <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div className="flex items-center gap-3">
                         <BrandIcon className="h-8 w-8" />
@@ -553,33 +651,46 @@ export function AppLayout({ children }: AppLayoutProps) {
                 </div>
             </footer>
 
-            {/* Mobile Fixed 5-Tab Bottom Navigation (56px = 4px grid) */}
-            <nav
-                aria-label={t.nav.mobileNavLabel}
-                className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border-hairline bg-surface-card pb-[env(safe-area-inset-bottom)] lg:hidden"
-            >
-                {mobileTabs.map((item) => {
-                    const Icon = item.icon;
-                    const active = item.match(url);
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            aria-current={active ? 'page' : undefined}
-                            className={cn(
-                                'flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs transition-colors',
-                                active ? 'font-medium text-brand-blue' : 'text-ink-muted hover:text-brand-navy',
-                            )}
-                        >
-                            <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                            <span className="truncate">{item.label}</span>
-                        </Link>
-                    );
-                })}
-            </nav>
+            {/* Mobile Floating Pill Bottom Navigation */}
+            <div className="no-print pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-40 flex justify-center px-3 lg:hidden">
+                <nav
+                    aria-label={t.nav.mobileNavLabel}
+                    className="motion-dock pointer-events-auto relative grid w-full max-w-md grid-cols-5 rounded-full border border-white/70 bg-surface-card/90 p-1.5 shadow-[0_18px_40px_-12px_rgba(16,38,76,0.35),0_2px_8px_rgba(16,38,76,0.08)] backdrop-blur-xl [-webkit-tap-highlight-color:transparent]"
+                >
+                    <span
+                        aria-hidden="true"
+                        className={cn(
+                            'motion-dock-indicator pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-0.75rem)/5)] rounded-full bg-brand-navy shadow-[0_6px_14px_rgba(16,38,76,0.28)]',
+                            activeMobileIndex < 0 && 'opacity-0',
+                        )}
+                        style={{ transform: `translateX(${Math.max(indicatorIndex, 0) * 100}%)` }}
+                    />
+                    {mobileTabs.map((item) => {
+                        const Icon = item.icon;
+                        const active = item.match(url);
+                        return (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                aria-current={active ? 'page' : undefined}
+                                className={cn(
+                                    'motion-dock-tab relative z-10 flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[11px] leading-none transition-[color,transform] duration-200 active:scale-95 motion-reduce:active:scale-100',
+                                    active ? 'font-medium text-white' : 'text-ink-muted hover:text-brand-navy',
+                                )}
+                            >
+                                <Icon className="motion-dock-tab-icon h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
+                                <span className="max-w-full truncate">{item.label}</span>
+                            </Link>
+                        );
+                    })}
+                </nav>
+            </div>
 
             {/* Stamp Celebration Modal */}
             <StampModal stamp={activeStamp} onClose={() => setActiveStamp(null)} />
+
+            {/* Airplane / cloud transition layer for Login <-> Register */}
+            {isAuthFlightRoute && <AuthFlightOverlay />}
         </div>
     );
 }

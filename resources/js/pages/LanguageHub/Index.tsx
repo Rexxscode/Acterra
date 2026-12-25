@@ -103,7 +103,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
             <Head title={t.languageHub.title} />
 
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-                <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <header data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                             {t.languageHub.title}
@@ -122,7 +122,11 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                 </header>
 
                 {/* Search + Unmastered Toggle + Category Tabs */}
-                <div className="mt-6 flex flex-col gap-3 rounded-xl border border-border-hairline bg-surface-card p-4">
+                <div
+                    data-aos="fade-up"
+                    data-aos-delay="60"
+                    className="mt-6 flex flex-col gap-3 rounded-xl border border-border-hairline bg-surface-card p-4"
+                >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                         <div className="relative flex-1">
                             <Search
@@ -194,7 +198,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                             <p className="text-sm font-medium text-ink-muted">{t.languageHub.emptyState}</p>
                         </div>
                     ) : (
-                        visibleCards.map((card) => {
+                        visibleCards.map((card, idx) => {
                             const mastered = isCardMastered(card);
                             const tipOpen = Boolean(openTips[card.id]);
                             const isToggling = togglingCardId === card.id;
@@ -202,6 +206,8 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                             return (
                                 <article
                                     key={card.id}
+                                    data-aos="fade-up"
+                                    data-aos-delay={Math.min((idx % 4) * 60, 180)}
                                     className={cn(
                                         'flex flex-col justify-between rounded-xl border bg-surface-card p-5 transition-colors',
                                         mastered ? 'border-status-success-border' : 'border-border-hairline',

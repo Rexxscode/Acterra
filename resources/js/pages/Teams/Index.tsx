@@ -71,7 +71,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
             <Head title={t.teams.title} />
 
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-                <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <header data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                             {t.teams.title}
@@ -92,6 +92,8 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
 
                 {/* Split-Flap Departure-Style Leaderboard Board */}
                 <section
+                    data-aos="fade-up"
+                    data-aos-delay="60"
                     aria-label={t.teams.boardLabel}
                     className="mt-6 overflow-hidden rounded-xl border border-brand-navy bg-flap-bg text-flap-text"
                 >
@@ -155,6 +157,8 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                 return (
                                     <li
                                         key={team.id}
+                                        data-aos="fade-up"
+                                        data-aos-delay={Math.min(index * 50, 200)}
                                         className={cn(
                                             'flex flex-col justify-between gap-4 px-5 py-4 transition-colors duration-150 sm:flex-row sm:items-center',
                                             isMyTeam ? 'bg-brand-blue/25' : 'hover:bg-white/5',

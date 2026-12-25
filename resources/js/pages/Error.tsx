@@ -34,7 +34,10 @@ export default function ErrorPage({ status }: ErrorPageProps) {
         <>
             <Head title={`${status} — ${t.errorPage.title}`} />
             <main className="font-sans bg-surface-bg text-ink-body flex min-h-screen items-center justify-center px-4 py-12 antialiased">
-                <section className="w-full max-w-lg rounded-2xl border border-border-hairline bg-surface-card p-8 text-center shadow-[0_8px_24px_rgba(16,38,76,0.08)]">
+                <section
+                    data-aos="zoom-in-up"
+                    className="w-full max-w-lg rounded-2xl border border-border-hairline bg-surface-card p-8 text-center shadow-[0_8px_24px_rgba(16,38,76,0.08)]"
+                >
                     <div className="inline-flex items-center gap-2 font-display text-sm font-semibold tracking-[0.12em] text-brand-navy uppercase">
                         <Compass className="h-4 w-4 text-brand-blue" strokeWidth={1.5} aria-hidden="true" />
                         ACTERRA
