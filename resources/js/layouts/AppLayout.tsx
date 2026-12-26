@@ -21,8 +21,8 @@ import { StampModal } from '@/components/passport/StampModal';
 import { Button } from '@/components/ui/Button';
 import { FlightScrollbar } from '@/components/ui/FlightScrollbar';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { usePageReveal } from '@/hooks/usePageReveal';
 import { useT } from '@/i18n/useT';
-import { initAos } from '@/lib/aos';
 import { cn } from '@/lib/utils';
 import type { NewStampFlash, SharedProps } from '@/types/models';
 
@@ -62,6 +62,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     const [dismissedFlash, setDismissedFlash] = useState<string | null>(null);
     const [showOnlineToast, setShowOnlineToast] = useState(false);
 
+    const mainRef = useRef<HTMLElement | null>(null);
     const accountMenuRef = useRef<HTMLDivElement | null>(null);
     const desktopItemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
     const wasOfflineRef = useRef(false);
@@ -72,9 +73,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         }
     }, [locale]);
 
-    useEffect(() => {
-        initAos();
-    }, [url]);
+    usePageReveal(mainRef, url.split('?')[0]);
 
     useEffect(() => {
         if (!isOnline) {
@@ -511,9 +510,10 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             {/* Main Content with gentle route continuity */}
             <main
+                ref={mainRef}
                 id="main-content"
                 key={url.split('?')[0]}
-                className="motion-panel flex-1 pb-[calc(env(safe-area-inset-bottom)+7rem)] lg:pb-12"
+                className="flex-1 pb-[calc(env(safe-area-inset-bottom)+7rem)] lg:pb-12"
             >
                 {children}
             </main>

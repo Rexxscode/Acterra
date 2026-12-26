@@ -1,5 +1,7 @@
 import { Award, Compass, Cpu, Languages } from 'lucide-react';
+import { useRef } from 'react';
 import { useT } from '@/i18n/useT';
+import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 import type { MissionCategory, StampBadgeType } from '@/types/models';
 
@@ -43,6 +45,7 @@ export function InkStamp({
     className,
 }: InkStampProps) {
     const { t, locale } = useT();
+    const stampRef = useRef<HTMLDivElement>(null);
     const isGold = verificationBadge === 'verified_gold';
     const theme = isGold
         ? {
@@ -67,8 +70,35 @@ export function InkStamp({
 
     const codeParts = stampCode.split('-');
 
+    useGSAP(
+        () => {
+            const el = stampRef.current;
+            if (!el || !animate) return;
+
+            if (prefersReducedMotion()) {
+                gsap.set(el, { clearProps: 'transform,opacity' });
+                return;
+            }
+
+            gsap.fromTo(
+                el,
+                { autoAlpha: 0, scale: 1.35 },
+                {
+                    autoAlpha: 1,
+                    scale: 1,
+                    duration: 0.42,
+                    ease: 'back.out(1.4)',
+                    delay: 0.12,
+                    clearProps: 'opacity,visibility',
+                },
+            );
+        },
+        { dependencies: [animate, stampCode], scope: stampRef, revertOnUpdate: true },
+    );
+
     return (
         <div
+            ref={stampRef}
             role="img"
             data-stamp-animate={animate ? 'true' : undefined}
             className={cn(
@@ -76,9 +106,7 @@ export function InkStamp({
                 theme.ring,
                 theme.fill,
                 sizeClasses,
-                animate
-                    ? 'animate-stamp-press'
-                    : `${tiltClass} transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-0`,
+                animate ? 'origin-center' : `${tiltClass} transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-0`,
                 className,
             )}
             aria-label={`${stampCode} — ${isGold ? t.common.verifiedGold : t.common.standardStamp}`}

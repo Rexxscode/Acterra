@@ -69,7 +69,7 @@ export default function ProfileIndex() {
             <Head title={t.profile.title} />
 
             <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:py-14">
-                <section data-aos="fade-up" className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
+                <section data-reveal="up" className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h1 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
@@ -249,7 +249,7 @@ export default function ProfileIndex() {
                             </div>
                         </fieldset>
 
-                        <fieldset data-aos="fade-up" data-aos-delay="80" className="space-y-4 border-t border-border-hairline pt-5">
+                        <fieldset data-reveal="up" data-reveal-delay="80" className="space-y-4 border-t border-border-hairline pt-5">
                             <legend className="font-display text-sm font-medium text-brand-navy">
                                 {t.profile.passwordSection}
                             </legend>

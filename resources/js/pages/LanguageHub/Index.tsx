@@ -1,12 +1,14 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { CheckCircle2, ChevronDown, Languages, Lightbulb, Search, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { AccordionPanel } from '@/components/ui/AccordionPanel';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useOfflineDraft } from '@/hooks/useOfflineDraft';
 import { useSpeech } from '@/hooks/useSpeech';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { GSAP_EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 import type { PhraseCard, PhraseCategory, SharedProps } from '@/types/models';
 
@@ -31,6 +33,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
     );
 
     const mergedGuestRef = useRef(false);
+    const deckRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
         if (!auth.user || mergedGuestRef.current || guestMastered.length === 0) {
@@ -91,6 +94,35 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
         setOpenTips((prev) => ({ ...prev, [cardId]: !prev[cardId] }));
     };
 
+    useGSAP(
+        () => {
+            const deck = deckRef.current;
+            if (!deck) return;
+
+            const cards = gsap.utils.toArray<HTMLElement>('[data-phrase-card]', deck);
+            if (cards.length === 0) return;
+
+            if (prefersReducedMotion()) {
+                gsap.set(cards, { clearProps: 'all' });
+                return;
+            }
+
+            gsap.fromTo(
+                cards,
+                { autoAlpha: 0, y: 16 },
+                {
+                    autoAlpha: 1,
+                    y: 0,
+                    duration: 0.45,
+                    stagger: 0.05,
+                    ease: GSAP_EASE.out,
+                    clearProps: 'transform,opacity,visibility',
+                },
+            );
+        },
+        { dependencies: [activeCategory], scope: deckRef, revertOnUpdate: true },
+    );
+
     const categoryLabels: Record<PhraseCategory, string> = {
         ice_breaker: t.languageHub.catIceBreaker,
         collaboration: t.languageHub.catCollaboration,
@@ -103,7 +135,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
             <Head title={t.languageHub.title} />
 
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-                <header data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <header data-reveal="up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                             {t.languageHub.title}
@@ -123,8 +155,8 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
 
                 {/* Search + Unmastered Toggle + Category Tabs */}
                 <div
-                    data-aos="fade-up"
-                    data-aos-delay="60"
+                    data-reveal="up"
+                    data-reveal-delay="60"
                     className="mt-6 flex flex-col gap-3 rounded-xl border border-border-hairline bg-surface-card p-4"
                 >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -187,18 +219,19 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                 {/* Phrase & Culture Cards Grid */}
                 <section
                     key={activeCategory}
+                    ref={deckRef}
                     id="phrase-deck-panel"
                     role="tabpanel"
                     aria-labelledby={`phrase-tab-${activeCategory}`}
                     aria-label={t.languageHub.deckLabel}
-                    className="motion-panel mt-6 grid gap-4 md:grid-cols-2"
+                    className="mt-6 grid gap-4 md:grid-cols-2"
                 >
                     {visibleCards.length === 0 ? (
                         <div className="rounded-xl border border-border-hairline bg-surface-card p-10 text-center md:col-span-2">
                             <p className="text-sm font-medium text-ink-muted">{t.languageHub.emptyState}</p>
                         </div>
                     ) : (
-                        visibleCards.map((card, idx) => {
+                        visibleCards.map((card) => {
                             const mastered = isCardMastered(card);
                             const tipOpen = Boolean(openTips[card.id]);
                             const isToggling = togglingCardId === card.id;
@@ -206,8 +239,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                             return (
                                 <article
                                     key={card.id}
-                                    data-aos="fade-up"
-                                    data-aos-delay={Math.min((idx % 4) * 60, 180)}
+                                    data-phrase-card
                                     className={cn(
                                         'flex flex-col justify-between rounded-xl border bg-surface-card p-5 transition-colors',
                                         mastered ? 'border-status-success-border' : 'border-border-hairline',
@@ -258,13 +290,11 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                                     aria-hidden="true"
                                                 />
                                             </button>
-                                            <div className="motion-accordion" data-open={tipOpen ? 'true' : 'false'}>
-                                                <div>
-                                                    <p className="pt-1.5 text-xs leading-relaxed text-ink-body">
-                                                        {pick(card.culture_tip_id, card.culture_tip_en)}
-                                                    </p>
-                                                </div>
-                                            </div>
+                                            <AccordionPanel open={tipOpen}>
+                                                <p className="pt-1.5 text-xs leading-relaxed text-ink-body">
+                                                    {pick(card.culture_tip_id, card.culture_tip_en)}
+                                                </p>
+                                            </AccordionPanel>
                                         </div>
                                     </div>
 

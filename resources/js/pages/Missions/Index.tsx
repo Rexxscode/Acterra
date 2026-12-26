@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ArrowRight, Compass, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { MissionTicketCard } from '@/components/missions/MissionTicketCard';
+import { AccordionPanel } from '@/components/ui/AccordionPanel';
 import { Button } from '@/components/ui/Button';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
@@ -82,7 +83,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
             <Head title={t.missions.title} />
 
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-                <header data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <header data-reveal="up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                             {t.missions.title}
@@ -96,7 +97,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
 
                 {/* Compact Expedition Compass Strip */}
                 {auth.user && compassMissions.length > 0 && !hasActiveFilters && (
-                    <section data-aos="fade-up" className="mt-6 overflow-hidden rounded-xl bg-brand-navy text-white">
+                    <section data-reveal="up" className="mt-6 overflow-hidden rounded-xl bg-brand-navy text-white">
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
                             <div className="flex items-center gap-3">
                                 <Compass className="h-4 w-4 shrink-0 text-accent-amber" strokeWidth={1.5} aria-hidden="true" />
@@ -151,8 +152,8 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
 
                 {/* Search & Progressive-Disclosure Filters (8px control radius, 4px rhythm) */}
                 <section
-                    data-aos="fade-up"
-                    data-aos-delay="60"
+                    data-reveal="up"
+                    data-reveal-delay="60"
                     aria-label={t.missions.filtersLabel}
                     className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5"
                 >
@@ -230,14 +231,9 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                         </div>
                     </div>
 
-                    {/* Secondary Filters (smooth CSS grid accordion on mobile, always open on desktop) */}
-                    <div
-                        id="secondary-mission-filters"
-                        data-open={mobileFiltersOpen ? 'true' : 'false'}
-                        className="motion-accordion motion-accordion-md-open"
-                    >
-                        <div>
-                            <div className="mt-3 flex flex-col gap-3 border-t border-border-hairline pt-3">
+                    {/* Secondary Filters (GSAP accordion on mobile, always open on desktop) */}
+                    <AccordionPanel id="secondary-mission-filters" open={mobileFiltersOpen} desktopAlwaysOpen>
+                        <div className="mt-3 flex flex-col gap-3 border-t border-border-hairline pt-3">
                                 <div
                                     role="group"
                                     aria-label={t.missions.filterDifficulty}
@@ -326,8 +322,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
+                    </AccordionPanel>
                 </section>
 
                 {/* Mission Ticket List */}
@@ -349,7 +344,7 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                         </div>
                     ) : (
                         missions.map((mission, idx) => (
-                            <div key={mission.id} data-aos="fade-up" data-aos-delay={Math.min((idx % 5) * 50, 200)}>
+                            <div key={mission.id} data-reveal="up" data-reveal-delay={Math.min((idx % 5) * 50, 200)}>
                                 <MissionTicketCard mission={mission} />
                             </div>
                         ))

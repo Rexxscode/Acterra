@@ -59,7 +59,7 @@ export default function Login() {
                 </div>
                 <p className="mt-1.5 text-[13px] leading-5 text-ink-muted">{t.auth.quickDemoSub}</p>
 
-                <div className="-mx-2.5 mt-3 flex flex-col">
+                <div data-auth-stagger className="-mx-2.5 mt-3 flex flex-col">
                     {demo_accounts.map((account) => {
                         const isBusy = demoLoadingKey === account.key;
                         return (

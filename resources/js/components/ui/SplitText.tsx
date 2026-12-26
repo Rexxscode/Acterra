@@ -1,5 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
-import { Fragment, type ElementType } from 'react';
+import { Fragment, type ElementType, useRef } from 'react';
+import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 
 interface SplitTextProps {
     text: string;
@@ -11,8 +11,6 @@ interface SplitTextProps {
     duration?: number;
 }
 
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
 export function SplitText({
     text,
     as: Tag = 'span',
@@ -22,7 +20,7 @@ export function SplitText({
     stagger = 0.018,
     duration = 0.6,
 }: SplitTextProps) {
-    const reducedMotion = useReducedMotion();
+    const rootRef = useRef<HTMLElement | null>(null);
     const words = text.split(/\s+/).filter(Boolean);
 
     let unitIndex = 0;
@@ -37,20 +35,38 @@ export function SplitText({
         };
     });
 
-    const animateState = (index: number) => {
-        const transition = reducedMotion
-            ? { duration: 0.12, delay: 0 }
-            : { duration, delay: delay + index * stagger, ease: EASE };
+    useGSAP(
+        () => {
+            const root = rootRef.current;
+            if (!root) return;
 
-        return {
-            initial: reducedMotion ? { opacity: 0, y: '0%' } : { opacity: 0, y: by === 'char' ? '110%' : '100%' },
-            animate: { opacity: 1, y: '0%' },
-            transition,
-        };
-    };
+            const units = gsap.utils.toArray<HTMLElement>('[data-split-unit]', root);
+            if (units.length === 0) return;
+
+            if (prefersReducedMotion()) {
+                gsap.set(units, { clearProps: 'all' });
+                return;
+            }
+
+            gsap.fromTo(
+                units,
+                { yPercent: by === 'char' ? 110 : 100, autoAlpha: 0 },
+                {
+                    yPercent: 0,
+                    autoAlpha: 1,
+                    duration,
+                    delay,
+                    stagger,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity,visibility',
+                },
+            );
+        },
+        { scope: rootRef, dependencies: [text, by, delay, stagger, duration], revertOnUpdate: true },
+    );
 
     return (
-        <Tag className={className}>
+        <Tag ref={rootRef as never} className={className}>
             <span className="sr-only">{text}</span>
             <span aria-hidden="true" className="inline">
                 {tokens.map((token, wordIndex) => (
@@ -58,21 +74,18 @@ export function SplitText({
                         <span className="-mb-[0.14em] inline-block overflow-hidden pb-[0.14em] align-bottom">
                             {token.chars ? (
                                 token.chars.map(({ char, index }) => (
-                                    <motion.span
+                                    <span
                                         key={index}
+                                        data-split-unit
                                         className="inline-block will-change-transform"
-                                        {...animateState(index)}
                                     >
                                         {char}
-                                    </motion.span>
+                                    </span>
                                 ))
                             ) : (
-                                <motion.span
-                                    className="inline-block will-change-transform"
-                                    {...animateState(token.index)}
-                                >
+                                <span data-split-unit className="inline-block will-change-transform">
                                     {token.word}
-                                </motion.span>
+                                </span>
                             )}
                         </span>
                         {wordIndex < tokens.length - 1 ? ' ' : null}
