@@ -1648,9 +1648,134 @@ html[data-auth-flight='to-login'] .auth-flight-plane-inner {
     100% { opacity: 0; transform: translateX(-12vw); }
 }
 
+/* Custom flight-path page scrollbar */
+.flight-scrollbar {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    html.flight-scrollbar-ready {
+        scrollbar-width: none;
+    }
+
+    html.flight-scrollbar-ready::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+    }
+
+    html.flight-scrollbar-ready body {
+        padding-right: 1rem;
+    }
+
+    .flight-scrollbar {
+        display: flex;
+    }
+}
+
+html.flight-scrollbar-dragging {
+    scroll-behavior: auto;
+    user-select: none;
+}
+
+html.flight-scrollbar-dragging,
+html.flight-scrollbar-dragging * {
+    cursor: grabbing !important;
+}
+
+html[data-auth-flight] .flight-scrollbar {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.flight-scrollbar-route {
+    background-image: linear-gradient(to bottom, rgba(40, 100, 219, 0.34) 45%, transparent 45%);
+    background-size: 2px 10px;
+    background-repeat: repeat-y;
+    background-position: center top;
+    animation: flight-route-drift 2s linear infinite;
+}
+
+.flight-scrollbar.is-scrolling .flight-scrollbar-route {
+    animation-duration: 0.65s;
+}
+
+@keyframes flight-route-drift {
+    from {
+        background-position: center 0;
+    }
+    to {
+        background-position: center 10px;
+    }
+}
+
+.flight-scrollbar-cloud {
+    animation: flight-cloud-nudge 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes flight-cloud-nudge {
+    from {
+        transform: translateX(-1.5px);
+    }
+    to {
+        transform: translateX(1.5px);
+    }
+}
+
+.flight-scrollbar-thumb {
+    transition:
+        transform 200ms var(--ease-unslop),
+        box-shadow 200ms var(--ease-unslop);
+}
+
+.flight-scrollbar-track:hover .flight-scrollbar-thumb,
+.flight-scrollbar.is-dragging .flight-scrollbar-thumb,
+.flight-scrollbar-track:focus-visible .flight-scrollbar-thumb {
+    transform: scale(1.08);
+    box-shadow: 0 8px 22px -6px rgba(40, 100, 219, 0.8);
+}
+
+.flight-scrollbar.is-scrolling .flight-scrollbar-thumb {
+    box-shadow: 0 8px 22px -5px rgba(40, 100, 219, 0.85);
+}
+
+.flight-scrollbar-plane {
+    animation: flight-plane-bob 2.4s ease-in-out infinite alternate;
+}
+
+.flight-scrollbar.is-scrolling .flight-scrollbar-plane {
+    animation-duration: 0.7s;
+}
+
+@keyframes flight-plane-bob {
+    from {
+        transform: translateY(-1.2px);
+    }
+    to {
+        transform: translateY(1.2px);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .auth-sky-clouds {
         animation: none;
+    }
+
+    .flight-scrollbar-route,
+    .flight-scrollbar-cloud,
+    .flight-scrollbar-plane {
+        animation: none;
+    }
+
+    .flight-scrollbar-thumb {
+        transition: none;
+    }
+
+    .flight-scrollbar-track:hover .flight-scrollbar-thumb,
+    .flight-scrollbar.is-dragging .flight-scrollbar-thumb,
+    .flight-scrollbar-track:focus-visible .flight-scrollbar-thumb {
+        transform: none;
     }
     .mission-transition .mission-reveal,
     .mission-transition .mission-reveal-meta,

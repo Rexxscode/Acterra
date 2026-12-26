@@ -51,6 +51,7 @@ export const id = {
         reviewMode: 'Verifikasi Mentor',
         attachment: 'Lampiran Bukti',
         impactCardLabel: 'Kartu Dampak ACTERRA',
+        scrollbarLabel: 'Posisi gulir halaman',
         countryNames: {
             ID: 'Indonesia',
             JP: 'Jepang',

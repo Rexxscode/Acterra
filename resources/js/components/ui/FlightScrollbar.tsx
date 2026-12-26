@@ -1,0 +1,235 @@
+import { Cloud, Plane } from 'lucide-react';
+import { type KeyboardEvent, type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useT } from '@/i18n/useT';
+import { cn } from '@/lib/utils';
+
+const THUMB_SIZE = 32;
+
+function getMaxScroll(): number {
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+}
+
+export function FlightScrollbar() {
+    const { t } = useT();
+    const trackRef = useRef<HTMLDivElement>(null);
+    const thumbRef = useRef<HTMLDivElement>(null);
+    const dragRef = useRef<{ pointerId: number; grabOffset: number } | null>(null);
+    const idleTimerRef = useRef<number | undefined>(undefined);
+    const [progress, setProgress] = useState(0);
+    const [overflowing, setOverflowing] = useState(false);
+    const [scrolling, setScrolling] = useState(false);
+    const [dragging, setDragging] = useState(false);
+
+    useLayoutEffect(() => {
+        const root = document.documentElement;
+        root.classList.add('flight-scrollbar-ready');
+
+        return () => {
+            root.classList.remove('flight-scrollbar-ready', 'flight-scrollbar-dragging');
+        };
+    }, []);
+
+    useEffect(() => {
+        let frame = 0;
+
+        const measure = () => {
+            frame = 0;
+            const max = getMaxScroll();
+            if (max <= 8) {
+                setOverflowing(false);
+                setProgress(0);
+                return;
+            }
+            setOverflowing(true);
+            setProgress(Math.min(1, Math.max(0, window.scrollY / max)));
+        };
+
+        const requestMeasure = () => {
+            if (!frame) {
+                frame = window.requestAnimationFrame(measure);
+            }
+        };
+
+        const handleScroll = () => {
+            requestMeasure();
+            setScrolling(true);
+            if (idleTimerRef.current) {
+                window.clearTimeout(idleTimerRef.current);
+            }
+            idleTimerRef.current = window.setTimeout(() => setScrolling(false), 550);
+        };
+
+        measure();
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('resize', requestMeasure);
+
+        const observer = new ResizeObserver(requestMeasure);
+        observer.observe(document.body);
+        observer.observe(document.documentElement);
+
+        return () => {
+            if (frame) {
+                window.cancelAnimationFrame(frame);
+            }
+            if (idleTimerRef.current) {
+                window.clearTimeout(idleTimerRef.current);
+            }
+            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('resize', requestMeasure);
+            observer.disconnect();
+        };
+    }, []);
+
+    const scrollFromClientY = (clientY: number, grabOffset: number) => {
+        const track = trackRef.current;
+        if (!track) return;
+
+        const rect = track.getBoundingClientRect();
+        const range = rect.height - THUMB_SIZE;
+        const max = getMaxScroll();
+        if (range <= 0 || max <= 0) return;
+
+        const top = Math.min(Math.max(clientY - rect.top - grabOffset, 0), range);
+        window.scrollTo({ top: (top / range) * max, behavior: 'auto' });
+    };
+
+    const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        const track = trackRef.current;
+        const thumb = thumbRef.current;
+        if (!track || !thumb) return;
+
+        const thumbRect = thumb.getBoundingClientRect();
+        const onThumb = event.clientY >= thumbRect.top && event.clientY <= thumbRect.bottom;
+        const grabOffset = onThumb ? event.clientY - thumbRect.top : THUMB_SIZE / 2;
+
+        dragRef.current = { pointerId: event.pointerId, grabOffset };
+        track.setPointerCapture(event.pointerId);
+        document.documentElement.classList.add('flight-scrollbar-dragging');
+        setDragging(true);
+        event.preventDefault();
+        scrollFromClientY(event.clientY, grabOffset);
+    };
+
+    const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+        const drag = dragRef.current;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        scrollFromClientY(event.clientY, drag.grabOffset);
+    };
+
+    const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+        const drag = dragRef.current;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+
+        dragRef.current = null;
+        document.documentElement.classList.remove('flight-scrollbar-dragging');
+        setDragging(false);
+        if (trackRef.current?.hasPointerCapture(event.pointerId)) {
+            trackRef.current.releasePointerCapture(event.pointerId);
+        }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        const max = getMaxScroll();
+        if (max <= 0) return;
+
+        const pageStep = window.innerHeight * 0.85;
+        let target: number | null = null;
+
+        switch (event.key) {
+            case 'ArrowDown':
+                target = window.scrollY + 56;
+                break;
+            case 'ArrowUp':
+                target = window.scrollY - 56;
+                break;
+            case 'PageDown':
+                target = window.scrollY + pageStep;
+                break;
+            case 'PageUp':
+                target = window.scrollY - pageStep;
+                break;
+            case 'Home':
+                target = 0;
+                break;
+            case 'End':
+                target = max;
+                break;
+            default:
+                return;
+        }
+
+        event.preventDefault();
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({
+            top: Math.min(Math.max(target, 0), max),
+            behavior: reduceMotion ? 'auto' : 'smooth',
+        });
+    };
+
+    if (!overflowing) return null;
+
+    const percent = Math.round(progress * 100);
+
+    return (
+        <div className="flight-scrollbar fixed top-[84px] right-1 bottom-5 z-30 w-6 select-none">
+            <Cloud
+                className="flight-scrollbar-cloud mb-1 h-4 w-4 shrink-0 text-brand-blue/45"
+                strokeWidth={1.8}
+                aria-hidden="true"
+            />
+
+            <div
+                ref={trackRef}
+                role="scrollbar"
+                aria-label={t.common.scrollbarLabel}
+                aria-controls="main-content"
+                aria-orientation="vertical"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                aria-valuetext={`${percent}%`}
+                tabIndex={0}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+                onKeyDown={handleKeyDown}
+                className={cn(
+                    'flight-scrollbar-track relative w-6 flex-1 cursor-pointer touch-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue',
+                    scrolling && 'is-scrolling',
+                    dragging && 'is-dragging',
+                )}
+            >
+                <span
+                    aria-hidden="true"
+                    className="flight-scrollbar-route pointer-events-none absolute inset-y-1 left-1/2 w-0.5 -translate-x-1/2 rounded-full"
+                />
+
+                <span
+                    aria-hidden="true"
+                    className="flight-scrollbar-progress pointer-events-none absolute top-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-gradient-to-b from-brand-blue/65 to-brand-blue/20"
+                    style={{ height: `calc(${progress * 100}% - ${progress * 16}px)` }}
+                />
+
+                <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-brand-blue/30"
+                />
+
+                <div
+                    ref={thumbRef}
+                    aria-hidden="true"
+                    style={{ top: `calc(${progress * 100}% - ${progress * THUMB_SIZE}px)` }}
+                    className="pointer-events-none absolute left-1/2 h-8 w-8 -translate-x-1/2"
+                >
+                    <div className="flight-scrollbar-thumb flex h-full w-full items-center justify-center rounded-full border border-white/85 bg-gradient-to-br from-brand-blue to-brand-navy text-white shadow-[0_6px_18px_-6px_rgba(40,100,219,0.7)]">
+                        <span className="flight-scrollbar-plane inline-flex">
+                            <Plane className="h-4 w-4" strokeWidth={1.9} />
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

@@ -21,6 +21,7 @@ import { BrandIcon, BrandLockup } from '@/components/brand/Logo';
 import { StampModal } from '@/components/passport/StampModal';
 import { Button } from '@/components/ui/Button';
 import { countryLabel } from '@/components/ui/CategoryBadge';
+import { FlightScrollbar } from '@/components/ui/FlightScrollbar';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useT } from '@/i18n/useT';
 import { initAos } from '@/lib/aos';
@@ -693,6 +694,9 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             {/* Airplane / cloud transition layer for Login <-> Register */}
             {isAuthFlightRoute && <AuthFlightOverlay />}
+
+            {/* Custom flight-path scrollbar for desktop pointer devices */}
+            <FlightScrollbar />
         </div>
     );
 }

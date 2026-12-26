@@ -53,6 +53,7 @@ export const en: TranslationSchema = {
         reviewMode: 'Mentor Review',
         attachment: 'Attachment Proof',
         impactCardLabel: 'ACTERRA Impact Card',
+        scrollbarLabel: 'Page scroll position',
         countryNames: {
             ID: 'Indonesia',
             JP: 'Japan',
