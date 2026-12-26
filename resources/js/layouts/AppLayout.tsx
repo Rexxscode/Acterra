@@ -578,7 +578,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 >
                                     {t.nav.login}
                                 </Link>
-                                <Button asChild variant="primary" size="sm" className="hidden md:inline-flex">
+                                <Button asChild variant="primary" size="sm" className="inline-flex">
                                     <Link href="/register">{t.nav.register}</Link>
                                 </Button>
                             </div>
