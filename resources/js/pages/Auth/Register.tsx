@@ -1,5 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { AuthField, AuthFieldGrid, authInputClass, authInputErrorClass } from '@/components/auth/AuthField';
 import { AuthShell } from '@/components/auth/AuthShell';
@@ -44,7 +44,7 @@ export default function Register() {
     );
 
     const perksPanel = (
-        <div className="rounded-3xl border border-white/70 bg-white/55 p-5 backdrop-blur-md sm:p-6">
+        <div className="rounded-3xl border border-white/80 bg-white/70 p-5 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.28)] sm:p-6">
             <h2 className="font-display text-base font-semibold tracking-[-0.01em] text-brand-navy">
                 {t.auth.registerPerksTitle}
             </h2>
@@ -53,8 +53,10 @@ export default function Register() {
                     <li key={perk} className="flex items-start gap-2.5 text-sm leading-6 text-ink-body">
                         <span
                             aria-hidden="true"
-                            className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-blue"
-                        />
+                            className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-blue/10 text-brand-blue"
+                        >
+                            <Check className="h-3 w-3" strokeWidth={2.2} />
+                        </span>
                         <span>{perk}</span>
                     </li>
                 ))}
@@ -74,41 +76,48 @@ export default function Register() {
                     <p className="mt-1.5 text-sm leading-6 text-ink-muted">{t.auth.registerFormSubtitle}</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+                <form onSubmit={handleSubmit} className="mt-5 space-y-5">
                     <fieldset>
                         <legend className="px-0 text-[13px] font-semibold text-brand-navy/70">
                             {t.auth.registerIdentity}
                         </legend>
-                        <div className="mt-4 space-y-5">
-                            <AuthField id="name" label={t.auth.name} error={errors.name} errorId="reg-name-error">
-                                <input
-                                    id="name"
-                                    name="name"
-                                    type="text"
-                                    required
-                                    autoComplete="name"
-                                    aria-invalid={Boolean(errors.name)}
-                                    aria-describedby={errors.name ? 'reg-name-error' : undefined}
-                                    value={data.name}
-                                    onChange={(e) => setData('name', e.target.value)}
-                                    className={cn(authInputClass, authInputErrorClass(Boolean(errors.name)))}
-                                />
-                            </AuthField>
+                        <div className="mt-3 space-y-4">
+                            <AuthFieldGrid>
+                                <AuthField id="name" label={t.auth.name} error={errors.name} errorId="reg-name-error">
+                                    <input
+                                        id="name"
+                                        name="name"
+                                        type="text"
+                                        required
+                                        autoComplete="name"
+                                        aria-invalid={Boolean(errors.name)}
+                                        aria-describedby={errors.name ? 'reg-name-error' : undefined}
+                                        value={data.name}
+                                        onChange={(e) => setData('name', e.target.value)}
+                                        className={cn(authInputClass, authInputErrorClass(Boolean(errors.name)))}
+                                    />
+                                </AuthField>
 
-                            <AuthField id="email" label={t.auth.email} error={errors.email} errorId="reg-email-error">
-                                <input
+                                <AuthField
                                     id="email"
-                                    name="email"
-                                    type="email"
-                                    required
-                                    autoComplete="email"
-                                    aria-invalid={Boolean(errors.email)}
-                                    aria-describedby={errors.email ? 'reg-email-error' : undefined}
-                                    value={data.email}
-                                    onChange={(e) => setData('email', e.target.value)}
-                                    className={cn(authInputClass, authInputErrorClass(Boolean(errors.email)))}
-                                />
-                            </AuthField>
+                                    label={t.auth.email}
+                                    error={errors.email}
+                                    errorId="reg-email-error"
+                                >
+                                    <input
+                                        id="email"
+                                        name="email"
+                                        type="email"
+                                        required
+                                        autoComplete="email"
+                                        aria-invalid={Boolean(errors.email)}
+                                        aria-describedby={errors.email ? 'reg-email-error' : undefined}
+                                        value={data.email}
+                                        onChange={(e) => setData('email', e.target.value)}
+                                        className={cn(authInputClass, authInputErrorClass(Boolean(errors.email)))}
+                                    />
+                                </AuthField>
+                            </AuthFieldGrid>
 
                             <AuthField
                                 id="school_name"
@@ -188,7 +197,7 @@ export default function Register() {
                         <legend className="px-0 text-[13px] font-semibold text-brand-navy/70">
                             {t.auth.registerSecurity}
                         </legend>
-                        <AuthFieldGrid className="mt-4">
+                        <AuthFieldGrid className="mt-3">
                             <AuthField
                                 id="password"
                                 label={t.auth.password}
@@ -252,16 +261,16 @@ export default function Register() {
                     </div>
                 </form>
 
-                <p className="mt-6 text-center text-sm text-ink-muted">
+                <div className="mt-6 border-t border-border-hairline pt-5 text-center text-sm text-ink-muted">
                     {t.auth.hasAccount}{' '}
                     <Link
                         href="/login"
                         onClick={(event) => startAuthFlight('/login', 'to-login', event)}
-                        className="font-semibold text-brand-blue transition-colors hover:text-brand-blue-hover hover:underline"
+                        className="font-semibold text-brand-blue underline-offset-4 transition-colors hover:text-brand-blue-hover hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                     >
                         {t.nav.login}
                     </Link>
-                </p>
+                </div>
             </AuthShell>
         </AppLayout>
     );

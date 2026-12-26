@@ -50,7 +50,7 @@ export default function Login() {
 
     const demoPanel =
         demo_accounts.length > 0 ? (
-            <div className="rounded-3xl border border-white/70 bg-white/55 p-5 backdrop-blur-md sm:p-6">
+            <div className="rounded-3xl border border-white/80 bg-white/70 p-5 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.28)] sm:p-6">
                 <div className="flex items-center gap-2">
                     <ArrowLeftRight className="h-4 w-4 text-brand-blue" strokeWidth={1.6} aria-hidden="true" />
                     <h2 className="font-display text-base font-semibold tracking-[-0.01em] text-brand-navy">
@@ -68,7 +68,7 @@ export default function Login() {
                                 type="button"
                                 disabled={demoLoadingKey !== null}
                                 onClick={() => handleDemoLogin(account.key)}
-                                className="group flex min-h-14 w-full items-center justify-between gap-3 rounded-xl px-2.5 py-3 text-left transition-colors duration-200 hover:bg-white/70 focus-visible:bg-white/70 disabled:cursor-default disabled:opacity-60 cursor-pointer"
+                                className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-2.5 py-3 text-left transition-colors duration-200 hover:bg-white focus-visible:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue disabled:cursor-default disabled:opacity-60"
                             >
                                 <span className="min-w-0">
                                     <span className="block truncate text-sm font-semibold text-brand-navy">
@@ -171,16 +171,16 @@ export default function Login() {
                     </div>
                 </form>
 
-                <p className="mt-6 text-center text-sm text-ink-muted">
+                <div className="mt-6 border-t border-border-hairline pt-5 text-center text-sm text-ink-muted">
                     {t.auth.noAccount}{' '}
                     <Link
                         href="/register"
                         onClick={(event) => startAuthFlight('/register', 'to-register', event)}
-                        className="font-semibold text-brand-blue transition-colors hover:text-brand-blue-hover hover:underline"
+                        className="font-semibold text-brand-blue underline-offset-4 transition-colors hover:text-brand-blue-hover hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                     >
                         {t.nav.register}
                     </Link>
-                </p>
+                </div>
             </AuthShell>
         </AppLayout>
     );
