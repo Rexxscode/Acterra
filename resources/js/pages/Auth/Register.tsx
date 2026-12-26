@@ -69,7 +69,7 @@ export default function Register() {
             <Head title={t.auth.registerTitle} />
 
             <AuthShell hero={hero} aside={perksPanel}>
-                <div>
+                <div className="text-center">
                     <h2 className="font-display text-[1.65rem] leading-tight font-semibold tracking-[-0.025em] text-brand-navy">
                         {t.auth.registerFormTitle}
                     </h2>

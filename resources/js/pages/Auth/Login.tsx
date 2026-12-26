@@ -107,7 +107,7 @@ export default function Login() {
             <Head title={t.auth.loginTitle} />
 
             <AuthShell hero={hero} aside={demoPanel}>
-                <div>
+                <div className="text-center">
                     <h2 className="font-display text-[1.65rem] leading-tight font-semibold tracking-[-0.025em] text-brand-navy">
                         {t.auth.loginFormTitle}
                     </h2>
