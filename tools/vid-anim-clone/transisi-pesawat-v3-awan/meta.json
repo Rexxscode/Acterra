@@ -1,0 +1,10 @@
+{
+  "fps": 60.0,
+  "width": 1280,
+  "height": 720,
+  "reported_frames": 444,
+  "codec": "h264",
+  "source": "source.mp4",
+  "origin": "C:\\Users\\Fauzan\\Downloads\\transisi-pesawat-v3-awan.mp4",
+  "ffmpeg_available": true
+}

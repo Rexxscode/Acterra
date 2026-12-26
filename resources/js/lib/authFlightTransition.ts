@@ -38,7 +38,9 @@ export function startAuthFlight(
     }
 
     const root = document.documentElement;
+    const liveHiddenClass = 'auth-flight-live-hidden';
     const cleanup = () => {
+        root.classList.remove(liveHiddenClass);
         if (root.dataset.authFlight === direction) {
             delete root.dataset.authFlight;
         }
@@ -49,8 +51,19 @@ export function startAuthFlight(
     router.visit(href, {
         viewTransition: (transition) => {
             root.dataset.authFlight = direction;
+            // Hide the live overlay from the moment the DOM swaps until the
+            // pseudo tree takes over (prevents the full-screen navy tether
+            // sheet flashing before the snapshots are active). Do NOT keep it
+            // hidden during the transition: Chrome live-renders the named
+            // ::view-transition-new layers from the live overlay elements.
+            root.classList.add(liveHiddenClass);
             window.clearTimeout(safetyTimer);
             safetyTimer = window.setTimeout(cleanup, 2600);
+            transition.ready
+                .then(() => {
+                    root.classList.remove(liveHiddenClass);
+                })
+                .catch(() => {});
             transition.finished.finally(() => {
                 window.clearTimeout(safetyTimer);
                 cleanup();

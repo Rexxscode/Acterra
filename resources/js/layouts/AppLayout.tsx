@@ -15,6 +15,7 @@ import {
     X,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AuthSkyBackdrop } from '@/components/auth/AuthSkyBackdrop';
 import { AuthFlightOverlay } from '@/components/auth/AuthFlightOverlay';
 import { BrandIcon, BrandLockup } from '@/components/brand/Logo';
 import { StampModal } from '@/components/passport/StampModal';
@@ -257,7 +258,8 @@ export function AppLayout({ children }: AppLayoutProps) {
     const isErrorFlash = Boolean(flash.error && !flash.success);
 
     return (
-        <div className="flex min-h-dvh flex-col bg-surface-bg text-ink-body">
+        <div className="relative isolate flex min-h-dvh flex-col bg-surface-bg text-ink-body">
+            {isAuthFlightRoute && <AuthSkyBackdrop />}
             <a
                 href="#main-content"
                 className="no-print sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand-navy focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"

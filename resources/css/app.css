@@ -1017,17 +1017,22 @@
 
 /* Auth transition: airplane / cloud flight between Login and Register */
 :root {
-    --auth-flight-duration: 1300ms;
-    --auth-flight-ease: cubic-bezier(0.48, 0.02, 0.22, 1);
-    --auth-flight-rig-anim: auth-flight-rig-right;
-    --auth-flight-clip-anim: auth-flight-clip-right;
+    --auth-flight-duration: 1600ms;
     --auth-flight-old-anim: auth-flight-old-right;
+    --auth-flight-clip-anim: auth-flight-clip-right;
+    --auth-flight-tear-anim: auth-flight-tear-right;
+    --auth-flight-plane-anim: auth-flight-plane-right;
+    --auth-flight-tether-top-anim: auth-flight-tether-top-right;
+    --auth-flight-tether-bottom-anim: auth-flight-tether-bottom-right;
 }
 
 html[data-auth-flight='to-login'] {
-    --auth-flight-rig-anim: auth-flight-rig-left;
-    --auth-flight-clip-anim: auth-flight-clip-left;
     --auth-flight-old-anim: auth-flight-old-left;
+    --auth-flight-clip-anim: auth-flight-clip-left;
+    --auth-flight-tear-anim: auth-flight-tear-left;
+    --auth-flight-plane-anim: auth-flight-plane-left;
+    --auth-flight-tether-top-anim: auth-flight-tether-top-left;
+    --auth-flight-tether-bottom-anim: auth-flight-tether-bottom-left;
 }
 
 .auth-flight-root {
@@ -1038,6 +1043,39 @@ html[data-auth-flight] .auth-flight-root {
     display: block;
 }
 
+html.auth-flight-live-hidden .auth-flight-root {
+    visibility: hidden;
+}
+
+.auth-sky-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    pointer-events: none;
+    overflow: hidden;
+    background: linear-gradient(
+        180deg,
+        #dbe7ff 0%,
+        #eef4ff 42%,
+        #dfe9ff 100%
+    );
+}
+
+.auth-sky-clouds {
+    position: absolute;
+    inset: -4%;
+    animation: auth-sky-drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes auth-sky-drift {
+    from {
+        transform: translateX(-1.2vw);
+    }
+    to {
+        transform: translateX(1.2vw);
+    }
+}
+
 .auth-flight-layer {
     position: fixed;
     inset: 0;
@@ -1045,31 +1083,24 @@ html[data-auth-flight] .auth-flight-root {
     overflow: hidden;
 }
 
-.auth-flight-sky {
-    view-transition-name: auth-flight-sky;
-    background: linear-gradient(
-        180deg,
-        rgba(228, 237, 255, 0.62) 0%,
-        rgba(213, 227, 255, 0.46) 55%,
-        rgba(226, 236, 255, 0.6) 100%
-    );
+.auth-flight-dashes {
+    view-transition-name: auth-flight-dashes;
 }
 
-.auth-flight-rig {
-    view-transition-name: auth-flight-rig;
+.auth-flight-tear {
+    view-transition-name: auth-flight-tear;
 }
 
-.auth-flight-rig-inner {
+.auth-flight-tear-inner {
     position: absolute;
     inset: 0;
 }
 
-html[data-auth-flight='to-login'] .auth-flight-rig-inner {
+html[data-auth-flight='to-login'] .auth-flight-tear-inner {
     transform: scaleX(-1);
-    transform-origin: center;
 }
 
-.auth-flight-rig-svg {
+.auth-flight-tear-svg {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -1077,34 +1108,10 @@ html[data-auth-flight='to-login'] .auth-flight-rig-inner {
     overflow: visible;
 }
 
-.auth-flight-plane {
-    position: absolute;
-    top: 50%;
-    left: 24.3vw;
-    width: clamp(96px, 20.5vw, 262px);
-    height: auto;
-    overflow: visible;
-    transform: translate(-84.3%, -50%);
-}
-
-.auth-flight-trail {
-    position: absolute;
-    inset: 0;
-}
-
-.auth-flight-trail-dot {
-    position: absolute;
-    top: 50%;
-    aspect-ratio: 1;
-    border-radius: 9999px;
-    background: #466fdd;
-    transform: translate(-50%, -50%);
-}
-
 .auth-flight-dot {
     position: absolute;
-    left: 49.75%;
-    width: clamp(10px, 1.33vw, 17px);
+    left: calc(50% - 3.75vw);
+    width: clamp(10px, 1.45vw, 19px);
     aspect-ratio: 1;
     border-radius: 9999px;
     background: #12264f;
@@ -1112,154 +1119,539 @@ html[data-auth-flight='to-login'] .auth-flight-rig-inner {
 }
 
 .auth-flight-dot-top {
-    top: 17.5%;
+    top: 20.8%;
 }
 
 .auth-flight-dot-bottom {
-    top: 82.5%;
+    top: 79.2%;
 }
 
-@keyframes auth-flight-old-right {
-    0% {
-        opacity: 1;
-        filter: grayscale(0) brightness(1);
-        transform: scale(1) rotate(0deg);
-    }
-    20% {
-        opacity: 1;
-        filter: grayscale(0.6) brightness(0.86);
-        transform: scale(0.992) rotate(-0.5deg);
-    }
-    100% {
-        opacity: 1;
-        filter: grayscale(0.8) brightness(0.8);
-        transform: scale(0.98) rotate(-1.2deg);
-    }
+.auth-flight-tether {
+    background: #12264f;
 }
 
-@keyframes auth-flight-old-left {
-    0% {
-        opacity: 1;
-        filter: grayscale(0) brightness(1);
-        transform: scale(1) rotate(0deg);
-    }
-    20% {
-        opacity: 1;
-        filter: grayscale(0.6) brightness(0.86);
-        transform: scale(0.992) rotate(0.5deg);
-    }
-    100% {
-        opacity: 1;
-        filter: grayscale(0.8) brightness(0.8);
-        transform: scale(0.98) rotate(1.2deg);
-    }
+.auth-flight-tether-top {
+    view-transition-name: auth-flight-tether-top;
 }
 
-@keyframes auth-flight-clip-right {
-    0% {
-        opacity: 1;
-        clip-path: polygon(118vw 0, 100% 0, 100% 100%, 118vw 100%, 116.6vw 78%, 116vw 50%, 116.6vw 22%);
-    }
-    100% {
-        opacity: 1;
-        clip-path: polygon(-14vw 0, 100% 0, 100% 100%, -14vw 100%, -15.4vw 78%, -16vw 50%, -15.4vw 22%);
-    }
+.auth-flight-tether-bottom {
+    view-transition-name: auth-flight-tether-bottom;
 }
 
-@keyframes auth-flight-clip-left {
-    0% {
-        opacity: 1;
-        clip-path: polygon(0 0, -26vw 0, -24.6vw 22%, -24vw 50%, -24.6vw 78%, -26vw 100%, 0 100%);
-    }
-    100% {
-        opacity: 1;
-        clip-path: polygon(0 0, 118vw 0, 119.4vw 22%, 120vw 50%, 119.4vw 78%, 118vw 100%, 0 100%);
-    }
+.auth-flight-trail {
+    view-transition-name: auth-flight-trail;
 }
 
-@keyframes auth-flight-rig-right {
-    0% {
-        transform: translateX(67vw);
-    }
-    100% {
-        transform: translateX(-65vw);
-    }
+.auth-flight-trail-inner {
+    position: absolute;
+    inset: 0;
 }
 
-@keyframes auth-flight-rig-left {
-    0% {
-        transform: translateX(-75vw);
-    }
-    100% {
-        transform: translateX(69vw);
-    }
+html[data-auth-flight='to-login'] .auth-flight-trail-inner {
+    transform: scaleX(-1);
 }
 
-@keyframes auth-flight-sky-drift {
-    0% {
-        opacity: 0;
-        transform: scale(1.04) translateX(1vw);
-    }
-    10% {
-        opacity: 1;
-    }
-    75% {
-        opacity: 1;
-    }
-    100% {
-        opacity: 0;
-        transform: scale(1.04) translateX(-1vw);
-    }
+.auth-flight-trail-dot {
+    position: absolute;
+    top: 50%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: #4c74da;
+    transform: translate(-50%, -50%);
+}
+
+.auth-flight-plane {
+    view-transition-name: auth-flight-plane;
+}
+
+.auth-flight-plane-inner {
+    position: absolute;
+    left: calc(50% - 8.3vw);
+    top: calc(50% - 3.26vw);
+    width: 16.6vw;
+    aspect-ratio: 280 / 110;
+}
+
+html[data-auth-flight='to-login'] .auth-flight-plane-inner {
+    transform: scaleX(-1);
+}
+
+.auth-flight-plane-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
 }
 
 ::view-transition-group(root) {
+    z-index: 1;
     animation: none;
 }
 
-::view-transition-group(auth-flight-sky) {
-    z-index: 2;
-    animation: none;
-}
-
-::view-transition-group(auth-flight-rig) {
+::view-transition-group(auth-flight-dashes) {
     z-index: 3;
+    animation: none;
+}
+
+::view-transition-group(auth-flight-tear) {
+    z-index: 4;
+    animation: none;
+}
+
+::view-transition-group(auth-flight-trail) {
+    z-index: 5;
+    animation: none;
+}
+
+::view-transition-group(auth-flight-tether-top),
+::view-transition-group(auth-flight-tether-bottom) {
+    z-index: 6;
+    animation: none;
+}
+
+::view-transition-group(auth-flight-plane) {
+    z-index: 7;
     animation: none;
 }
 
 ::view-transition-old(root) {
     animation-name: var(--auth-flight-old-anim);
     animation-duration: var(--auth-flight-duration);
-    animation-timing-function: var(--auth-flight-ease);
+    animation-timing-function: linear;
     animation-fill-mode: both;
 }
 
 ::view-transition-new(root) {
     animation-name: var(--auth-flight-clip-anim);
     animation-duration: var(--auth-flight-duration);
-    animation-timing-function: var(--auth-flight-ease);
+    animation-timing-function: linear;
     animation-fill-mode: both;
 }
 
-::view-transition-old(auth-flight-sky),
-::view-transition-old(auth-flight-rig) {
+::view-transition-old(auth-flight-dashes),
+::view-transition-old(auth-flight-tear),
+::view-transition-old(auth-flight-trail),
+::view-transition-old(auth-flight-tether-top),
+::view-transition-old(auth-flight-tether-bottom),
+::view-transition-old(auth-flight-plane) {
     display: none;
 }
 
-::view-transition-new(auth-flight-sky) {
-    animation-name: auth-flight-sky-drift;
+::view-transition-new(auth-flight-dashes) {
+    animation-name: auth-flight-dashes-drift;
     animation-duration: var(--auth-flight-duration);
     animation-timing-function: linear;
     animation-fill-mode: both;
 }
 
-::view-transition-new(auth-flight-rig) {
-    animation-name: var(--auth-flight-rig-anim);
+::view-transition-new(auth-flight-tear) {
+    animation-name: var(--auth-flight-tear-anim);
     animation-duration: var(--auth-flight-duration);
-    animation-timing-function: var(--auth-flight-ease);
+    animation-timing-function: linear;
     animation-fill-mode: both;
 }
 
+::view-transition-new(auth-flight-trail) {
+    animation-name: var(--auth-flight-plane-anim), auth-flight-trail-fade;
+    animation-duration: var(--auth-flight-duration), var(--auth-flight-duration);
+    animation-timing-function: linear, linear;
+    animation-fill-mode: both, both;
+}
+
+::view-transition-new(auth-flight-tether-top) {
+    animation-name: var(--auth-flight-tether-top-anim);
+    animation-duration: var(--auth-flight-duration);
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+}
+
+::view-transition-new(auth-flight-tether-bottom) {
+    animation-name: var(--auth-flight-tether-bottom-anim);
+    animation-duration: var(--auth-flight-duration);
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+}
+
+::view-transition-new(auth-flight-plane) {
+    animation-name: var(--auth-flight-plane-anim);
+    animation-duration: var(--auth-flight-duration);
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+}
+
+@keyframes auth-flight-trail-fade {
+    0% {
+        opacity: 1;
+    }
+    86% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+/* Generated by tools/vid-anim-clone/transisi-pesawat-v3-awan/gen_css.py — do not hand-edit numbers */
+@keyframes auth-flight-plane-right {
+    0% { transform: translate(55.6vw, -0.18vh); }
+    4% { transform: translate(50.96vw, -0.1vh); }
+    8% { transform: translate(45.95vw, -0.18vh); }
+    12% { transform: translate(40.5vw, -0.41vh); }
+    16% { transform: translate(34.22vw, -0.74vh); }
+    20% { transform: translate(28.1vw, -1.1vh); }
+    24% { transform: translate(22.96vw, -1.42vh); }
+    28% { transform: translate(18.5vw, -1.64vh); }
+    32% { transform: translate(14.76vw, -1.7vh); }
+    36% { transform: translate(11.5vw, -1.6vh); }
+    40% { transform: translate(8.72vw, -1.35vh); }
+    44% { transform: translate(6vw, -1.01vh); }
+    48% { transform: translate(2.93vw, -0.65vh); }
+    52% { transform: translate(-0.5vw, -0.34vh); }
+    56% { transform: translate(-4.55vw, -0.15vh); }
+    60% { transform: translate(-9vw, -0.11vh); }
+    64% { transform: translate(-13.56vw, -0.23vh); }
+    68% { transform: translate(-18.5vw, -0.49vh); }
+    72% { transform: translate(-24.31vw, -0.83vh); }
+    76% { transform: translate(-30.2vw, -1.19vh); }
+    80% { transform: translate(-35.38vw, -1.49vh); }
+    84% { transform: translate(-40.2vw, -1.67vh); }
+    88% { transform: translate(-44.64vw, -1.69vh); }
+    92% { transform: translate(-48.91vw, -1.55vh); }
+    96% { transform: translate(-53.44vw, -1.27vh); }
+    100% { transform: translate(-59vw, -0.92vh); }
+}
+
+@keyframes auth-flight-plane-left {
+    0% { transform: translate(-59vw, -0.18vh); }
+    4% { transform: translate(-43.41vw, -0.1vh); }
+    8% { transform: translate(-38.02vw, -0.18vh); }
+    12% { transform: translate(-32.24vw, -0.41vh); }
+    16% { transform: translate(-26.95vw, -0.74vh); }
+    20% { transform: translate(-22.22vw, -1.1vh); }
+    24% { transform: translate(-18.1vw, -1.42vh); }
+    28% { transform: translate(-14.95vw, -1.64vh); }
+    32% { transform: translate(-12.46vw, -1.7vh); }
+    36% { transform: translate(-9.94vw, -1.6vh); }
+    40% { transform: translate(-7.1vw, -1.35vh); }
+    44% { transform: translate(-4.09vw, -1.01vh); }
+    48% { transform: translate(-0.76vw, -0.65vh); }
+    52% { transform: translate(2.92vw, -0.34vh); }
+    56% { transform: translate(6.99vw, -0.15vh); }
+    60% { transform: translate(11.53vw, -0.11vh); }
+    64% { transform: translate(16.64vw, -0.23vh); }
+    68% { transform: translate(21.87vw, -0.49vh); }
+    72% { transform: translate(27.13vw, -0.83vh); }
+    76% { transform: translate(32.2vw, -1.19vh); }
+    80% { transform: translate(36.82vw, -1.49vh); }
+    84% { transform: translate(41.47vw, -1.67vh); }
+    88% { transform: translate(45.78vw, -1.69vh); }
+    92% { transform: translate(49.76vw, -1.55vh); }
+    96% { transform: translate(53.08vw, -1.27vh); }
+    100% { transform: translate(56.1vw, -0.92vh); }
+}
+
+@keyframes auth-flight-tear-right {
+    0% { transform: translateX(55vw); }
+    4% { transform: translateX(54.54vw); }
+    8% { transform: translateX(54.08vw); }
+    12% { transform: translateX(53.62vw); }
+    16% { transform: translateX(53.15vw); }
+    20% { transform: translateX(52.69vw); }
+    24% { transform: translateX(52.23vw); }
+    28% { transform: translateX(51.77vw); }
+    32% { transform: translateX(51.31vw); }
+    36% { transform: translateX(50.85vw); }
+    40% { transform: translateX(50.38vw); }
+    44% { transform: translateX(49.92vw); }
+    48% { transform: translateX(49.46vw); }
+    52% { transform: translateX(49vw); }
+    56% { transform: translateX(39.67vw); }
+    60% { transform: translateX(30.33vw); }
+    64% { transform: translateX(21vw); }
+    68% { transform: translateX(11.67vw); }
+    72% { transform: translateX(2.33vw); }
+    76% { transform: translateX(-7vw); }
+    80% { transform: translateX(-16.33vw); }
+    84% { transform: translateX(-25.67vw); }
+    88% { transform: translateX(-35vw); }
+    92% { transform: translateX(-44.33vw); }
+    96% { transform: translateX(-53.67vw); }
+    100% { transform: translateX(-63vw); }
+}
+
+@keyframes auth-flight-tear-left {
+    0% { transform: translateX(-56vw); }
+    4% { transform: translateX(-56vw); }
+    8% { transform: translateX(-56vw); }
+    12% { transform: translateX(-56vw); }
+    16% { transform: translateX(-56vw); }
+    20% { transform: translateX(-56vw); }
+    24% { transform: translateX(-56vw); }
+    28% { transform: translateX(-56vw); }
+    32% { transform: translateX(-56vw); }
+    36% { transform: translateX(-56vw); }
+    40% { transform: translateX(-56vw); }
+    44% { transform: translateX(-48.6vw); }
+    48% { transform: translateX(-41.2vw); }
+    52% { transform: translateX(-33.8vw); }
+    56% { transform: translateX(-26.4vw); }
+    60% { transform: translateX(-19vw); }
+    64% { transform: translateX(-11.6vw); }
+    68% { transform: translateX(-4.2vw); }
+    72% { transform: translateX(3.2vw); }
+    76% { transform: translateX(10.6vw); }
+    80% { transform: translateX(18vw); }
+    84% { transform: translateX(25.4vw); }
+    88% { transform: translateX(32.8vw); }
+    92% { transform: translateX(40.2vw); }
+    96% { transform: translateX(47.6vw); }
+    100% { transform: translateX(55vw); }
+}
+
+@keyframes auth-flight-clip-right {
+    0% { clip-path: polygon(108vw 0%, 112vw 0%, 112vw 100%, 108vw 100%, 106.2vw 95%, 104.6vw 90%, 102.8vw 85%, 101.25vw 79.2%, 101.9vw 74%, 103vw 68%, 104.25vw 60%, 104.85vw 54%, 105vw 50%, 104.85vw 46%, 104.25vw 40%, 103vw 32%, 101.9vw 26%, 101.25vw 20.8%, 102.8vw 15%, 104.6vw 10%, 106.2vw 5%); }
+    4% { clip-path: polygon(107.54vw 0%, 112vw 0%, 112vw 100%, 107.54vw 100%, 105.74vw 95%, 104.14vw 90%, 102.34vw 85%, 100.79vw 79.2%, 101.44vw 74%, 102.54vw 68%, 103.79vw 60%, 104.39vw 54%, 104.54vw 50%, 104.39vw 46%, 103.79vw 40%, 102.54vw 32%, 101.44vw 26%, 100.79vw 20.8%, 102.34vw 15%, 104.14vw 10%, 105.74vw 5%); }
+    8% { clip-path: polygon(107.08vw 0%, 112vw 0%, 112vw 100%, 107.08vw 100%, 105.28vw 95%, 103.68vw 90%, 101.88vw 85%, 100.33vw 79.2%, 100.98vw 74%, 102.08vw 68%, 103.33vw 60%, 103.93vw 54%, 104.08vw 50%, 103.93vw 46%, 103.33vw 40%, 102.08vw 32%, 100.98vw 26%, 100.33vw 20.8%, 101.88vw 15%, 103.68vw 10%, 105.28vw 5%); }
+    12% { clip-path: polygon(106.62vw 0%, 112vw 0%, 112vw 100%, 106.62vw 100%, 104.82vw 95%, 103.22vw 90%, 101.42vw 85%, 99.87vw 79.2%, 100.52vw 74%, 101.62vw 68%, 102.87vw 60%, 103.47vw 54%, 103.62vw 50%, 103.47vw 46%, 102.87vw 40%, 101.62vw 32%, 100.52vw 26%, 99.87vw 20.8%, 101.42vw 15%, 103.22vw 10%, 104.82vw 5%); }
+    16% { clip-path: polygon(106.15vw 0%, 112vw 0%, 112vw 100%, 106.15vw 100%, 104.35vw 95%, 102.75vw 90%, 100.95vw 85%, 99.4vw 79.2%, 100.05vw 74%, 101.15vw 68%, 102.4vw 60%, 103vw 54%, 103.15vw 50%, 103vw 46%, 102.4vw 40%, 101.15vw 32%, 100.05vw 26%, 99.4vw 20.8%, 100.95vw 15%, 102.75vw 10%, 104.35vw 5%); }
+    20% { clip-path: polygon(105.69vw 0%, 112vw 0%, 112vw 100%, 105.69vw 100%, 103.89vw 95%, 102.29vw 90%, 100.49vw 85%, 98.94vw 79.2%, 99.59vw 74%, 100.69vw 68%, 101.94vw 60%, 102.54vw 54%, 102.69vw 50%, 102.54vw 46%, 101.94vw 40%, 100.69vw 32%, 99.59vw 26%, 98.94vw 20.8%, 100.49vw 15%, 102.29vw 10%, 103.89vw 5%); }
+    24% { clip-path: polygon(105.23vw 0%, 112vw 0%, 112vw 100%, 105.23vw 100%, 103.43vw 95%, 101.83vw 90%, 100.03vw 85%, 98.48vw 79.2%, 99.13vw 74%, 100.23vw 68%, 101.48vw 60%, 102.08vw 54%, 102.23vw 50%, 102.08vw 46%, 101.48vw 40%, 100.23vw 32%, 99.13vw 26%, 98.48vw 20.8%, 100.03vw 15%, 101.83vw 10%, 103.43vw 5%); }
+    28% { clip-path: polygon(104.77vw 0%, 112vw 0%, 112vw 100%, 104.77vw 100%, 102.97vw 95%, 101.37vw 90%, 99.57vw 85%, 98.02vw 79.2%, 98.67vw 74%, 99.77vw 68%, 101.02vw 60%, 101.62vw 54%, 101.77vw 50%, 101.62vw 46%, 101.02vw 40%, 99.77vw 32%, 98.67vw 26%, 98.02vw 20.8%, 99.57vw 15%, 101.37vw 10%, 102.97vw 5%); }
+    32% { clip-path: polygon(104.31vw 0%, 112vw 0%, 112vw 100%, 104.31vw 100%, 102.51vw 95%, 100.91vw 90%, 99.11vw 85%, 97.56vw 79.2%, 98.21vw 74%, 99.31vw 68%, 100.56vw 60%, 101.16vw 54%, 101.31vw 50%, 101.16vw 46%, 100.56vw 40%, 99.31vw 32%, 98.21vw 26%, 97.56vw 20.8%, 99.11vw 15%, 100.91vw 10%, 102.51vw 5%); }
+    36% { clip-path: polygon(103.85vw 0%, 112vw 0%, 112vw 100%, 103.85vw 100%, 102.05vw 95%, 100.45vw 90%, 98.65vw 85%, 97.1vw 79.2%, 97.75vw 74%, 98.85vw 68%, 100.1vw 60%, 100.7vw 54%, 100.85vw 50%, 100.7vw 46%, 100.1vw 40%, 98.85vw 32%, 97.75vw 26%, 97.1vw 20.8%, 98.65vw 15%, 100.45vw 10%, 102.05vw 5%); }
+    40% { clip-path: polygon(103.38vw 0%, 112vw 0%, 112vw 100%, 103.38vw 100%, 101.58vw 95%, 99.98vw 90%, 98.18vw 85%, 96.63vw 79.2%, 97.28vw 74%, 98.38vw 68%, 99.63vw 60%, 100.23vw 54%, 100.38vw 50%, 100.23vw 46%, 99.63vw 40%, 98.38vw 32%, 97.28vw 26%, 96.63vw 20.8%, 98.18vw 15%, 99.98vw 10%, 101.58vw 5%); }
+    44% { clip-path: polygon(102.92vw 0%, 112vw 0%, 112vw 100%, 102.92vw 100%, 101.12vw 95%, 99.52vw 90%, 97.72vw 85%, 96.17vw 79.2%, 96.82vw 74%, 97.92vw 68%, 99.17vw 60%, 99.77vw 54%, 99.92vw 50%, 99.77vw 46%, 99.17vw 40%, 97.92vw 32%, 96.82vw 26%, 96.17vw 20.8%, 97.72vw 15%, 99.52vw 10%, 101.12vw 5%); }
+    48% { clip-path: polygon(102.46vw 0%, 112vw 0%, 112vw 100%, 102.46vw 100%, 100.66vw 95%, 99.06vw 90%, 97.26vw 85%, 95.71vw 79.2%, 96.36vw 74%, 97.46vw 68%, 98.71vw 60%, 99.31vw 54%, 99.46vw 50%, 99.31vw 46%, 98.71vw 40%, 97.46vw 32%, 96.36vw 26%, 95.71vw 20.8%, 97.26vw 15%, 99.06vw 10%, 100.66vw 5%); }
+    52% { clip-path: polygon(102vw 0%, 112vw 0%, 112vw 100%, 102vw 100%, 100.2vw 95%, 98.6vw 90%, 96.8vw 85%, 95.25vw 79.2%, 95.9vw 74%, 97vw 68%, 98.25vw 60%, 98.85vw 54%, 99vw 50%, 98.85vw 46%, 98.25vw 40%, 97vw 32%, 95.9vw 26%, 95.25vw 20.8%, 96.8vw 15%, 98.6vw 10%, 100.2vw 5%); }
+    56% { clip-path: polygon(92.67vw 0%, 112vw 0%, 112vw 100%, 92.67vw 100%, 90.87vw 95%, 89.27vw 90%, 87.47vw 85%, 85.92vw 79.2%, 86.57vw 74%, 87.67vw 68%, 88.92vw 60%, 89.52vw 54%, 89.67vw 50%, 89.52vw 46%, 88.92vw 40%, 87.67vw 32%, 86.57vw 26%, 85.92vw 20.8%, 87.47vw 15%, 89.27vw 10%, 90.87vw 5%); }
+    60% { clip-path: polygon(83.33vw 0%, 112vw 0%, 112vw 100%, 83.33vw 100%, 81.53vw 95%, 79.93vw 90%, 78.13vw 85%, 76.58vw 79.2%, 77.23vw 74%, 78.33vw 68%, 79.58vw 60%, 80.18vw 54%, 80.33vw 50%, 80.18vw 46%, 79.58vw 40%, 78.33vw 32%, 77.23vw 26%, 76.58vw 20.8%, 78.13vw 15%, 79.93vw 10%, 81.53vw 5%); }
+    64% { clip-path: polygon(74vw 0%, 112vw 0%, 112vw 100%, 74vw 100%, 72.2vw 95%, 70.6vw 90%, 68.8vw 85%, 67.25vw 79.2%, 67.9vw 74%, 69vw 68%, 70.25vw 60%, 70.85vw 54%, 71vw 50%, 70.85vw 46%, 70.25vw 40%, 69vw 32%, 67.9vw 26%, 67.25vw 20.8%, 68.8vw 15%, 70.6vw 10%, 72.2vw 5%); }
+    68% { clip-path: polygon(64.67vw 0%, 112vw 0%, 112vw 100%, 64.67vw 100%, 62.87vw 95%, 61.27vw 90%, 59.47vw 85%, 57.92vw 79.2%, 58.57vw 74%, 59.67vw 68%, 60.92vw 60%, 61.52vw 54%, 61.67vw 50%, 61.52vw 46%, 60.92vw 40%, 59.67vw 32%, 58.57vw 26%, 57.92vw 20.8%, 59.47vw 15%, 61.27vw 10%, 62.87vw 5%); }
+    72% { clip-path: polygon(55.33vw 0%, 112vw 0%, 112vw 100%, 55.33vw 100%, 53.53vw 95%, 51.93vw 90%, 50.13vw 85%, 48.58vw 79.2%, 49.23vw 74%, 50.33vw 68%, 51.58vw 60%, 52.18vw 54%, 52.33vw 50%, 52.18vw 46%, 51.58vw 40%, 50.33vw 32%, 49.23vw 26%, 48.58vw 20.8%, 50.13vw 15%, 51.93vw 10%, 53.53vw 5%); }
+    76% { clip-path: polygon(46vw 0%, 112vw 0%, 112vw 100%, 46vw 100%, 44.2vw 95%, 42.6vw 90%, 40.8vw 85%, 39.25vw 79.2%, 39.9vw 74%, 41vw 68%, 42.25vw 60%, 42.85vw 54%, 43vw 50%, 42.85vw 46%, 42.25vw 40%, 41vw 32%, 39.9vw 26%, 39.25vw 20.8%, 40.8vw 15%, 42.6vw 10%, 44.2vw 5%); }
+    80% { clip-path: polygon(36.67vw 0%, 112vw 0%, 112vw 100%, 36.67vw 100%, 34.87vw 95%, 33.27vw 90%, 31.47vw 85%, 29.92vw 79.2%, 30.57vw 74%, 31.67vw 68%, 32.92vw 60%, 33.52vw 54%, 33.67vw 50%, 33.52vw 46%, 32.92vw 40%, 31.67vw 32%, 30.57vw 26%, 29.92vw 20.8%, 31.47vw 15%, 33.27vw 10%, 34.87vw 5%); }
+    84% { clip-path: polygon(27.33vw 0%, 112vw 0%, 112vw 100%, 27.33vw 100%, 25.53vw 95%, 23.93vw 90%, 22.13vw 85%, 20.58vw 79.2%, 21.23vw 74%, 22.33vw 68%, 23.58vw 60%, 24.18vw 54%, 24.33vw 50%, 24.18vw 46%, 23.58vw 40%, 22.33vw 32%, 21.23vw 26%, 20.58vw 20.8%, 22.13vw 15%, 23.93vw 10%, 25.53vw 5%); }
+    88% { clip-path: polygon(18vw 0%, 112vw 0%, 112vw 100%, 18vw 100%, 16.2vw 95%, 14.6vw 90%, 12.8vw 85%, 11.25vw 79.2%, 11.9vw 74%, 13vw 68%, 14.25vw 60%, 14.85vw 54%, 15vw 50%, 14.85vw 46%, 14.25vw 40%, 13vw 32%, 11.9vw 26%, 11.25vw 20.8%, 12.8vw 15%, 14.6vw 10%, 16.2vw 5%); }
+    92% { clip-path: polygon(8.67vw 0%, 112vw 0%, 112vw 100%, 8.67vw 100%, 6.87vw 95%, 5.27vw 90%, 3.47vw 85%, 1.92vw 79.2%, 2.57vw 74%, 3.67vw 68%, 4.92vw 60%, 5.52vw 54%, 5.67vw 50%, 5.52vw 46%, 4.92vw 40%, 3.67vw 32%, 2.57vw 26%, 1.92vw 20.8%, 3.47vw 15%, 5.27vw 10%, 6.87vw 5%); }
+    96% { clip-path: polygon(-0.67vw 0%, 112vw 0%, 112vw 100%, -0.67vw 100%, -2.47vw 95%, -4.07vw 90%, -5.87vw 85%, -7.42vw 79.2%, -6.77vw 74%, -5.67vw 68%, -4.42vw 60%, -3.82vw 54%, -3.67vw 50%, -3.82vw 46%, -4.42vw 40%, -5.67vw 32%, -6.77vw 26%, -7.42vw 20.8%, -5.87vw 15%, -4.07vw 10%, -2.47vw 5%); }
+    100% { clip-path: polygon(-10vw 0%, 112vw 0%, 112vw 100%, -10vw 100%, -11.8vw 95%, -13.4vw 90%, -15.2vw 85%, -16.75vw 79.2%, -16.1vw 74%, -15vw 68%, -13.75vw 60%, -13.15vw 54%, -13vw 50%, -13.15vw 46%, -13.75vw 40%, -15vw 32%, -16.1vw 26%, -16.75vw 20.8%, -15.2vw 15%, -13.4vw 10%, -11.8vw 5%); }
+}
+
+@keyframes auth-flight-clip-left {
+    0% { clip-path: polygon(-12vw 0%, -9vw 0%, -7.2vw 5%, -5.6vw 10%, -3.8vw 15%, -2.25vw 20.8%, -2.9vw 26%, -4vw 32%, -5.25vw 40%, -5.85vw 46%, -6vw 50%, -5.85vw 54%, -5.25vw 60%, -4vw 68%, -2.9vw 74%, -2.25vw 79.2%, -3.8vw 85%, -5.6vw 90%, -7.2vw 95%, -9vw 100%, -12vw 100%); }
+    4% { clip-path: polygon(-12vw 0%, -9vw 0%, -7.2vw 5%, -5.6vw 10%, -3.8vw 15%, -2.25vw 20.8%, -2.9vw 26%, -4vw 32%, -5.25vw 40%, -5.85vw 46%, -6vw 50%, -5.85vw 54%, -5.25vw 60%, -4vw 68%, -2.9vw 74%, -2.25vw 79.2%, -3.8vw 85%, -5.6vw 90%, -7.2vw 95%, -9vw 100%, -12vw 100%); }
+    8% { clip-path: polygon(-12vw 0%, -9vw 0%, -7.2vw 5%, -5.6vw 10%, -3.8vw 15%, -2.25vw 20.8%, -2.9vw 26%, -4vw 32%, -5.25vw 40%, -5.85vw 46%, -6vw 50%, -5.85vw 54%, -5.25vw 60%, -4vw 68%, -2.9vw 74%, -2.25vw 79.2%, -3.8vw 85%, -5.6vw 90%, -7.2vw 95%, -9vw 100%, -12vw 100%); }
+    12% { clip-path: polygon(-12vw 0%, -9vw 0%, -7.2vw 5%, -5.6vw 10%, -3.8vw 15%, -2.25vw 20.8%, -2.9vw 26%, -4vw 32%, -5.25vw 40%, -5.85vw 46%, -6vw 50%, -5.85vw 54%, -5.25vw 60%, -4vw 68%, -2.9vw 74%, -2.25vw 79.2%, -3.8vw 85%, -5.6vw 90%, -7.2vw 95%, -9vw 100%, -12vw 100%); }
+    16% { clip-path: polygon(-12vw 0%, -9vw 0%, -7.2vw 5%, -5.6vw 10%, -3.8vw 15%, -2.25vw 20.8%, -2.9vw 26%, -4vw 32%, -5.25vw 40%, -5.85vw 46%, -6vw 50%, -5.85vw 54%, -5.25vw 60%, -4vw 68%, -2.9vw 74%, -2.25vw 79.2%, -3.8vw 85%, -5.6vw 90%, -7.2vw 95%, -9vw 100%, -12vw 100%); }
+    20% { clip-path: polygon(-12vw 0%, -9vw 0%, -7.2vw 5%, -5.6vw 10%, -3.8vw 15%, -2.25vw 20.8%, -2.9vw 26%, -4vw 32%, -5.25vw 40%, -5.85vw 46%, -6vw 50%, -5.85vw 54%, -5.25vw 60%, -4vw 68%, -2.9vw 74%, -2.25vw 79.2%, -3.8vw 85%, -5.6vw 90%, -7.2vw 95%, -9vw 100%, -12vw 100%); }
+    24% { clip-path: polygon(-12vw 0%, -9vw 0%, -7.2vw 5%, -5.6vw 10%, -3.8vw 15%, -2.25vw 20.8%, -2.9vw 26%, -4vw 32%, -5.25vw 40%, -5.85vw 46%, -6vw 50%, -5.85vw 54%, -5.25vw 60%, -4vw 68%, -2.9vw 74%, -2.25vw 79.2%, -3.8vw 85%, -5.6vw 90%, -7.2vw 95%, -9vw 100%, -12vw 100%); }
+    28% { clip-path: polygon(-12vw 0%, -9vw 0%, -7.2vw 5%, -5.6vw 10%, -3.8vw 15%, -2.25vw 20.8%, -2.9vw 26%, -4vw 32%, -5.25vw 40%, -5.85vw 46%, -6vw 50%, -5.85vw 54%, -5.25vw 60%, -4vw 68%, -2.9vw 74%, -2.25vw 79.2%, -3.8vw 85%, -5.6vw 90%, -7.2vw 95%, -9vw 100%, -12vw 100%); }
+    32% { clip-path: polygon(-12vw 0%, -9vw 0%, -7.2vw 5%, -5.6vw 10%, -3.8vw 15%, -2.25vw 20.8%, -2.9vw 26%, -4vw 32%, -5.25vw 40%, -5.85vw 46%, -6vw 50%, -5.85vw 54%, -5.25vw 60%, -4vw 68%, -2.9vw 74%, -2.25vw 79.2%, -3.8vw 85%, -5.6vw 90%, -7.2vw 95%, -9vw 100%, -12vw 100%); }
+    36% { clip-path: polygon(-12vw 0%, -9vw 0%, -7.2vw 5%, -5.6vw 10%, -3.8vw 15%, -2.25vw 20.8%, -2.9vw 26%, -4vw 32%, -5.25vw 40%, -5.85vw 46%, -6vw 50%, -5.85vw 54%, -5.25vw 60%, -4vw 68%, -2.9vw 74%, -2.25vw 79.2%, -3.8vw 85%, -5.6vw 90%, -7.2vw 95%, -9vw 100%, -12vw 100%); }
+    40% { clip-path: polygon(-12vw 0%, -9vw 0%, -7.2vw 5%, -5.6vw 10%, -3.8vw 15%, -2.25vw 20.8%, -2.9vw 26%, -4vw 32%, -5.25vw 40%, -5.85vw 46%, -6vw 50%, -5.85vw 54%, -5.25vw 60%, -4vw 68%, -2.9vw 74%, -2.25vw 79.2%, -3.8vw 85%, -5.6vw 90%, -7.2vw 95%, -9vw 100%, -12vw 100%); }
+    44% { clip-path: polygon(-12vw 0%, -1.6vw 0%, 0.2vw 5%, 1.8vw 10%, 3.6vw 15%, 5.15vw 20.8%, 4.5vw 26%, 3.4vw 32%, 2.15vw 40%, 1.55vw 46%, 1.4vw 50%, 1.55vw 54%, 2.15vw 60%, 3.4vw 68%, 4.5vw 74%, 5.15vw 79.2%, 3.6vw 85%, 1.8vw 90%, 0.2vw 95%, -1.6vw 100%, -12vw 100%); }
+    48% { clip-path: polygon(-12vw 0%, 5.8vw 0%, 7.6vw 5%, 9.2vw 10%, 11vw 15%, 12.55vw 20.8%, 11.9vw 26%, 10.8vw 32%, 9.55vw 40%, 8.95vw 46%, 8.8vw 50%, 8.95vw 54%, 9.55vw 60%, 10.8vw 68%, 11.9vw 74%, 12.55vw 79.2%, 11vw 85%, 9.2vw 90%, 7.6vw 95%, 5.8vw 100%, -12vw 100%); }
+    52% { clip-path: polygon(-12vw 0%, 13.2vw 0%, 15vw 5%, 16.6vw 10%, 18.4vw 15%, 19.95vw 20.8%, 19.3vw 26%, 18.2vw 32%, 16.95vw 40%, 16.35vw 46%, 16.2vw 50%, 16.35vw 54%, 16.95vw 60%, 18.2vw 68%, 19.3vw 74%, 19.95vw 79.2%, 18.4vw 85%, 16.6vw 90%, 15vw 95%, 13.2vw 100%, -12vw 100%); }
+    56% { clip-path: polygon(-12vw 0%, 20.6vw 0%, 22.4vw 5%, 24vw 10%, 25.8vw 15%, 27.35vw 20.8%, 26.7vw 26%, 25.6vw 32%, 24.35vw 40%, 23.75vw 46%, 23.6vw 50%, 23.75vw 54%, 24.35vw 60%, 25.6vw 68%, 26.7vw 74%, 27.35vw 79.2%, 25.8vw 85%, 24vw 90%, 22.4vw 95%, 20.6vw 100%, -12vw 100%); }
+    60% { clip-path: polygon(-12vw 0%, 28vw 0%, 29.8vw 5%, 31.4vw 10%, 33.2vw 15%, 34.75vw 20.8%, 34.1vw 26%, 33vw 32%, 31.75vw 40%, 31.15vw 46%, 31vw 50%, 31.15vw 54%, 31.75vw 60%, 33vw 68%, 34.1vw 74%, 34.75vw 79.2%, 33.2vw 85%, 31.4vw 90%, 29.8vw 95%, 28vw 100%, -12vw 100%); }
+    64% { clip-path: polygon(-12vw 0%, 35.4vw 0%, 37.2vw 5%, 38.8vw 10%, 40.6vw 15%, 42.15vw 20.8%, 41.5vw 26%, 40.4vw 32%, 39.15vw 40%, 38.55vw 46%, 38.4vw 50%, 38.55vw 54%, 39.15vw 60%, 40.4vw 68%, 41.5vw 74%, 42.15vw 79.2%, 40.6vw 85%, 38.8vw 90%, 37.2vw 95%, 35.4vw 100%, -12vw 100%); }
+    68% { clip-path: polygon(-12vw 0%, 42.8vw 0%, 44.6vw 5%, 46.2vw 10%, 48vw 15%, 49.55vw 20.8%, 48.9vw 26%, 47.8vw 32%, 46.55vw 40%, 45.95vw 46%, 45.8vw 50%, 45.95vw 54%, 46.55vw 60%, 47.8vw 68%, 48.9vw 74%, 49.55vw 79.2%, 48vw 85%, 46.2vw 90%, 44.6vw 95%, 42.8vw 100%, -12vw 100%); }
+    72% { clip-path: polygon(-12vw 0%, 50.2vw 0%, 52vw 5%, 53.6vw 10%, 55.4vw 15%, 56.95vw 20.8%, 56.3vw 26%, 55.2vw 32%, 53.95vw 40%, 53.35vw 46%, 53.2vw 50%, 53.35vw 54%, 53.95vw 60%, 55.2vw 68%, 56.3vw 74%, 56.95vw 79.2%, 55.4vw 85%, 53.6vw 90%, 52vw 95%, 50.2vw 100%, -12vw 100%); }
+    76% { clip-path: polygon(-12vw 0%, 57.6vw 0%, 59.4vw 5%, 61vw 10%, 62.8vw 15%, 64.35vw 20.8%, 63.7vw 26%, 62.6vw 32%, 61.35vw 40%, 60.75vw 46%, 60.6vw 50%, 60.75vw 54%, 61.35vw 60%, 62.6vw 68%, 63.7vw 74%, 64.35vw 79.2%, 62.8vw 85%, 61vw 90%, 59.4vw 95%, 57.6vw 100%, -12vw 100%); }
+    80% { clip-path: polygon(-12vw 0%, 65vw 0%, 66.8vw 5%, 68.4vw 10%, 70.2vw 15%, 71.75vw 20.8%, 71.1vw 26%, 70vw 32%, 68.75vw 40%, 68.15vw 46%, 68vw 50%, 68.15vw 54%, 68.75vw 60%, 70vw 68%, 71.1vw 74%, 71.75vw 79.2%, 70.2vw 85%, 68.4vw 90%, 66.8vw 95%, 65vw 100%, -12vw 100%); }
+    84% { clip-path: polygon(-12vw 0%, 72.4vw 0%, 74.2vw 5%, 75.8vw 10%, 77.6vw 15%, 79.15vw 20.8%, 78.5vw 26%, 77.4vw 32%, 76.15vw 40%, 75.55vw 46%, 75.4vw 50%, 75.55vw 54%, 76.15vw 60%, 77.4vw 68%, 78.5vw 74%, 79.15vw 79.2%, 77.6vw 85%, 75.8vw 90%, 74.2vw 95%, 72.4vw 100%, -12vw 100%); }
+    88% { clip-path: polygon(-12vw 0%, 79.8vw 0%, 81.6vw 5%, 83.2vw 10%, 85vw 15%, 86.55vw 20.8%, 85.9vw 26%, 84.8vw 32%, 83.55vw 40%, 82.95vw 46%, 82.8vw 50%, 82.95vw 54%, 83.55vw 60%, 84.8vw 68%, 85.9vw 74%, 86.55vw 79.2%, 85vw 85%, 83.2vw 90%, 81.6vw 95%, 79.8vw 100%, -12vw 100%); }
+    92% { clip-path: polygon(-12vw 0%, 87.2vw 0%, 89vw 5%, 90.6vw 10%, 92.4vw 15%, 93.95vw 20.8%, 93.3vw 26%, 92.2vw 32%, 90.95vw 40%, 90.35vw 46%, 90.2vw 50%, 90.35vw 54%, 90.95vw 60%, 92.2vw 68%, 93.3vw 74%, 93.95vw 79.2%, 92.4vw 85%, 90.6vw 90%, 89vw 95%, 87.2vw 100%, -12vw 100%); }
+    96% { clip-path: polygon(-12vw 0%, 94.6vw 0%, 96.4vw 5%, 98vw 10%, 99.8vw 15%, 101.35vw 20.8%, 100.7vw 26%, 99.6vw 32%, 98.35vw 40%, 97.75vw 46%, 97.6vw 50%, 97.75vw 54%, 98.35vw 60%, 99.6vw 68%, 100.7vw 74%, 101.35vw 79.2%, 99.8vw 85%, 98vw 90%, 96.4vw 95%, 94.6vw 100%, -12vw 100%); }
+    100% { clip-path: polygon(-12vw 0%, 102vw 0%, 103.8vw 5%, 105.4vw 10%, 107.2vw 15%, 108.75vw 20.8%, 108.1vw 26%, 107vw 32%, 105.75vw 40%, 105.15vw 46%, 105vw 50%, 105.15vw 54%, 105.75vw 60%, 107vw 68%, 108.1vw 74%, 108.75vw 79.2%, 107.2vw 85%, 105.4vw 90%, 103.8vw 95%, 102vw 100%, -12vw 100%); }
+}
+
+@keyframes auth-flight-old-right {
+    0% { filter: grayscale(0) brightness(1); }
+    4% { filter: grayscale(0) brightness(1); }
+    8% { filter: grayscale(0) brightness(1); }
+    12% { filter: grayscale(0) brightness(1); }
+    16% { filter: grayscale(0) brightness(1); }
+    20% { filter: grayscale(0) brightness(1); }
+    24% { filter: grayscale(0) brightness(1); }
+    28% { filter: grayscale(0) brightness(1); }
+    32% { filter: grayscale(0) brightness(1); }
+    36% { filter: grayscale(0) brightness(1); }
+    40% { filter: grayscale(0) brightness(1); }
+    44% { filter: grayscale(0) brightness(1); }
+    48% { filter: grayscale(0) brightness(1); }
+    52% { filter: grayscale(0) brightness(1); }
+    56% { filter: grayscale(0.04) brightness(0.97); }
+    60% { filter: grayscale(0.11) brightness(0.94); }
+    64% { filter: grayscale(0.18) brightness(0.91); }
+    68% { filter: grayscale(0.26) brightness(0.88); }
+    72% { filter: grayscale(0.33) brightness(0.85); }
+    76% { filter: grayscale(0.41) brightness(0.82); }
+    80% { filter: grayscale(0.48) brightness(0.8); }
+    84% { filter: grayscale(0.55) brightness(0.77); }
+    88% { filter: grayscale(0.63) brightness(0.75); }
+    92% { filter: grayscale(0.7) brightness(0.73); }
+    96% { filter: grayscale(0.78) brightness(0.7); }
+    100% { filter: grayscale(0.85) brightness(0.68); }
+}
+
+@keyframes auth-flight-old-left {
+    0% { filter: grayscale(0) brightness(1); }
+    4% { filter: grayscale(0) brightness(1); }
+    8% { filter: grayscale(0) brightness(1); }
+    12% { filter: grayscale(0) brightness(1); }
+    16% { filter: grayscale(0) brightness(1); }
+    20% { filter: grayscale(0) brightness(1); }
+    24% { filter: grayscale(0) brightness(1); }
+    28% { filter: grayscale(0) brightness(1); }
+    32% { filter: grayscale(0) brightness(1); }
+    36% { filter: grayscale(0) brightness(1); }
+    40% { filter: grayscale(0) brightness(1); }
+    44% { filter: grayscale(0) brightness(1); }
+    48% { filter: grayscale(0) brightness(1); }
+    52% { filter: grayscale(0) brightness(1); }
+    56% { filter: grayscale(0.04) brightness(0.97); }
+    60% { filter: grayscale(0.11) brightness(0.94); }
+    64% { filter: grayscale(0.18) brightness(0.91); }
+    68% { filter: grayscale(0.26) brightness(0.88); }
+    72% { filter: grayscale(0.33) brightness(0.85); }
+    76% { filter: grayscale(0.41) brightness(0.82); }
+    80% { filter: grayscale(0.48) brightness(0.8); }
+    84% { filter: grayscale(0.55) brightness(0.77); }
+    88% { filter: grayscale(0.63) brightness(0.75); }
+    92% { filter: grayscale(0.7) brightness(0.73); }
+    96% { filter: grayscale(0.78) brightness(0.7); }
+    100% { filter: grayscale(0.85) brightness(0.68); }
+}
+
+@keyframes auth-flight-tether-top-right {
+    0% { clip-path: polygon(111.9vw 49.82vh, 101.25vw 20.8vh, 101.41vw 20.8vh, 112.06vw 49.82vh); }
+    4% { clip-path: polygon(107.26vw 49.9vh, 100.79vw 20.8vh, 100.95vw 20.8vh, 107.42vw 49.9vh); }
+    8% { clip-path: polygon(102.25vw 49.82vh, 100.33vw 20.8vh, 100.49vw 20.8vh, 102.41vw 49.82vh); }
+    12% { clip-path: polygon(96.8vw 49.59vh, 99.87vw 20.8vh, 100.03vw 20.8vh, 96.96vw 49.59vh); }
+    16% { clip-path: polygon(90.52vw 49.26vh, 99.4vw 20.8vh, 99.56vw 20.8vh, 90.68vw 49.26vh); }
+    20% { clip-path: polygon(84.4vw 48.9vh, 98.94vw 20.8vh, 99.1vw 20.8vh, 84.56vw 48.9vh); }
+    24% { clip-path: polygon(79.26vw 48.58vh, 98.48vw 20.8vh, 98.64vw 20.8vh, 79.42vw 48.58vh); }
+    28% { clip-path: polygon(74.8vw 48.36vh, 98.02vw 20.8vh, 98.18vw 20.8vh, 74.96vw 48.36vh); }
+    32% { clip-path: polygon(71.06vw 48.3vh, 97.56vw 20.8vh, 97.72vw 20.8vh, 71.22vw 48.3vh); }
+    36% { clip-path: polygon(67.8vw 48.4vh, 97.1vw 20.8vh, 97.26vw 20.8vh, 67.96vw 48.4vh); }
+    40% { clip-path: polygon(65.02vw 48.65vh, 96.63vw 20.8vh, 96.79vw 20.8vh, 65.18vw 48.65vh); }
+    44% { clip-path: polygon(62.3vw 48.99vh, 96.17vw 20.8vh, 96.33vw 20.8vh, 62.46vw 48.99vh); }
+    48% { clip-path: polygon(59.23vw 49.35vh, 95.71vw 20.8vh, 95.87vw 20.8vh, 59.39vw 49.35vh); }
+    52% { clip-path: polygon(55.8vw 49.66vh, 95.25vw 20.8vh, 95.41vw 20.8vh, 55.96vw 49.66vh); }
+    56% { clip-path: polygon(51.75vw 49.85vh, 85.92vw 20.8vh, 86.08vw 20.8vh, 51.91vw 49.85vh); }
+    60% { clip-path: polygon(47.3vw 49.89vh, 76.58vw 20.8vh, 76.74vw 20.8vh, 47.46vw 49.89vh); }
+    64% { clip-path: polygon(42.74vw 49.77vh, 67.25vw 20.8vh, 67.41vw 20.8vh, 42.9vw 49.77vh); }
+    68% { clip-path: polygon(37.8vw 49.51vh, 57.92vw 20.8vh, 58.08vw 20.8vh, 37.96vw 49.51vh); }
+    72% { clip-path: polygon(31.99vw 49.17vh, 48.58vw 20.8vh, 48.74vw 20.8vh, 32.15vw 49.17vh); }
+    76% { clip-path: polygon(26.1vw 48.81vh, 39.25vw 20.8vh, 39.41vw 20.8vh, 26.26vw 48.81vh); }
+    80% { clip-path: polygon(20.92vw 48.51vh, 29.92vw 20.8vh, 30.08vw 20.8vh, 21.08vw 48.51vh); }
+    84% { clip-path: polygon(16.1vw 48.33vh, 20.58vw 20.8vh, 20.74vw 20.8vh, 16.26vw 48.33vh); }
+    88% { clip-path: polygon(11.66vw 48.31vh, 11.25vw 20.8vh, 11.41vw 20.8vh, 11.82vw 48.31vh); }
+    92% { clip-path: polygon(7.39vw 48.45vh, 1.92vw 20.8vh, 2.08vw 20.8vh, 7.55vw 48.45vh); }
+    96% { clip-path: polygon(2.86vw 48.73vh, -7.42vw 20.8vh, -7.26vw 20.8vh, 3.02vw 48.73vh); }
+    100% { clip-path: polygon(-2.7vw 49.08vh, -16.75vw 20.8vh, -16.59vw 20.8vh, -2.54vw 49.08vh); }
+}
+
+@keyframes auth-flight-tether-bottom-right {
+    0% { clip-path: polygon(111.9vw 49.82vh, 101.25vw 79.2vh, 101.41vw 79.2vh, 112.06vw 49.82vh); }
+    4% { clip-path: polygon(107.26vw 49.9vh, 100.79vw 79.2vh, 100.95vw 79.2vh, 107.42vw 49.9vh); }
+    8% { clip-path: polygon(102.25vw 49.82vh, 100.33vw 79.2vh, 100.49vw 79.2vh, 102.41vw 49.82vh); }
+    12% { clip-path: polygon(96.8vw 49.59vh, 99.87vw 79.2vh, 100.03vw 79.2vh, 96.96vw 49.59vh); }
+    16% { clip-path: polygon(90.52vw 49.26vh, 99.4vw 79.2vh, 99.56vw 79.2vh, 90.68vw 49.26vh); }
+    20% { clip-path: polygon(84.4vw 48.9vh, 98.94vw 79.2vh, 99.1vw 79.2vh, 84.56vw 48.9vh); }
+    24% { clip-path: polygon(79.26vw 48.58vh, 98.48vw 79.2vh, 98.64vw 79.2vh, 79.42vw 48.58vh); }
+    28% { clip-path: polygon(74.8vw 48.36vh, 98.02vw 79.2vh, 98.18vw 79.2vh, 74.96vw 48.36vh); }
+    32% { clip-path: polygon(71.06vw 48.3vh, 97.56vw 79.2vh, 97.72vw 79.2vh, 71.22vw 48.3vh); }
+    36% { clip-path: polygon(67.8vw 48.4vh, 97.1vw 79.2vh, 97.26vw 79.2vh, 67.96vw 48.4vh); }
+    40% { clip-path: polygon(65.02vw 48.65vh, 96.63vw 79.2vh, 96.79vw 79.2vh, 65.18vw 48.65vh); }
+    44% { clip-path: polygon(62.3vw 48.99vh, 96.17vw 79.2vh, 96.33vw 79.2vh, 62.46vw 48.99vh); }
+    48% { clip-path: polygon(59.23vw 49.35vh, 95.71vw 79.2vh, 95.87vw 79.2vh, 59.39vw 49.35vh); }
+    52% { clip-path: polygon(55.8vw 49.66vh, 95.25vw 79.2vh, 95.41vw 79.2vh, 55.96vw 49.66vh); }
+    56% { clip-path: polygon(51.75vw 49.85vh, 85.92vw 79.2vh, 86.08vw 79.2vh, 51.91vw 49.85vh); }
+    60% { clip-path: polygon(47.3vw 49.89vh, 76.58vw 79.2vh, 76.74vw 79.2vh, 47.46vw 49.89vh); }
+    64% { clip-path: polygon(42.74vw 49.77vh, 67.25vw 79.2vh, 67.41vw 79.2vh, 42.9vw 49.77vh); }
+    68% { clip-path: polygon(37.8vw 49.51vh, 57.92vw 79.2vh, 58.08vw 79.2vh, 37.96vw 49.51vh); }
+    72% { clip-path: polygon(31.99vw 49.17vh, 48.58vw 79.2vh, 48.74vw 79.2vh, 32.15vw 49.17vh); }
+    76% { clip-path: polygon(26.1vw 48.81vh, 39.25vw 79.2vh, 39.41vw 79.2vh, 26.26vw 48.81vh); }
+    80% { clip-path: polygon(20.92vw 48.51vh, 29.92vw 79.2vh, 30.08vw 79.2vh, 21.08vw 48.51vh); }
+    84% { clip-path: polygon(16.1vw 48.33vh, 20.58vw 79.2vh, 20.74vw 79.2vh, 16.26vw 48.33vh); }
+    88% { clip-path: polygon(11.66vw 48.31vh, 11.25vw 79.2vh, 11.41vw 79.2vh, 11.82vw 48.31vh); }
+    92% { clip-path: polygon(7.39vw 48.45vh, 1.92vw 79.2vh, 2.08vw 79.2vh, 7.55vw 48.45vh); }
+    96% { clip-path: polygon(2.86vw 48.73vh, -7.42vw 79.2vh, -7.26vw 79.2vh, 3.02vw 48.73vh); }
+    100% { clip-path: polygon(-2.7vw 49.08vh, -16.75vw 79.2vh, -16.59vw 79.2vh, -2.54vw 49.08vh); }
+}
+
+@keyframes auth-flight-tether-top-left {
+    0% { clip-path: polygon(-15.3vw 49.82vh, -2.25vw 20.8vh, -2.09vw 20.8vh, -15.14vw 49.82vh); }
+    4% { clip-path: polygon(0.29vw 49.9vh, -2.25vw 20.8vh, -2.09vw 20.8vh, 0.45vw 49.9vh); }
+    8% { clip-path: polygon(5.68vw 49.82vh, -2.25vw 20.8vh, -2.09vw 20.8vh, 5.84vw 49.82vh); }
+    12% { clip-path: polygon(11.46vw 49.59vh, -2.25vw 20.8vh, -2.09vw 20.8vh, 11.62vw 49.59vh); }
+    16% { clip-path: polygon(16.75vw 49.26vh, -2.25vw 20.8vh, -2.09vw 20.8vh, 16.91vw 49.26vh); }
+    20% { clip-path: polygon(21.48vw 48.9vh, -2.25vw 20.8vh, -2.09vw 20.8vh, 21.64vw 48.9vh); }
+    24% { clip-path: polygon(25.6vw 48.58vh, -2.25vw 20.8vh, -2.09vw 20.8vh, 25.76vw 48.58vh); }
+    28% { clip-path: polygon(28.75vw 48.36vh, -2.25vw 20.8vh, -2.09vw 20.8vh, 28.91vw 48.36vh); }
+    32% { clip-path: polygon(31.24vw 48.3vh, -2.25vw 20.8vh, -2.09vw 20.8vh, 31.4vw 48.3vh); }
+    36% { clip-path: polygon(33.76vw 48.4vh, -2.25vw 20.8vh, -2.09vw 20.8vh, 33.92vw 48.4vh); }
+    40% { clip-path: polygon(36.6vw 48.65vh, -2.25vw 20.8vh, -2.09vw 20.8vh, 36.76vw 48.65vh); }
+    44% { clip-path: polygon(39.61vw 48.99vh, 5.15vw 20.8vh, 5.31vw 20.8vh, 39.77vw 48.99vh); }
+    48% { clip-path: polygon(42.94vw 49.35vh, 12.55vw 20.8vh, 12.71vw 20.8vh, 43.1vw 49.35vh); }
+    52% { clip-path: polygon(46.62vw 49.66vh, 19.95vw 20.8vh, 20.11vw 20.8vh, 46.78vw 49.66vh); }
+    56% { clip-path: polygon(50.69vw 49.85vh, 27.35vw 20.8vh, 27.51vw 20.8vh, 50.85vw 49.85vh); }
+    60% { clip-path: polygon(55.23vw 49.89vh, 34.75vw 20.8vh, 34.91vw 20.8vh, 55.39vw 49.89vh); }
+    64% { clip-path: polygon(60.34vw 49.77vh, 42.15vw 20.8vh, 42.31vw 20.8vh, 60.5vw 49.77vh); }
+    68% { clip-path: polygon(65.57vw 49.51vh, 49.55vw 20.8vh, 49.71vw 20.8vh, 65.73vw 49.51vh); }
+    72% { clip-path: polygon(70.83vw 49.17vh, 56.95vw 20.8vh, 57.11vw 20.8vh, 70.99vw 49.17vh); }
+    76% { clip-path: polygon(75.9vw 48.81vh, 64.35vw 20.8vh, 64.51vw 20.8vh, 76.06vw 48.81vh); }
+    80% { clip-path: polygon(80.52vw 48.51vh, 71.75vw 20.8vh, 71.91vw 20.8vh, 80.68vw 48.51vh); }
+    84% { clip-path: polygon(85.17vw 48.33vh, 79.15vw 20.8vh, 79.31vw 20.8vh, 85.33vw 48.33vh); }
+    88% { clip-path: polygon(89.48vw 48.31vh, 86.55vw 20.8vh, 86.71vw 20.8vh, 89.64vw 48.31vh); }
+    92% { clip-path: polygon(93.46vw 48.45vh, 93.95vw 20.8vh, 94.11vw 20.8vh, 93.62vw 48.45vh); }
+    96% { clip-path: polygon(96.78vw 48.73vh, 101.35vw 20.8vh, 101.51vw 20.8vh, 96.94vw 48.73vh); }
+    100% { clip-path: polygon(99.8vw 49.08vh, 108.75vw 20.8vh, 108.91vw 20.8vh, 99.96vw 49.08vh); }
+}
+
+@keyframes auth-flight-tether-bottom-left {
+    0% { clip-path: polygon(-15.3vw 49.82vh, -2.25vw 79.2vh, -2.09vw 79.2vh, -15.14vw 49.82vh); }
+    4% { clip-path: polygon(0.29vw 49.9vh, -2.25vw 79.2vh, -2.09vw 79.2vh, 0.45vw 49.9vh); }
+    8% { clip-path: polygon(5.68vw 49.82vh, -2.25vw 79.2vh, -2.09vw 79.2vh, 5.84vw 49.82vh); }
+    12% { clip-path: polygon(11.46vw 49.59vh, -2.25vw 79.2vh, -2.09vw 79.2vh, 11.62vw 49.59vh); }
+    16% { clip-path: polygon(16.75vw 49.26vh, -2.25vw 79.2vh, -2.09vw 79.2vh, 16.91vw 49.26vh); }
+    20% { clip-path: polygon(21.48vw 48.9vh, -2.25vw 79.2vh, -2.09vw 79.2vh, 21.64vw 48.9vh); }
+    24% { clip-path: polygon(25.6vw 48.58vh, -2.25vw 79.2vh, -2.09vw 79.2vh, 25.76vw 48.58vh); }
+    28% { clip-path: polygon(28.75vw 48.36vh, -2.25vw 79.2vh, -2.09vw 79.2vh, 28.91vw 48.36vh); }
+    32% { clip-path: polygon(31.24vw 48.3vh, -2.25vw 79.2vh, -2.09vw 79.2vh, 31.4vw 48.3vh); }
+    36% { clip-path: polygon(33.76vw 48.4vh, -2.25vw 79.2vh, -2.09vw 79.2vh, 33.92vw 48.4vh); }
+    40% { clip-path: polygon(36.6vw 48.65vh, -2.25vw 79.2vh, -2.09vw 79.2vh, 36.76vw 48.65vh); }
+    44% { clip-path: polygon(39.61vw 48.99vh, 5.15vw 79.2vh, 5.31vw 79.2vh, 39.77vw 48.99vh); }
+    48% { clip-path: polygon(42.94vw 49.35vh, 12.55vw 79.2vh, 12.71vw 79.2vh, 43.1vw 49.35vh); }
+    52% { clip-path: polygon(46.62vw 49.66vh, 19.95vw 79.2vh, 20.11vw 79.2vh, 46.78vw 49.66vh); }
+    56% { clip-path: polygon(50.69vw 49.85vh, 27.35vw 79.2vh, 27.51vw 79.2vh, 50.85vw 49.85vh); }
+    60% { clip-path: polygon(55.23vw 49.89vh, 34.75vw 79.2vh, 34.91vw 79.2vh, 55.39vw 49.89vh); }
+    64% { clip-path: polygon(60.34vw 49.77vh, 42.15vw 79.2vh, 42.31vw 79.2vh, 60.5vw 49.77vh); }
+    68% { clip-path: polygon(65.57vw 49.51vh, 49.55vw 79.2vh, 49.71vw 79.2vh, 65.73vw 49.51vh); }
+    72% { clip-path: polygon(70.83vw 49.17vh, 56.95vw 79.2vh, 57.11vw 79.2vh, 70.99vw 49.17vh); }
+    76% { clip-path: polygon(75.9vw 48.81vh, 64.35vw 79.2vh, 64.51vw 79.2vh, 76.06vw 48.81vh); }
+    80% { clip-path: polygon(80.52vw 48.51vh, 71.75vw 79.2vh, 71.91vw 79.2vh, 80.68vw 48.51vh); }
+    84% { clip-path: polygon(85.17vw 48.33vh, 79.15vw 79.2vh, 79.31vw 79.2vh, 85.33vw 48.33vh); }
+    88% { clip-path: polygon(89.48vw 48.31vh, 86.55vw 79.2vh, 86.71vw 79.2vh, 89.64vw 48.31vh); }
+    92% { clip-path: polygon(93.46vw 48.45vh, 93.95vw 79.2vh, 94.11vw 79.2vh, 93.62vw 48.45vh); }
+    96% { clip-path: polygon(96.78vw 48.73vh, 101.35vw 79.2vh, 101.51vw 79.2vh, 96.94vw 48.73vh); }
+    100% { clip-path: polygon(99.8vw 49.08vh, 108.75vw 79.2vh, 108.91vw 79.2vh, 99.96vw 49.08vh); }
+}
+
+@keyframes auth-flight-dashes-drift {
+    0% { opacity: 0; transform: translateX(9vw); }
+    7% { opacity: 0.9; transform: translateX(7.53vw); }
+    88% { opacity: 0.9; transform: translateX(-9.48vw); }
+    97% { opacity: 0; transform: translateX(-11.37vw); }
+    100% { opacity: 0; transform: translateX(-12vw); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .auth-sky-clouds {
+        animation: none;
+    }
     .mission-transition .mission-reveal,
     .mission-transition .mission-reveal-meta,
     .mission-transition .mission-reveal-points {
