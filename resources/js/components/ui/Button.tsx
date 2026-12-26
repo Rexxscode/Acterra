@@ -8,13 +8,13 @@ const buttonVariants = cva(
     {
         variants: {
             variant: {
-                primary: 'bg-brand-blue text-white hover:bg-brand-blue-hover',
-                navy: 'bg-brand-navy text-white hover:bg-brand-navy-deep',
-                amber: 'bg-accent-amber text-brand-navy hover:bg-accent-amber-hover',
+                primary: 'bg-brand-blue-solid text-white hover:bg-brand-blue-solid-hover',
+                navy: 'bg-brand-navy-solid text-white hover:bg-brand-navy-solid-deep',
+                amber: 'bg-accent-amber text-brand-navy-solid hover:bg-accent-amber-hover',
                 success: 'bg-status-success-fill text-white hover:bg-status-success-hover',
                 outline: 'border border-border-hairline bg-surface-card text-brand-navy hover:bg-secondary',
                 ghost: 'text-ink-body hover:bg-secondary hover:text-brand-navy',
-                danger: 'bg-destructive text-white hover:bg-status-danger-hover',
+                danger: 'bg-destructive-solid text-white hover:bg-status-danger-hover',
             },
             size: {
                 sm: 'min-h-11 px-3 text-xs md:min-h-9 md:px-3',

@@ -57,7 +57,7 @@ export function Modal({ open, onOpenChange, title, description, children, classN
             <RadixDialog.Portal>
                 <RadixDialog.Overlay
                     ref={overlayRef}
-                    className="no-print fixed inset-0 z-50 bg-brand-navy/45 backdrop-blur-[2px]"
+                    className="no-print fixed inset-0 z-50 bg-brand-navy-solid/45 backdrop-blur-[2px]"
                 />
                 <RadixDialog.Content
                     ref={contentRef}

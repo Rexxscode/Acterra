@@ -217,7 +217,7 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
                         'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue md:min-h-9 md:w-full',
                         status === 'approved'
                             ? 'border border-border-hairline bg-surface-card text-brand-navy hover:bg-secondary'
-                            : 'bg-brand-blue text-white hover:bg-brand-blue-hover',
+                            : 'bg-brand-blue-solid text-white hover:bg-brand-blue-solid-hover',
                     )}
                 >
                     {ctaLabel}

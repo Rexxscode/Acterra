@@ -4,6 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#10264C">
+        <meta name="color-scheme" content="light dark">
         <meta
             name="description"
             content="ACTERRA — Global Student Impact Passport. Catat aksi nyata, kumpulkan stempel terverifikasi, dan tumbuhkan rekam jejak kolaborasi lintas sekolah dan negara."
@@ -23,6 +24,27 @@
         >
 
         <title inertia>{{ config('app.name', 'ACTERRA') }}</title>
+
+        <script nonce="{{ $cspNonce ?? '' }}">
+            (function () {
+                try {
+                    var stored = window.localStorage.getItem('acterra-theme');
+                    var prefersDark =
+                        typeof window.matchMedia === 'function' &&
+                        window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    var theme =
+                        stored === 'dark' || stored === 'light' ? stored : prefersDark ? 'dark' : 'light';
+                    var root = document.documentElement;
+                    root.classList.toggle('dark', theme === 'dark');
+                    root.dataset.theme = theme;
+                    root.style.colorScheme = theme;
+                    var meta = document.querySelector('meta[name="theme-color"]');
+                    if (meta) {
+                        meta.setAttribute('content', theme === 'dark' ? '#081226' : '#F4F6FA');
+                    }
+                } catch (e) {}
+            })();
+        </script>
 
         <link rel="manifest" href="/manifest.webmanifest">
         <link rel="icon" href="/favicon.ico" sizes="any">

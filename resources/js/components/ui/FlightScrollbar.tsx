@@ -1,5 +1,5 @@
 import { Cloud, Plane } from 'lucide-react';
-import { type KeyboardEvent, type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '@/i18n/useT';
 import { cn } from '@/lib/utils';
 
@@ -23,6 +23,7 @@ export function FlightScrollbar() {
     useLayoutEffect(() => {
         const root = document.documentElement;
         root.classList.add('flight-scrollbar-ready');
+        root.classList.remove('flight-scrollbar-dragging');
 
         return () => {
             root.classList.remove('flight-scrollbar-ready', 'flight-scrollbar-dragging');
@@ -117,17 +118,36 @@ export function FlightScrollbar() {
         scrollFromClientY(event.clientY, drag.grabOffset);
     };
 
-    const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const endDrag = useCallback((pointerId?: number) => {
         const drag = dragRef.current;
-        if (!drag || drag.pointerId !== event.pointerId) return;
+        if (drag && pointerId !== undefined && drag.pointerId !== pointerId) return;
 
         dragRef.current = null;
         document.documentElement.classList.remove('flight-scrollbar-dragging');
         setDragging(false);
-        if (trackRef.current?.hasPointerCapture(event.pointerId)) {
-            trackRef.current.releasePointerCapture(event.pointerId);
+        if (drag && trackRef.current?.hasPointerCapture(drag.pointerId)) {
+            trackRef.current.releasePointerCapture(drag.pointerId);
         }
-    };
+    }, []);
+
+    useEffect(() => {
+        if (!dragging) return;
+
+        const handlePointerEnd = () => endDrag();
+        window.addEventListener('pointerup', handlePointerEnd);
+        window.addEventListener('pointercancel', handlePointerEnd);
+        window.addEventListener('blur', handlePointerEnd);
+        return () => {
+            window.removeEventListener('pointerup', handlePointerEnd);
+            window.removeEventListener('pointercancel', handlePointerEnd);
+            window.removeEventListener('blur', handlePointerEnd);
+        };
+    }, [dragging, endDrag]);
+
+    useEffect(() => {
+        if (overflowing) return;
+        endDrag();
+    }, [overflowing, endDrag]);
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         const max = getMaxScroll();
@@ -192,8 +212,9 @@ export function FlightScrollbar() {
                 tabIndex={0}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
-                onPointerUp={endDrag}
-                onPointerCancel={endDrag}
+                onPointerUp={(event) => endDrag(event.pointerId)}
+                onPointerCancel={(event) => endDrag(event.pointerId)}
+                onLostPointerCapture={(event) => endDrag(event.pointerId)}
                 onKeyDown={handleKeyDown}
                 className={cn(
                     'flight-scrollbar-track relative w-6 flex-1 cursor-pointer touch-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue',
@@ -223,7 +244,7 @@ export function FlightScrollbar() {
                     style={{ top: `calc(${progress * 100}% - ${progress * THUMB_SIZE}px)` }}
                     className="pointer-events-none absolute left-1/2 h-8 w-8 -translate-x-1/2"
                 >
-                    <div className="flight-scrollbar-thumb flex h-full w-full items-center justify-center rounded-full border border-white/85 bg-gradient-to-br from-brand-blue to-brand-navy text-white shadow-[0_6px_18px_-6px_rgba(40,100,219,0.7)]">
+                    <div className="flight-scrollbar-thumb flex h-full w-full items-center justify-center rounded-full border border-white/85 bg-gradient-to-br from-brand-blue-solid to-brand-navy-solid text-white shadow-[0_6px_18px_-6px_rgba(40,100,219,0.7)]">
                         <span className="flight-scrollbar-plane inline-flex">
                             <Plane className="h-4 w-4" strokeWidth={1.9} />
                         </span>

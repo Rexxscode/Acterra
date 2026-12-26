@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { startAuthFlight } from '@/lib/authFlightTransition';
 
 interface ResetPasswordProps {
     token: string;
@@ -101,7 +102,11 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                     </form>
 
                     <p className="mt-5 text-center text-sm">
-                        <Link href="/login" className="inline-flex items-center gap-1.5 font-semibold text-brand-blue hover:underline">
+                        <Link
+                            href="/login"
+                            onClick={(event) => startAuthFlight('/login', 'to-login', event)}
+                            className="inline-flex items-center gap-1.5 font-semibold text-brand-blue hover:underline"
+                        >
                             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                             {t.auth.backToLogin}
                         </Link>

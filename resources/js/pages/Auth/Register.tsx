@@ -44,7 +44,7 @@ export default function Register() {
     );
 
     const perksPanel = (
-        <div className="rounded-3xl border border-white/80 bg-white/70 p-5 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.28)] sm:p-6">
+        <div className="rounded-3xl border border-border-hairline bg-surface-card/70 p-5 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.28)] sm:p-6">
             <h2 className="font-display text-base font-semibold tracking-[-0.01em] text-brand-navy">
                 {t.auth.registerPerksTitle}
             </h2>

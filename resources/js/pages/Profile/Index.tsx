@@ -228,7 +228,7 @@ export default function ProfileIndex() {
                                                 className={cn(
                                                     'flex min-h-[44px] items-center justify-between rounded-lg border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer',
                                                     selected
-                                                        ? 'border-brand-navy bg-brand-navy text-white'
+                                                        ? 'border-brand-navy-solid bg-brand-navy-solid text-white'
                                                         : 'border-border-hairline bg-surface-card text-brand-navy hover:bg-muted',
                                                 )}
                                             >

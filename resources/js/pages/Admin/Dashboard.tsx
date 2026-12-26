@@ -466,12 +466,12 @@ export default function AdminDashboard({
                         className={cn(
                             'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
                             tab === 'reviews'
-                                ? 'bg-brand-navy text-white'
+                                ? 'bg-brand-navy-solid text-white'
                                 : 'border border-border-hairline bg-surface-card text-ink-muted hover:bg-secondary',
                         )}
                     >
                         {t.admin.tabReviews}
-                        <span className="rounded-md bg-accent-amber px-2 py-0.5 font-mono text-xs font-medium text-brand-navy tabular-nums">
+                        <span className="rounded-md bg-accent-amber px-2 py-0.5 font-mono text-xs font-medium text-brand-navy-solid tabular-nums">
                             {pendingSubmissions.length}
                         </span>
                     </button>
@@ -485,7 +485,7 @@ export default function AdminDashboard({
                         className={cn(
                             'min-h-11 shrink-0 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
                             tab === 'overview'
-                                ? 'bg-brand-navy text-white'
+                                ? 'bg-brand-navy-solid text-white'
                                 : 'border border-border-hairline bg-surface-card text-ink-muted hover:bg-secondary',
                         )}
                     >
@@ -501,7 +501,7 @@ export default function AdminDashboard({
                         className={cn(
                             'min-h-11 shrink-0 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
                             tab === 'missions'
-                                ? 'bg-brand-navy text-white'
+                                ? 'bg-brand-navy-solid text-white'
                                 : 'border border-border-hairline bg-surface-card text-ink-muted hover:bg-secondary',
                         )}
                     >

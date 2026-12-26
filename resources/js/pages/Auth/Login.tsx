@@ -50,7 +50,7 @@ export default function Login() {
 
     const demoPanel =
         demo_accounts.length > 0 ? (
-            <div className="rounded-3xl border border-white/80 bg-white/70 p-5 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.28)] sm:p-6">
+            <div className="rounded-3xl border border-border-hairline bg-surface-card/70 p-5 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.28)] sm:p-6">
                 <div className="flex items-center gap-2">
                     <ArrowLeftRight className="h-4 w-4 text-brand-blue" strokeWidth={1.6} aria-hidden="true" />
                     <h2 className="font-display text-base font-semibold tracking-[-0.01em] text-brand-navy">
@@ -68,7 +68,7 @@ export default function Login() {
                                 type="button"
                                 disabled={demoLoadingKey !== null}
                                 onClick={() => handleDemoLogin(account.key)}
-                                className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-2.5 py-3 text-left transition-colors duration-200 hover:bg-white focus-visible:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue disabled:cursor-default disabled:opacity-60"
+                                className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-2.5 py-3 text-left transition-colors duration-200 hover:bg-surface-card focus-visible:bg-surface-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue disabled:cursor-default disabled:opacity-60"
                             >
                                 <span className="min-w-0">
                                     <span className="block truncate text-sm font-semibold text-brand-navy">

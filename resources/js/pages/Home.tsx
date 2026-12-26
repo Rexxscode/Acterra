@@ -10,6 +10,7 @@ import {
     Volume2,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { HeroFloatingScene } from '@/components/home/HeroFloatingScene';
 import { MissionTicketCard } from '@/components/missions/MissionTicketCard';
 import { Button } from '@/components/ui/Button';
 import { CountUp } from '@/components/ui/CountUp';
@@ -17,6 +18,7 @@ import { SplitText } from '@/components/ui/SplitText';
 import { useSpeech } from '@/hooks/useSpeech';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { startAuthFlight } from '@/lib/authFlightTransition';
 import { GSAP_EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import type { Mission, MissionCategory, PhraseCard, SharedProps } from '@/types/models';
 
@@ -45,48 +47,28 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             const hero = heroRef.current;
             if (!hero) return;
 
-            const image = hero.querySelector<HTMLElement>('[data-hero-image]');
-            const picture = hero.querySelector<HTMLElement>('[data-hero-scene]');
             const cta = hero.querySelector<HTMLElement>('[data-hero-cta]');
 
             if (prefersReducedMotion()) {
-                gsap.set([image, picture, cta].filter(Boolean) as Element[], { clearProps: 'all' });
+                if (cta) {
+                    gsap.set(cta, { clearProps: 'all' });
+                }
                 return;
             }
 
-            const tl = gsap.timeline({ defaults: { ease: GSAP_EASE.out } });
-            if (image) {
-                tl.fromTo(
-                    image,
-                    { autoAlpha: 0 },
-                    { autoAlpha: 1, duration: 0.62, clearProps: 'opacity,visibility' },
-                    0.08,
-                );
-            }
             if (cta) {
-                tl.fromTo(
+                gsap.fromTo(
                     cta,
                     { autoAlpha: 0, y: 8 },
                     {
                         autoAlpha: 1,
                         y: 0,
                         duration: 0.38,
+                        delay: 0.58,
+                        ease: GSAP_EASE.out,
                         clearProps: 'transform,opacity,visibility',
                     },
-                    0.58,
                 );
-            }
-            if (picture) {
-                gsap.to(picture, {
-                    scale: 1.05,
-                    ease: 'none',
-                    scrollTrigger: {
-                        trigger: hero,
-                        start: 'top top',
-                        end: 'bottom top',
-                        scrub: true,
-                    },
-                });
             }
         },
         { scope: heroRef },
@@ -191,32 +173,10 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
         <AppLayout>
             <Head title={t.home.title} />
 
-            {/* Scene Hero (unslop Pass 6 & 8: editorial passport scene + calm text space + rising split-flap bar) */}
-            <section ref={heroRef} className="relative overflow-hidden border-b border-border-hairline bg-surface-bg">
-                {/* Full-bleed background scene softly blended into #F4F6FA */}
-                <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-                    <picture
-                        data-hero-scene
-                        className="absolute inset-y-0 right-0 block h-full w-[80%] sm:w-[72%] md:inset-0 md:w-full"
-                    >
-                        <source srcSet="/images/hero-expedition-3d.webp" type="image/webp" />
-                        <img
-                            data-hero-image
-                            src="/images/hero-expedition-3d.jpg"
-                            alt=""
-                            width={2816}
-                            height={1536}
-                            fetchPriority="high"
-                            className="h-full w-full object-cover object-right select-none md:object-[right_top]"
-                        />
-                    </picture>
-                    <div className="absolute inset-0 bg-gradient-to-r from-surface-bg via-surface-bg/90 to-surface-bg/50 md:hidden" />
-                    <div className="absolute inset-0 hidden bg-gradient-to-r from-surface-bg via-surface-bg/85 via-55% to-transparent md:block" />
-                    <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-bg to-transparent md:h-32" />
-                </div>
-
-                <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-24">
-                    <div className="max-w-3xl">
+            {/* Scene Hero (calm text space over the cloud sky + rising split-flap bar) */}
+            <section ref={heroRef} className="relative overflow-hidden border-b border-border-hairline">
+                <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:py-20 lg:grid-cols-12 lg:gap-6 lg:py-24">
+                    <div className="max-w-3xl lg:col-span-7">
                         <SplitText
                             as="h1"
                             text={t.home.headline}
@@ -254,7 +214,10 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                             ) : (
                                 <>
                                     <Button asChild size="lg" variant="primary" className="w-full sm:w-auto">
-                                        <Link href="/register">
+                                        <Link
+                                            href="/register"
+                                            onClick={(event) => startAuthFlight('/register', 'to-register', event)}
+                                        >
                                             {t.home.ctaPrimary}
                                             <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                         </Link>
@@ -277,6 +240,9 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                         </div>
                     </div>
 
+                    <div className="hidden lg:col-span-5 lg:block">
+                        <HeroFloatingScene />
+                    </div>
                 </div>
             </section>
 
@@ -284,7 +250,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             <section ref={telemetryRef} className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
                 <div
                     data-reveal="up"
-                    className="overflow-hidden rounded-2xl border border-brand-navy bg-flap-bg text-flap-text"
+                    className="overflow-hidden rounded-2xl border border-brand-navy-solid bg-flap-bg text-flap-text"
                 >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
                         <div className="flex items-center gap-3">
@@ -315,8 +281,8 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             </section>
 
             {/* Three Student Impact Pillars — Asymmetric Split Route Directory */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-                <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+            <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+                <div className="grid gap-6 rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8 lg:grid-cols-12 lg:items-start lg:gap-8">
                     <div data-reveal="right" className="lg:col-span-4">
                         <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
                             {t.home.pillarsTitle}
@@ -324,7 +290,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                         <p className="mt-3 text-sm leading-6 text-ink-muted sm:text-base">{t.home.pillarsDesc}</p>
                     </div>
 
-                    <div className="lg:col-span-8">
+                    <div className="border-t border-border-hairline pt-6 lg:col-span-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
                         {pillars.map((pillar, idx) => {
                             const Icon = pillar.icon;
                             return (
@@ -333,7 +299,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                                     href={pillar.href}
                                     data-reveal="left"
                                     data-reveal-delay={idx * 80}
-                                    className="group flex flex-col justify-between gap-4 border-b border-border-hairline py-6 first:pt-0 sm:flex-row sm:items-center"
+                                    className="group flex flex-col justify-between gap-4 border-b border-border-hairline py-6 first:pt-0 last:border-b-0 last:pb-0 sm:flex-row sm:items-center"
                                 >
                                     <div className="flex items-start gap-4">
                                         <span className="mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-brand-navy">
