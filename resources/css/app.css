@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
@@ -16,8 +18,12 @@
     /* ACTERRA — Quiet Ink-Tinted Paper Ramp + Single Cobalt Accent (WCAG 2.1 AA Verified) */
     --color-brand-navy: #10264C;
     --color-brand-navy-deep: #0B1A36;
+    --color-brand-navy-solid: #10264C;
+    --color-brand-navy-solid-deep: #0B1A36;
     --color-brand-blue: #2864DB;
     --color-brand-blue-hover: #1E50B8;
+    --color-brand-blue-solid: #2864DB;
+    --color-brand-blue-solid-hover: #1E50B8;
     --color-accent-amber: #F2A93B;
     --color-accent-amber-hover: #D9922A;
     --color-accent-amber-soft: #FCF4E4;
@@ -65,6 +71,7 @@
     --color-accent: var(--color-accent-amber);
     --color-accent-foreground: var(--color-brand-navy);
     --color-destructive: #B91C1C;
+    --color-destructive-solid: #B91C1C;
     --color-destructive-foreground: #FFFFFF;
     --color-border: var(--color-border-hairline);
     --color-input: #CBD5E1;
@@ -76,6 +83,71 @@
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
     --ease-unslop: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Night-mode theme: moonlit midnight surfaces with luminous sky-blue accents */
+html.dark {
+    color-scheme: dark;
+
+    --color-brand-navy: #E9F1FF;
+    --color-brand-navy-deep: #FFFFFF;
+    --color-brand-navy-solid: #0B1A36;
+    --color-brand-navy-solid-deep: #071226;
+    --color-brand-blue: #7FB0FF;
+    --color-brand-blue-hover: #A6C8FF;
+    --color-brand-blue-solid: #2864DB;
+    --color-brand-blue-solid-hover: #1E50B8;
+
+    --color-accent-amber: #F2A93B;
+    --color-accent-amber-hover: #F6BC5E;
+    --color-accent-amber-soft: #2E2414;
+    --color-accent-amber-ink: #F7C978;
+
+    --color-surface-bg: #081226;
+    --color-surface-card: #101C34;
+    --color-border-hairline: #223354;
+
+    --color-status-success-text: #7FE0BC;
+    --color-status-success-fill: #168362;
+    --color-status-success-hover: #126C50;
+    --color-status-success-soft: #0F2A22;
+    --color-status-success-border: #1E4A3B;
+    --color-status-teal: #5BD3C6;
+    --color-status-teal-soft: #0E2A2B;
+    --color-status-teal-border: #1F4B4C;
+    --color-status-danger-soft: #2C161B;
+    --color-status-danger-border: #5E2C35;
+    --color-status-danger-hover: #B91C1C;
+    --color-status-live: #6EE7A8;
+    --color-info-soft: #122241;
+    --color-info-border: #2A426B;
+
+    --color-ink-primary: #F4F8FF;
+    --color-ink-body: #D3DDEF;
+    --color-ink-muted: #9BADCA;
+
+    --color-flap-bg: #0A1428;
+    --color-flap-tile: #142440;
+    --color-flap-text: #F4F8FF;
+    --color-flap-muted: #B8C4D8;
+
+    --color-background: var(--color-surface-bg);
+    --color-foreground: var(--color-ink-body);
+    --color-card: var(--color-surface-card);
+    --color-card-foreground: var(--color-ink-body);
+    --color-primary: var(--color-brand-blue-solid);
+    --color-primary-foreground: #FFFFFF;
+    --color-secondary: #172644;
+    --color-secondary-foreground: var(--color-ink-primary);
+    --color-muted: #16233E;
+    --color-muted-foreground: var(--color-ink-muted);
+    --color-accent: var(--color-accent-amber);
+    --color-accent-foreground: #0B1A36;
+    --color-destructive: #FF8F8F;
+    --color-destructive-solid: #B91C1C;
+    --color-border: var(--color-border-hairline);
+    --color-input: #3A4C6E;
+    --color-ring: #7FB0FF;
 }
 
 @layer base {
@@ -92,13 +164,22 @@
         scrollbar-width: thin;
     }
 
+    html.dark {
+        scrollbar-color: #33476B var(--color-surface-bg);
+    }
+
     body {
         caret-color: var(--color-brand-blue);
     }
 
     ::selection {
         background-color: #DBEAFE;
-        color: var(--color-brand-navy);
+        color: var(--color-brand-navy-solid);
+    }
+
+    html.dark ::selection {
+        background-color: #26406E;
+        color: #F4F8FF;
     }
 
     h1, h2, h3, h4 {
@@ -177,6 +258,21 @@
 
 .motion-dock-tab[aria-current='page'] .motion-dock-tab-icon {
     transform: translateY(-2px) scale(1.08);
+}
+
+@keyframes hero-float {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) rotate(var(--hero-float-rotate, 0deg));
+    }
+    50% {
+        transform: translate3d(0, -10px, 0) rotate(calc(var(--hero-float-rotate, 0deg) + 1.5deg));
+    }
+}
+
+.hero-float {
+    animation: hero-float var(--hero-float-duration, 6s) ease-in-out var(--hero-float-delay, 0s) infinite;
+    will-change: transform;
 }
 
 @keyframes flash-enter {
@@ -708,23 +804,409 @@ html.auth-flight-live-hidden .auth-flight-root {
 }
 
 .auth-sky-backdrop {
+    --sky-body-size: clamp(108px, 14vw, 186px);
+    /* Very large radius keeps the sweep shallow while giving enough arc length to
+       carry each body fully past the screen edge before it fades. */
+    --sky-orbit-radius: 300vw;
+    --sky-orbit-sweep: 20deg;
+    --sky-rotate-duration: 1600ms;
+    --sky-rotate-ease: cubic-bezier(0.37, 0, 0.63, 1);
+
     position: fixed;
     inset: 0;
     z-index: -10;
+    isolation: isolate;
     pointer-events: none;
     overflow: hidden;
-    background: linear-gradient(
-        180deg,
-        #dbe7ff 0%,
-        #eef4ff 42%,
-        #dfe9ff 100%
-    );
+    background: linear-gradient(180deg, #a9d3ff 0%, #d7ebff 36%, #f1f7ff 68%, #fff4dc 100%);
 }
 
+.auth-sky-backdrop::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(180deg, #040917 0%, #081428 42%, #112347 78%, #1b3158 100%);
+    opacity: 0;
+    transition: opacity var(--sky-rotate-duration) var(--sky-rotate-ease);
+}
+
+html.dark .auth-sky-backdrop::before {
+    opacity: 1;
+}
+
+.auth-sky-atmosphere,
+.auth-sky-ground {
+    position: absolute;
+    inset: 0;
+}
+
+.auth-sky-atmosphere {
+    z-index: 1;
+}
+
+.auth-sky-ground {
+    z-index: 3;
+    transition: opacity 1100ms ease;
+}
+
+.auth-sky-ground-day {
+    opacity: 1;
+}
+
+.auth-sky-ground-night {
+    opacity: 0;
+}
+
+html.dark .auth-sky-ground-day {
+    opacity: 0;
+}
+
+html.dark .auth-sky-ground-night {
+    opacity: 1;
+}
+
+.auth-sky-daysky,
+.auth-sky-nightsky {
+    position: absolute;
+    inset: 0;
+    transition: opacity 700ms ease;
+}
+
+.auth-sky-daysky {
+    opacity: 1;
+}
+
+.auth-sky-nightsky {
+    opacity: 0;
+}
+
+html.dark .auth-sky-daysky {
+    opacity: 0;
+}
+
+html.dark .auth-sky-nightsky {
+    opacity: 1;
+    transition: opacity 1100ms ease 300ms;
+}
+
+/* Shared celestial wheel: one very wide, shallow arc carries both bodies sideways in the
+   same direction (the sun leaves to the left, the moon follows into place), counter-rotating
+   each body so it stays upright. */
+.auth-sky-orbit {
+    position: absolute;
+    top: clamp(72px, 10vh, 128px);
+    right: clamp(16px, 7vw, 108px);
+    width: var(--sky-body-size);
+    height: var(--sky-body-size);
+    transform-origin: 50% calc(50% + var(--sky-orbit-radius));
+    transform: rotate(0deg);
+    transition: transform var(--sky-rotate-duration) var(--sky-rotate-ease);
+    will-change: transform;
+}
+
+html.dark .auth-sky-orbit {
+    transform: rotate(calc(-1 * var(--sky-orbit-sweep)));
+}
+
+.auth-sky-sun-upright,
+.auth-sky-moon-slot {
+    position: absolute;
+    inset: 0;
+}
+
+/* Sun: glides left along the shallow arc, fading as the moon arrives */
+.auth-sky-sun-upright {
+    transform-origin: 50% 50%;
+    transform: rotate(0deg);
+    opacity: 1;
+    transition:
+        transform var(--sky-rotate-duration) var(--sky-rotate-ease),
+        opacity 300ms ease 0s;
+}
+
+html.dark .auth-sky-sun-upright {
+    transform: rotate(var(--sky-orbit-sweep));
+    opacity: 0;
+    transition:
+        transform var(--sky-rotate-duration) var(--sky-rotate-ease),
+        opacity 300ms ease calc(var(--sky-rotate-duration) - 300ms);
+}
+
+/* Moon: trails the sun on the same arc, entering from the right into the top-right slot */
+.auth-sky-moon-slot {
+    transform-origin: 50% calc(50% + var(--sky-orbit-radius));
+    transform: rotate(var(--sky-orbit-sweep));
+}
+
+.auth-sky-moon-upright {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 50%;
+    transform: rotate(calc(-1 * var(--sky-orbit-sweep)));
+    opacity: 0;
+    transition:
+        transform var(--sky-rotate-duration) var(--sky-rotate-ease),
+        opacity 300ms ease calc(var(--sky-rotate-duration) - 300ms);
+}
+
+html.dark .auth-sky-moon-upright {
+    transform: rotate(0deg);
+    opacity: 1;
+    transition:
+        transform var(--sky-rotate-duration) var(--sky-rotate-ease),
+        opacity 300ms ease 0s;
+}
+
+/* Daytime sun */
+.auth-sky-sun-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    animation: auth-sky-float 10s ease-in-out infinite alternate;
+}
+
+.auth-sky-sun-glow {
+    position: absolute;
+    inset: -58%;
+    border-radius: 9999px;
+    background: radial-gradient(
+        circle,
+        rgba(255, 214, 102, 0.55) 0%,
+        rgba(255, 196, 74, 0.26) 34%,
+        rgba(255, 196, 74, 0) 68%
+    );
+    animation: auth-sky-glow 7s ease-in-out infinite alternate;
+}
+
+.auth-sky-sun {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 16px rgba(255, 196, 74, 0.65));
+}
+
+.auth-sky-sun-rays {
+    transform-origin: 60px 60px;
+    animation: auth-sky-spin 90s linear infinite;
+}
+
+/* Daytime birds */
+.auth-sky-birds {
+    position: absolute;
+    top: clamp(116px, 20vh, 220px);
+    left: 7%;
+    width: 180px;
+    height: 72px;
+    color: rgba(42, 74, 122, 0.42);
+    animation: auth-sky-birds-drift 28s ease-in-out infinite alternate;
+}
+
+.auth-sky-bird {
+    position: absolute;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.auth-sky-bird-1 {
+    top: 20px;
+    left: 0;
+    width: 32px;
+    height: 14px;
+    animation: auth-sky-bird-bob 4.6s ease-in-out infinite alternate;
+}
+
+.auth-sky-bird-2 {
+    top: 4px;
+    left: 44px;
+    width: 24px;
+    height: 12px;
+    animation: auth-sky-bird-bob 5.4s ease-in-out -1.7s infinite alternate;
+}
+
+.auth-sky-bird-3 {
+    top: 38px;
+    left: 90px;
+    width: 20px;
+    height: 10px;
+    animation: auth-sky-bird-bob 4.1s ease-in-out -3s infinite alternate;
+}
+
+/* Night stars, moon, shooting stars and fireflies */
+.auth-sky-stars {
+    position: absolute;
+    inset: 0;
+}
+
+.auth-sky-star {
+    position: absolute;
+    border-radius: 9999px;
+    background: #f8fbff;
+    box-shadow: 0 0 6px rgba(214, 232, 255, 0.85);
+    animation: auth-sky-twinkle 4s ease-in-out infinite alternate;
+}
+
+.auth-sky-sparkle {
+    position: absolute;
+    color: rgba(244, 249, 255, 0.92);
+    filter: drop-shadow(0 0 6px rgba(180, 214, 255, 0.7));
+    animation: auth-sky-sparkle 4s ease-in-out infinite alternate;
+}
+
+.auth-sky-sparkle svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.auth-sky-shooting-star {
+    position: absolute;
+    width: clamp(90px, 10vw, 150px);
+    height: 2px;
+    border-radius: 9999px;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(186, 220, 255, 0.55) 28%,
+        rgba(186, 220, 255, 0) 100%
+    );
+    opacity: 0;
+    filter: drop-shadow(0 0 4px rgba(200, 226, 255, 0.8));
+}
+
+.auth-sky-shooting-star-a {
+    top: 16%;
+    left: 68%;
+    animation: auth-sky-shooting-star 11s linear 2.5s infinite;
+}
+
+.auth-sky-shooting-star-b {
+    top: 34%;
+    left: 84%;
+    width: clamp(70px, 8vw, 120px);
+    animation: auth-sky-shooting-star 16s linear 8s infinite;
+}
+
+.auth-sky-moon-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    animation: auth-sky-float 11s ease-in-out infinite alternate;
+}
+
+.auth-sky-moon-glow {
+    position: absolute;
+    inset: -70%;
+    border-radius: 9999px;
+    background: radial-gradient(
+        circle,
+        rgba(214, 228, 255, 0.35) 0%,
+        rgba(158, 188, 255, 0.16) 38%,
+        rgba(120, 160, 255, 0) 70%
+    );
+    animation: auth-sky-glow 8s ease-in-out infinite alternate;
+}
+
+.auth-sky-moon {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 18px rgba(214, 228, 255, 0.45));
+}
+
+.auth-sky-fireflies {
+    position: absolute;
+    inset: 0;
+}
+
+.auth-sky-firefly {
+    position: absolute;
+    border-radius: 9999px;
+    background: #ffe9a6;
+    box-shadow: 0 0 8px 2px rgba(255, 221, 130, 0.65);
+    animation: auth-sky-firefly-float var(--firefly-duration, 7s) ease-in-out var(--firefly-delay, 0s) infinite alternate;
+}
+
+/* Shared clouds */
 .auth-sky-clouds {
     position: absolute;
-    inset: -4%;
+    inset: 0;
+    z-index: 2;
     animation: auth-sky-drift 14s ease-in-out infinite alternate;
+    transition: opacity 1100ms ease;
+}
+
+.auth-sky-layer {
+    position: absolute;
+    top: 0;
+    left: -3%;
+    width: 106%;
+    height: 200vh;
+    color: #ffffff;
+    filter: drop-shadow(0 10px 9px rgba(122, 158, 224, 0.42));
+    transition:
+        color 1100ms ease,
+        filter 1100ms ease;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+}
+
+html.dark .auth-sky-clouds {
+    opacity: 0.62;
+}
+
+html.dark .auth-sky-layer {
+    color: #24365c;
+    filter: drop-shadow(0 12px 14px rgba(2, 6, 18, 0.45));
+}
+
+.auth-sky-tile {
+    width: 100%;
+    height: 100vh;
+}
+
+.auth-sky-tile svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Distant hills */
+.auth-sky-hills {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: clamp(120px, 22vh, 232px);
+}
+
+.auth-sky-ground-day .auth-sky-hill-back {
+    fill: #b8dfb7;
+    opacity: 0.5;
+}
+
+.auth-sky-ground-day .auth-sky-hill-front {
+    fill: #9ccfa1;
+    opacity: 0.6;
+}
+
+.auth-sky-ground-night .auth-sky-hill-back {
+    fill: #0d1d39;
+    opacity: 0.95;
+}
+
+.auth-sky-ground-night .auth-sky-hill-front {
+    fill: #081428;
+    opacity: 0.98;
 }
 
 @keyframes auth-sky-drift {
@@ -733,6 +1215,111 @@ html.auth-flight-live-hidden .auth-flight-root {
     }
     to {
         transform: translateX(1.2vw);
+    }
+}
+
+@keyframes auth-sky-float {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(0, 8px, 0);
+    }
+}
+
+@keyframes auth-sky-glow {
+    from {
+        opacity: 0.75;
+        transform: scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.04);
+    }
+}
+
+@keyframes auth-sky-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes auth-sky-birds-drift {
+    from {
+        transform: translate3d(-1.5vw, 0, 0);
+    }
+    to {
+        transform: translate3d(5vw, -8px, 0);
+    }
+}
+
+@keyframes auth-sky-bird-bob {
+    from {
+        transform: translateY(-2px);
+    }
+    to {
+        transform: translateY(3px);
+    }
+}
+
+@keyframes auth-sky-twinkle {
+    from {
+        opacity: 0.25;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes auth-sky-sparkle {
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: scale(0.82) rotate(0deg);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.08) rotate(12deg);
+    }
+}
+
+@keyframes auth-sky-shooting-star {
+    0%,
+    72% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) rotate(-32deg);
+    }
+    74% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(-32deg);
+    }
+    86% {
+        opacity: 0.9;
+        transform: translate3d(-42vw, 28vh, 0) rotate(-32deg);
+    }
+    87%,
+    100% {
+        opacity: 0;
+        transform: translate3d(-44vw, 29vh, 0) rotate(-32deg);
+    }
+}
+
+@keyframes auth-sky-firefly-float {
+    0% {
+        opacity: 0.15;
+        transform: translate3d(0, 0, 0) scale(0.8);
+    }
+    50% {
+        opacity: 0.95;
+    }
+    100% {
+        opacity: 0.25;
+        transform: translate3d(var(--firefly-x, 12px), var(--firefly-y, -14px), 0) scale(1.1);
     }
 }
 
@@ -843,96 +1430,96 @@ html[data-auth-flight='to-login'] .auth-flight-plane-inner {
     overflow: visible;
 }
 
-::view-transition-group(root) {
+html[data-auth-flight]::view-transition-group(root) {
     z-index: 1;
     animation: none;
 }
 
-::view-transition-group(auth-flight-dashes) {
+html[data-auth-flight]::view-transition-group(auth-flight-dashes) {
     z-index: 3;
     animation: none;
 }
 
-::view-transition-group(auth-flight-tear) {
+html[data-auth-flight]::view-transition-group(auth-flight-tear) {
     z-index: 4;
     animation: none;
 }
 
-::view-transition-group(auth-flight-trail) {
+html[data-auth-flight]::view-transition-group(auth-flight-trail) {
     z-index: 5;
     animation: none;
 }
 
-::view-transition-group(auth-flight-tether-top),
-::view-transition-group(auth-flight-tether-bottom) {
+html[data-auth-flight]::view-transition-group(auth-flight-tether-top),
+html[data-auth-flight]::view-transition-group(auth-flight-tether-bottom) {
     z-index: 6;
     animation: none;
 }
 
-::view-transition-group(auth-flight-plane) {
+html[data-auth-flight]::view-transition-group(auth-flight-plane) {
     z-index: 7;
     animation: none;
 }
 
-::view-transition-old(root) {
+html[data-auth-flight]::view-transition-old(root) {
     animation-name: var(--auth-flight-old-anim);
     animation-duration: var(--auth-flight-duration);
     animation-timing-function: linear;
     animation-fill-mode: both;
 }
 
-::view-transition-new(root) {
+html[data-auth-flight]::view-transition-new(root) {
     animation-name: var(--auth-flight-clip-anim);
     animation-duration: var(--auth-flight-duration);
     animation-timing-function: linear;
     animation-fill-mode: both;
 }
 
-::view-transition-old(auth-flight-dashes),
-::view-transition-old(auth-flight-tear),
-::view-transition-old(auth-flight-trail),
-::view-transition-old(auth-flight-tether-top),
-::view-transition-old(auth-flight-tether-bottom),
-::view-transition-old(auth-flight-plane) {
+html[data-auth-flight]::view-transition-old(auth-flight-dashes),
+html[data-auth-flight]::view-transition-old(auth-flight-tear),
+html[data-auth-flight]::view-transition-old(auth-flight-trail),
+html[data-auth-flight]::view-transition-old(auth-flight-tether-top),
+html[data-auth-flight]::view-transition-old(auth-flight-tether-bottom),
+html[data-auth-flight]::view-transition-old(auth-flight-plane) {
     display: none;
 }
 
-::view-transition-new(auth-flight-dashes) {
+html[data-auth-flight]::view-transition-new(auth-flight-dashes) {
     animation-name: auth-flight-dashes-drift;
     animation-duration: var(--auth-flight-duration);
     animation-timing-function: linear;
     animation-fill-mode: both;
 }
 
-::view-transition-new(auth-flight-tear) {
+html[data-auth-flight]::view-transition-new(auth-flight-tear) {
     animation-name: var(--auth-flight-tear-anim);
     animation-duration: var(--auth-flight-duration);
     animation-timing-function: linear;
     animation-fill-mode: both;
 }
 
-::view-transition-new(auth-flight-trail) {
+html[data-auth-flight]::view-transition-new(auth-flight-trail) {
     animation-name: var(--auth-flight-plane-anim), auth-flight-trail-fade;
     animation-duration: var(--auth-flight-duration), var(--auth-flight-duration);
     animation-timing-function: linear, linear;
     animation-fill-mode: both, both;
 }
 
-::view-transition-new(auth-flight-tether-top) {
+html[data-auth-flight]::view-transition-new(auth-flight-tether-top) {
     animation-name: var(--auth-flight-tether-top-anim);
     animation-duration: var(--auth-flight-duration);
     animation-timing-function: linear;
     animation-fill-mode: both;
 }
 
-::view-transition-new(auth-flight-tether-bottom) {
+html[data-auth-flight]::view-transition-new(auth-flight-tether-bottom) {
     animation-name: var(--auth-flight-tether-bottom-anim);
     animation-duration: var(--auth-flight-duration);
     animation-timing-function: linear;
     animation-fill-mode: both;
 }
 
-::view-transition-new(auth-flight-plane) {
+html[data-auth-flight]::view-transition-new(auth-flight-plane) {
     animation-name: var(--auth-flight-plane-anim);
     animation-duration: var(--auth-flight-duration);
     animation-timing-function: linear;
@@ -1339,8 +1926,8 @@ html.flight-scrollbar-dragging {
     user-select: none;
 }
 
-html.flight-scrollbar-dragging,
-html.flight-scrollbar-dragging * {
+html.flight-scrollbar-dragging .flight-scrollbar,
+html.flight-scrollbar-dragging .flight-scrollbar * {
     cursor: grabbing !important;
 }
 
@@ -1418,8 +2005,47 @@ html[data-auth-flight] .flight-scrollbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .auth-sky-clouds {
+    .auth-sky-clouds,
+    .auth-sky-sun-wrap,
+    .auth-sky-sun-glow,
+    .auth-sky-sun-rays,
+    .auth-sky-moon-wrap,
+    .auth-sky-moon-glow,
+    .auth-sky-birds,
+    .auth-sky-bird,
+    .auth-sky-star,
+    .auth-sky-sparkle,
+    .auth-sky-shooting-star,
+    .auth-sky-firefly {
         animation: none;
+    }
+
+    .auth-sky-shooting-star {
+        opacity: 0;
+    }
+
+    .auth-sky-backdrop::before,
+    .auth-sky-atmosphere,
+    .auth-sky-ground,
+    .auth-sky-daysky,
+    .auth-sky-nightsky,
+    .auth-sky-clouds,
+    .auth-sky-layer,
+    .auth-sky-orbit,
+    .auth-sky-sun-upright,
+    .auth-sky-moon-upright {
+        transition: none !important;
+    }
+
+    .hero-float {
+        animation: none;
+        transform: rotate(var(--hero-float-rotate, 0deg));
+        will-change: auto;
+    }
+
+    .auth-sky-layer {
+        transform: none !important;
+        will-change: auto;
     }
 
     .flight-scrollbar-route,

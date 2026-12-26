@@ -16,6 +16,9 @@ export const id = {
         mainNavLabel: 'Navigasi utama',
         mobileNavLabel: 'Navigasi seluler',
         langSwitcherLabel: 'Pemilih bahasa',
+        themeSwitcherLabel: 'Pemilih mode siang dan malam',
+        lightModeLabel: 'Mode siang',
+        darkModeLabel: 'Mode malam',
         accountMenuLabel: 'Menu akun dan lainnya',
     },
     roles: {
@@ -95,6 +98,9 @@ export const id = {
         headline: 'Ubah aksi pelajar jadi paspor dampak terverifikasi',
         subheadline:
             'ACTERRA menghubungkan pelajar SMA, SMK, MA, dan sekolah internasional untuk menjalankan misi teknologi, bahasa, dan kepemimpinan dalam satu paspor digital terverifikasi mentor',
+        heroTicketTechTitle: 'Audit Aksesibilitas Sekolah',
+        heroTicketLangTitle: 'Kartu Ungkapan Lintas Budaya',
+        heroTicketLeadTitle: 'Proyek Dampak Lintas Sekolah',
         ctaPrimary: 'Mulai Ekspedisi',
         ctaExplore: 'Jelajah Katalog Misi',
         ctaDemo: 'Coba Akun Demo',

@@ -7,6 +7,7 @@ import { countryLabel } from '@/components/ui/CategoryBadge';
 import { Modal } from '@/components/ui/Modal';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { startAuthFlight } from '@/lib/authFlightTransition';
 import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 import type { SharedProps, Team } from '@/types/models';
@@ -113,7 +114,9 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                         </Button>
                     ) : (
                         <Button asChild variant="outline" size="sm">
-                            <Link href="/login">{t.nav.login}</Link>
+                            <Link href="/login" onClick={(event) => startAuthFlight('/login', 'to-login', event)}>
+                                {t.nav.login}
+                            </Link>
                         </Button>
                     )}
                 </header>
@@ -123,7 +126,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                     data-reveal="up"
                     data-reveal-delay="60"
                     aria-label={t.teams.boardLabel}
-                    className="mt-6 overflow-hidden rounded-xl border border-brand-navy bg-flap-bg text-flap-text"
+                    className="mt-6 overflow-hidden rounded-xl border border-brand-navy-solid bg-flap-bg text-flap-text"
                 >
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
                         <div className="flex gap-2" role="tablist" aria-label={t.teams.tabsLabel}>
@@ -137,7 +140,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                 className={cn(
                                     'inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 md:min-h-9 cursor-pointer',
                                     activeTab === 'points'
-                                        ? 'bg-accent-amber text-brand-navy'
+                                        ? 'bg-accent-amber text-brand-navy-solid'
                                         : 'bg-white/10 text-flap-muted hover:bg-white/15 hover:text-white',
                                 )}
                             >
@@ -154,7 +157,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                 className={cn(
                                     'inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 md:min-h-9 cursor-pointer',
                                     activeTab === 'growth'
-                                        ? 'bg-accent-amber text-brand-navy'
+                                        ? 'bg-accent-amber text-brand-navy-solid'
                                         : 'bg-white/10 text-flap-muted hover:bg-white/15 hover:text-white',
                                 )}
                             >

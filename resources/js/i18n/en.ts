@@ -18,6 +18,9 @@ export const en: TranslationSchema = {
         mainNavLabel: 'Main navigation',
         mobileNavLabel: 'Mobile navigation',
         langSwitcherLabel: 'Language switcher',
+        themeSwitcherLabel: 'Day and night mode switcher',
+        lightModeLabel: 'Day mode',
+        darkModeLabel: 'Night mode',
         accountMenuLabel: 'Account and more menu',
     },
     roles: {
@@ -97,6 +100,9 @@ export const en: TranslationSchema = {
         headline: 'Turn student action into a verified impact passport',
         subheadline:
             'ACTERRA connects high school and international students to complete technology, language, and leadership missions inside one mentor-verified digital passport',
+        heroTicketTechTitle: 'School Accessibility Audit',
+        heroTicketLangTitle: 'Cross-Cultural Phrase Cards',
+        heroTicketLeadTitle: 'Inter-School Impact Project',
         ctaPrimary: 'Start Expedition',
         ctaExplore: 'Browse Mission Catalog',
         ctaDemo: 'Try Demo Account',

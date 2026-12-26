@@ -137,7 +137,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                 {/* Team Header Card */}
                 <section
                     data-reveal="up"
-                    className="mt-2 rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8"
+                    className="mt-2 rounded-xl border border-brand-navy-solid bg-brand-navy-solid p-6 text-white sm:p-8"
                 >
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                         <div>

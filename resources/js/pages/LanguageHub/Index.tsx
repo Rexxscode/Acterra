@@ -181,7 +181,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                             className={cn(
                                 'inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border px-4 text-xs font-semibold transition-colors cursor-pointer',
                                 onlyUnmastered
-                                    ? 'border-brand-navy bg-brand-navy text-white'
+                                    ? 'border-brand-navy-solid bg-brand-navy-solid text-white'
                                     : 'border-border-hairline bg-surface-bg text-ink-body hover:bg-secondary',
                             )}
                         >
@@ -206,7 +206,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                 className={cn(
                                     'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
                                     activeCategory === cat
-                                        ? 'bg-brand-navy text-white'
+                                        ? 'bg-brand-navy-solid text-white'
                                         : 'border border-border-hairline bg-surface-card text-ink-body hover:bg-secondary',
                                 )}
                             >

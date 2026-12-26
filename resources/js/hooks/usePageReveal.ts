@@ -19,6 +19,17 @@ function resolveKind(value: string | undefined): RevealKind {
     return 'up';
 }
 
+function isViewTransitionActive(): boolean {
+    if (typeof document === 'undefined' || !('startViewTransition' in document)) {
+        return false;
+    }
+    try {
+        return document.documentElement.matches(':active-view-transition');
+    } catch {
+        return false;
+    }
+}
+
 export function usePageReveal(scopeRef: RefObject<HTMLElement | null>, dependency: string): void {
     useGSAP(
         () => {
@@ -26,6 +37,10 @@ export function usePageReveal(scopeRef: RefObject<HTMLElement | null>, dependenc
             if (!scope) return;
 
             const elements = gsap.utils.toArray<HTMLElement>('[data-reveal]', scope);
+
+            if (isViewTransitionActive()) {
+                return;
+            }
 
             if (prefersReducedMotion()) {
                 gsap.set(scope, { clearProps: 'all' });

@@ -84,7 +84,7 @@ export function AuthShell({ hero, aside, children }: AuthShellProps) {
 
                 <section
                     data-auth-card
-                    className="order-2 rounded-3xl border border-white/90 bg-surface-card p-6 shadow-[0_24px_60px_-32px_rgba(15,23,42,0.24)] sm:p-8 lg:order-none lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:p-8"
+                    className="order-2 rounded-3xl border border-border-hairline bg-surface-card p-6 shadow-[0_24px_60px_-32px_rgba(15,23,42,0.24)] sm:p-8 lg:order-none lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:p-8"
                 >
                     <div data-auth-logo className="mb-5 flex justify-center sm:mb-6">
                         <BrandLockup className="h-9 w-auto text-brand-navy sm:h-10" />

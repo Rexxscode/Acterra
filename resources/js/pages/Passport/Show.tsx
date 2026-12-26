@@ -200,7 +200,7 @@ export default function PassportShow({
                     {/* Left Page: Identity, Progress & Visa Tier Clearance Ladder */}
                     <div className="flex flex-col justify-between border-b border-border-hairline bg-surface-card lg:col-span-5 lg:border-r lg:border-b-0">
                         <div>
-                            <div className="flex items-center justify-between bg-brand-navy px-6 py-4 text-white">
+                            <div className="flex items-center justify-between bg-brand-navy-solid px-6 py-4 text-white">
                                 <span className="font-display text-xs font-medium text-flap-text">
                                     {t.passport.passportHeader}
                                 </span>
@@ -209,7 +209,7 @@ export default function PassportShow({
 
                             <div className="p-6">
                                 <div className="flex items-center gap-4">
-                                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-brand-navy font-display text-xl font-medium text-accent-amber">
+                                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-brand-navy-solid font-display text-xl font-medium text-accent-amber">
                                         {initials}
                                     </div>
                                     <div className="min-w-0">
@@ -219,7 +219,7 @@ export default function PassportShow({
                                         <p className="truncate text-sm text-ink-muted">
                                             {user.school_name || t.roles[user.role]} · {countryLabel(user.country_code, t.common.countryNames)}
                                         </p>
-                                        <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-accent-amber px-2.5 py-0.5 text-xs font-medium text-brand-navy">
+                                        <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-accent-amber px-2.5 py-0.5 text-xs font-medium text-brand-navy-solid">
                                             <Award className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                             {tierLabel}
                                         </div>
@@ -393,7 +393,7 @@ export default function PassportShow({
                                         className={cn(
                                             'min-h-11 rounded-lg px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 cursor-pointer',
                                             activeCategory === tab
-                                                ? 'bg-brand-navy text-white'
+                                                ? 'bg-brand-navy-solid text-white'
                                                 : 'border border-border-hairline bg-surface-card text-ink-muted hover:bg-secondary hover:text-brand-navy',
                                         )}
                                     >
@@ -407,7 +407,7 @@ export default function PassportShow({
                         {stamps.length === 0 && (
                             <div
                                 data-reveal="up"
-                                className="mt-5 flex flex-col justify-between gap-4 rounded-xl bg-brand-navy p-5 text-white sm:flex-row sm:items-center"
+                                className="mt-5 flex flex-col justify-between gap-4 rounded-xl bg-brand-navy-solid p-5 text-white sm:flex-row sm:items-center"
                             >
                                 <div>
                                     <p className="inline-flex items-center gap-2 font-display text-sm font-medium text-accent-amber">
@@ -595,7 +595,7 @@ export default function PassportShow({
                 title={t.passport.shareCardBtn}
                 description={t.passport.passportHeader}
             >
-                <div className="impact-card-printable rounded-xl bg-brand-navy p-6 text-white">
+                <div className="impact-card-printable rounded-xl bg-brand-navy-solid p-6 text-white">
                     <div className="flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-2 font-display text-sm font-medium text-white">
                             <BrandSymbol className="h-4 w-4 text-accent-amber" />

@@ -6,7 +6,9 @@ import {
     Info,
     Languages,
     LogOut,
+    Moon,
     ShieldCheck,
+    Sun,
     User,
     Users,
     Wifi,
@@ -22,7 +24,9 @@ import { Button } from '@/components/ui/Button';
 import { FlightScrollbar } from '@/components/ui/FlightScrollbar';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { usePageReveal } from '@/hooks/usePageReveal';
+import { useTheme } from '@/hooks/useTheme';
 import { useT } from '@/i18n/useT';
+import { startAuthFlight } from '@/lib/authFlightTransition';
 import { cn } from '@/lib/utils';
 import type { NewStampFlash, SharedProps } from '@/types/models';
 
@@ -56,6 +60,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     const { auth, flash } = props;
     const { t, locale } = useT();
     const isOnline = useOnlineStatus();
+    const { theme, setTheme } = useTheme();
 
     const [accountMenuOpen, setAccountMenuOpen] = useState(false);
     const [activeStamp, setActiveStamp] = useState<NewStampFlash | null>(null);
@@ -236,10 +241,10 @@ export function AppLayout({ children }: AppLayoutProps) {
 
     return (
         <div className="relative isolate flex min-h-dvh flex-col bg-surface-bg text-ink-body">
-            {isAuthFlightRoute && <AuthSkyBackdrop />}
+            <AuthSkyBackdrop />
             <a
                 href="#main-content"
-                className="no-print sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand-navy focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+                className="no-print sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand-navy-solid focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
             >
                 {t.nav.skipToContent}
             </a>
@@ -249,7 +254,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <div
                     role="status"
                     aria-live="polite"
-                    className="no-print motion-flash flex items-center justify-center gap-2 bg-accent-amber px-4 py-2 text-center text-xs font-medium text-brand-navy"
+                    className="no-print motion-flash flex items-center justify-center gap-2 bg-accent-amber px-4 py-2 text-center text-xs font-medium text-brand-navy-solid"
                 >
                     <WifiOff className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>{t.common.offlineBanner}</span>
@@ -287,7 +292,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                         {desktopCapsule && activeDesktopIndex >= 0 && (
                             <span
                                 aria-hidden="true"
-                                className="motion-nav-capsule pointer-events-none absolute top-1/2 left-0 h-9 rounded-full bg-brand-navy"
+                                className="motion-nav-capsule pointer-events-none absolute top-1/2 left-0 h-9 rounded-full bg-brand-navy-solid dark:bg-brand-blue-solid"
                                 style={{
                                     width: desktopCapsule.width,
                                     transform: `translate(${desktopCapsule.left}px, -50%)`,
@@ -360,6 +365,44 @@ export function AppLayout({ children }: AppLayoutProps) {
                             </button>
                         </div>
 
+                        {/* Day / Night Theme Switcher */}
+                        <div
+                            role="group"
+                            aria-label={t.nav.themeSwitcherLabel}
+                            className="inline-flex items-center rounded-lg border border-border-hairline bg-surface-bg p-0.5"
+                        >
+                            <button
+                                type="button"
+                                onClick={() => setTheme('light')}
+                                aria-pressed={theme === 'light'}
+                                aria-label={t.nav.lightModeLabel}
+                                title={t.nav.lightModeLabel}
+                                className={cn(
+                                    'inline-flex min-h-10 min-w-8 items-center justify-center rounded-md px-2 transition-colors duration-150 sm:min-w-10 lg:min-h-8 lg:min-w-8 cursor-pointer',
+                                    theme === 'light'
+                                        ? 'bg-surface-card text-accent-amber-ink shadow-[0_1px_2px_rgba(16,38,76,0.08)]'
+                                        : 'text-ink-muted hover:text-brand-navy',
+                                )}
+                            >
+                                <Sun className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setTheme('dark')}
+                                aria-pressed={theme === 'dark'}
+                                aria-label={t.nav.darkModeLabel}
+                                title={t.nav.darkModeLabel}
+                                className={cn(
+                                    'inline-flex min-h-10 min-w-8 items-center justify-center rounded-md px-2 transition-colors duration-150 sm:min-w-10 lg:min-h-8 lg:min-w-8 cursor-pointer',
+                                    theme === 'dark'
+                                        ? 'bg-surface-card text-brand-blue shadow-[0_1px_2px_rgba(16,38,76,0.08)]'
+                                        : 'text-ink-muted hover:text-brand-navy',
+                                )}
+                            >
+                                <Moon className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                            </button>
+                        </div>
+
                         {auth.user ? (
                             <div ref={accountMenuRef} className="relative flex items-center gap-1">
                                 <button
@@ -370,7 +413,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     onClick={() => setAccountMenuOpen((prev) => !prev)}
                                     className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border-hairline bg-surface-card px-2.5 text-xs font-medium text-brand-navy transition-colors duration-150 hover:bg-secondary lg:min-h-9 lg:px-3 cursor-pointer"
                                 >
-                                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-navy text-xs font-medium text-white sm:hidden">
+                                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-navy-solid text-xs font-medium text-white sm:hidden">
                                         {getInitials(auth.user.name) || (
                                             <User className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                         )}
@@ -391,7 +434,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     <div
                                         role="dialog"
                                         aria-label={t.nav.accountMenuLabel}
-                                        className="motion-popover fixed inset-x-4 top-16 z-50 rounded-2xl bg-surface-card p-3 text-ink-body shadow-[0_8px_24px_rgba(16,38,76,0.12)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-3 sm:w-64"
+                                        className="motion-popover fixed top-16 right-3 z-50 w-max max-w-[calc(100vw-1.5rem)] rounded-2xl bg-surface-card p-3 text-ink-body shadow-[0_8px_24px_rgba(16,38,76,0.12)] sm:absolute sm:top-full sm:right-0 sm:mt-3 sm:w-64"
                                     >
                                         <div className="border-b border-border-hairline px-2 pb-3">
                                             <p className="font-display text-sm font-semibold text-brand-navy">
@@ -469,12 +512,26 @@ export function AppLayout({ children }: AppLayoutProps) {
                             <div className="flex items-center gap-1.5 sm:gap-2">
                                 <Link
                                     href="/login"
+                                    onClick={(event) => {
+                                        if (pathname !== '/login') {
+                                            startAuthFlight('/login', 'to-login', event);
+                                        }
+                                    }}
                                     className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-ink-body transition-colors duration-150 hover:bg-secondary hover:text-brand-navy sm:px-3 lg:min-h-9"
                                 >
                                     {t.nav.login}
                                 </Link>
                                 <Button asChild variant="primary" size="sm" className="inline-flex">
-                                    <Link href="/register">{t.nav.register}</Link>
+                                    <Link
+                                        href="/register"
+                                        onClick={(event) => {
+                                            if (pathname !== '/register') {
+                                                startAuthFlight('/register', 'to-register', event);
+                                            }
+                                        }}
+                                    >
+                                        {t.nav.register}
+                                    </Link>
                                 </Button>
                             </div>
                         )}
@@ -554,12 +611,12 @@ export function AppLayout({ children }: AppLayoutProps) {
             <div className="no-print pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-40 flex justify-center px-3 lg:hidden">
                 <nav
                     aria-label={t.nav.mobileNavLabel}
-                    className="motion-dock pointer-events-auto relative grid w-full max-w-md grid-cols-5 rounded-full border border-white/70 bg-surface-card/90 p-1.5 shadow-[0_18px_40px_-12px_rgba(16,38,76,0.35),0_2px_8px_rgba(16,38,76,0.08)] backdrop-blur-xl [-webkit-tap-highlight-color:transparent]"
+                    className="motion-dock pointer-events-auto relative grid w-full max-w-md grid-cols-5 rounded-full border border-border-hairline/80 bg-surface-card/90 p-1.5 shadow-[0_18px_40px_-12px_rgba(16,38,76,0.35),0_2px_8px_rgba(16,38,76,0.08)] backdrop-blur-xl [-webkit-tap-highlight-color:transparent]"
                 >
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'motion-dock-indicator pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-0.75rem)/5)] rounded-full bg-brand-navy shadow-[0_6px_14px_rgba(16,38,76,0.28)]',
+                            'motion-dock-indicator pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-0.75rem)/5)] rounded-full bg-brand-navy-solid shadow-[0_6px_14px_rgba(16,38,76,0.28)] dark:bg-brand-blue-solid',
                             activeMobileIndex < 0 && 'opacity-0',
                         )}
                         style={{ transform: `translateX(${Math.max(indicatorIndex, 0) * 100}%)` }}
