@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AboutController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MissionController as AdminMissionController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
@@ -20,7 +19,7 @@ use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/about', [AboutController::class, 'index'])->name('about');
+Route::redirect('/about', '/#tentang')->name('about');
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 Route::post('/demo-login/{key}', [DemoAuthController::class, 'switch'])
     ->middleware('throttle:demo-login')

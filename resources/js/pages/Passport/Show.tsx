@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Award, CheckCircle2, Printer, Share2, Users } from 'lucide-react';
+import { ArrowRight, Award, BadgeCheck, CheckCircle2, Coins, Printer, Share2, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { BrandSymbol } from '@/components/brand/Logo';
 import { InkStamp } from '@/components/passport/InkStamp';
@@ -618,18 +618,21 @@ export default function PassportShow({
                         </div>
                     </div>
                     <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/15 pt-4 text-center">
-                        <div>
-                            <div className="font-mono text-lg font-medium text-accent-amber tabular-nums">
+                        <div className="flex flex-col items-center">
+                            <Coins className="h-4 w-4 text-accent-amber" strokeWidth={1.75} aria-hidden="true" />
+                            <div className="mt-1 font-mono text-lg font-medium text-accent-amber tabular-nums">
                                 {user.total_points}
                             </div>
                             <div className="text-xs text-flap-muted">{t.common.points}</div>
                         </div>
-                        <div>
-                            <div className="font-mono text-lg font-medium text-white tabular-nums">{stamps.length}</div>
+                        <div className="flex flex-col items-center">
+                            <Award className="h-4 w-4 text-white" strokeWidth={1.75} aria-hidden="true" />
+                            <div className="mt-1 font-mono text-lg font-medium text-white tabular-nums">{stamps.length}</div>
                             <div className="text-xs text-flap-muted">{t.common.stamps}</div>
                         </div>
-                        <div>
-                            <div className="font-mono text-lg font-medium text-status-live tabular-nums">
+                        <div className="flex flex-col items-center">
+                            <BadgeCheck className="h-4 w-4 text-status-live" strokeWidth={1.75} aria-hidden="true" />
+                            <div className="mt-1 font-mono text-lg font-medium text-status-live tabular-nums">
                                 {stamps.filter((s) => s.verification_badge === 'verified_gold').length}
                             </div>
                             <div className="text-xs text-flap-muted">{t.common.goldShort}</div>

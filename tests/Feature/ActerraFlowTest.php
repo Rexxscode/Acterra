@@ -28,7 +28,7 @@ class ActerraFlowTest extends TestCase
         $this->get('/missions')->assertStatus(200);
         $this->get('/language-hub')->assertStatus(200);
         $this->get('/teams')->assertStatus(200);
-        $this->get('/about')->assertStatus(200);
+        $this->get('/about')->assertRedirect('/#tentang');
         $this->get('/login')->assertStatus(200);
         $this->get('/register')->assertStatus(200);
     }

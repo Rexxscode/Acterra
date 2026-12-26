@@ -3,11 +3,16 @@ import {
     ArrowLeftRight,
     ArrowRight,
     BookOpenCheck,
+    CheckCircle2,
     Compass,
     Cpu,
+    Globe2,
     Languages,
     Lightbulb,
+    ShieldCheck,
+    TrendingUp,
     Volume2,
+    WifiOff,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { HeroFloatingScene } from '@/components/home/HeroFloatingScene';
@@ -155,6 +160,14 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
         { step: '03', title: t.home.step3Title, desc: t.home.step3Desc },
         { step: '04', title: t.home.step4Title, desc: t.home.step4Desc },
         { step: '05', title: t.home.step5Title, desc: t.home.step5Desc },
+    ];
+
+    const aboutPrinciples = [
+        { code: '01', icon: ShieldCheck, title: t.about.p1Title, desc: t.about.p1Desc },
+        { code: '02', icon: CheckCircle2, title: t.about.p2Title, desc: t.about.p2Desc },
+        { code: '03', icon: TrendingUp, title: t.about.p3Title, desc: t.about.p3Desc },
+        { code: '04', icon: Globe2, title: t.about.p4Title, desc: t.about.p4Desc },
+        { code: '05', icon: WifiOff, title: t.about.p5Title, desc: t.about.p5Desc },
     ];
 
     const handleQuickDemo = () => {
@@ -452,6 +465,91 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                         </li>
                     ))}
                 </ol>
+            </section>
+
+            {/* About ACTERRA */}
+            <section
+                id="tentang"
+                aria-labelledby="about-heading"
+                className="mx-auto max-w-6xl scroll-mt-24 px-4 py-10 sm:px-6"
+            >
+                <div data-reveal="up" className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-10">
+                    <h2
+                        id="about-heading"
+                        className="max-w-3xl font-display text-2xl leading-tight font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl"
+                    >
+                        {t.about.headline}
+                    </h2>
+                    <p className="mt-4 max-w-xl text-sm leading-7 text-ink-body sm:text-base">{t.about.intro}</p>
+
+                    <div className="mt-8 border-t border-border-hairline pt-8">
+                        <h3 className="font-display text-xl font-medium text-brand-navy">{t.about.principlesTitle}</h3>
+                        <ol className="mt-5 divide-y divide-border-hairline border-y border-border-hairline">
+                            {aboutPrinciples.map((item, idx) => {
+                                const Icon = item.icon;
+                                return (
+                                    <li
+                                        key={item.title}
+                                        data-reveal="up"
+                                        data-reveal-delay={Math.min(idx * 60, 240)}
+                                        className="flex items-start gap-4 py-4"
+                                    >
+                                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-brand-navy">
+                                            <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                        </span>
+                                        <div className="min-w-0">
+                                            <div className="flex items-baseline gap-2">
+                                                <span className="font-mono text-xs text-ink-muted tabular-nums">
+                                                    {item.code}
+                                                </span>
+                                                <h4 className="font-display text-base font-semibold text-brand-navy">
+                                                    {item.title}
+                                                </h4>
+                                            </div>
+                                            <p className="mt-1 max-w-prose text-sm leading-6 text-ink-muted">
+                                                {item.desc}
+                                            </p>
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </div>
+
+                    <div data-reveal="up" className="mt-8 pt-2">
+                        <h3 className="font-display text-xl font-medium text-brand-navy">{t.about.rulesTitle}</h3>
+                        <ul className="mt-4 max-w-prose space-y-3 text-sm leading-relaxed text-ink-body">
+                            <li className="flex items-start gap-2.5">
+                                <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-status-success-fill" />
+                                <span>{t.about.ruleBeginner}</span>
+                            </li>
+                            <li className="flex items-start gap-2.5">
+                                <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand-blue" />
+                                <span>{t.about.ruleIntermediate}</span>
+                            </li>
+                            <li className="flex items-start gap-2.5">
+                                <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent-amber" />
+                                <span>{t.about.ruleAdvanced}</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div
+                        data-reveal="up"
+                        data-reveal-delay="80"
+                        className="mt-8 flex flex-wrap gap-3 border-t border-border-hairline pt-6"
+                    >
+                        <Button asChild variant="primary">
+                            <Link href="/missions">
+                                {t.home.ctaExplore}
+                                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline">
+                            <Link href="/teams">{t.nav.teams}</Link>
+                        </Button>
+                    </div>
+                </div>
             </section>
         </AppLayout>
     );

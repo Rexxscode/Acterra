@@ -128,7 +128,6 @@ export function AppLayout({ children }: AppLayoutProps) {
         { href: '/passport', label: t.nav.passport, icon: BookOpenCheck, match: (u: string) => u.startsWith('/passport') },
         { href: '/teams', label: t.nav.teams, icon: Users, match: (u: string) => u.startsWith('/teams') },
         { href: '/language-hub', label: t.nav.language, icon: Languages, match: (u: string) => u.startsWith('/language-hub') },
-        { href: '/about', label: t.nav.about, icon: Info, match: (u: string) => u.startsWith('/about') },
     ];
 
     const mobileTabs =
@@ -470,14 +469,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                                                 <Compass className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                                 {t.nav.compass}
                                             </Link>
-                                            <Link
-                                                href="/about"
+                                            <a
+                                                href="/#tentang"
                                                 onClick={() => setAccountMenuOpen(false)}
                                                 className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-brand-navy transition-colors hover:bg-secondary"
                                             >
                                                 <Info className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                                 {t.nav.about}
-                                            </Link>
+                                            </a>
                                             <div className="my-1 border-t border-border-hairline" />
                                             <button
                                                 type="button"
@@ -571,9 +570,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                         </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-muted">
-                        <Link href="/about" className="inline-flex min-h-11 items-center px-3 hover:text-brand-navy">
+                        <a href="/#tentang" className="inline-flex min-h-11 items-center px-3 hover:text-brand-navy">
                             {t.nav.about}
-                        </Link>
+                        </a>
                         <Link href="/missions" className="inline-flex min-h-11 items-center px-3 hover:text-brand-navy">
                             {t.nav.missions}
                         </Link>
