@@ -634,7 +634,7 @@ export default function PassportShow({
                 onOpenChange={setSummaryOpen}
                 title={t.passport.shareCardBtn}
                 description={t.passport.passportHeader}
-                className="max-w-4xl"
+                className="max-w-2xl"
             >
                 <div className="impact-card-printable relative overflow-hidden rounded-2xl bg-brand-navy-solid text-white">
                     <svg
@@ -649,58 +649,58 @@ export default function PassportShow({
                         ))}
                     </svg>
 
-                    <div className="relative p-5 sm:p-8">
+                    <div className="relative p-5 sm:p-6">
                         {/* Card Header */}
-                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                            <span className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-[-0.01em] text-white sm:text-xl">
-                                <BrandSymbol className="h-5 w-5 text-accent-amber" />
+                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                            <span className="inline-flex items-center gap-2 font-display text-base font-bold tracking-[-0.01em] text-white sm:text-lg">
+                                <BrandSymbol className="h-4 w-4 text-accent-amber" />
                                 {t.common.impactCardLabel}
                             </span>
-                            <span className="font-mono text-sm font-semibold tracking-wide text-accent-amber sm:text-base">
+                            <span className="font-mono text-xs font-semibold tracking-wide text-accent-amber sm:text-sm">
                                 {user.explorer_code}
                             </span>
                         </div>
 
-                        <div className="mt-4 border-t border-white/15" />
+                        <div className="mt-3 border-t border-white/15" />
 
                         {/* Identity + Featured Stamp */}
-                        <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+                        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
                             <UserAvatar
                                 name={user.name}
                                 src={user.avatar_url}
                                 size="lg"
-                                className="h-24 w-24 rounded-xl border-2 border-white/85 sm:h-28 sm:w-28"
-                                fallbackClassName="bg-white/10 text-2xl font-semibold text-accent-amber"
+                                className="h-20 w-20 rounded-xl border-2 border-white/85 sm:h-24 sm:w-24"
+                                fallbackClassName="bg-white/10 text-xl font-semibold text-accent-amber"
                             />
                             <div className="min-w-0 flex-1">
-                                <p className="text-[10px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
+                                <p className="text-[9px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
                                     {t.passport.cardNameLabel}
                                 </p>
-                                <p className="mt-1 font-display text-2xl leading-tight font-bold tracking-[-0.015em] text-white sm:text-[28px]">
+                                <p className="mt-0.5 font-display text-xl leading-tight font-bold tracking-[-0.015em] text-white sm:text-2xl">
                                     {user.name}
                                 </p>
 
-                                <p className="mt-4 text-[10px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
+                                <p className="mt-3 text-[9px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
                                     {t.passport.cardSchoolLabel}
                                 </p>
-                                <p className="mt-1 truncate text-sm font-medium text-white/90 sm:text-base">
+                                <p className="mt-0.5 truncate text-xs font-medium text-white/90 sm:text-sm">
                                     {user.school_name || t.roles[user.role]}
                                 </p>
 
-                                <dl className="mt-4 grid grid-cols-2 gap-4">
+                                <dl className="mt-3 grid grid-cols-2 gap-3">
                                     <div>
-                                        <dt className="text-[10px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
+                                        <dt className="text-[9px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
                                             {t.passport.cardLevelLabel}
                                         </dt>
-                                        <dd className="mt-1 truncate text-sm font-medium text-white/90 sm:text-base">
+                                        <dd className="mt-0.5 truncate text-xs font-medium text-white/90 sm:text-sm">
                                             {tierLabel}
                                         </dd>
                                     </div>
                                     <div>
-                                        <dt className="text-[10px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
+                                        <dt className="text-[9px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
                                             {t.auth.country}
                                         </dt>
-                                        <dd className="mt-1 truncate text-sm font-medium text-white/90 sm:text-base">
+                                        <dd className="mt-0.5 truncate text-xs font-medium text-white/90 sm:text-sm">
                                             {countryLabel(user.country_code, t.common.countryNames)}
                                         </dd>
                                     </div>
@@ -710,20 +710,20 @@ export default function PassportShow({
                             {featuredStamp && (
                                 <div
                                     className={cn(
-                                        'mx-auto flex h-32 w-32 shrink-0 -rotate-2 flex-col items-center justify-center rounded-full border-2 border-dashed p-2 text-center sm:mx-0 sm:h-36 sm:w-36',
+                                        'mx-auto flex h-28 w-28 shrink-0 -rotate-2 flex-col items-center justify-center rounded-full border-2 border-dashed p-1.5 text-center sm:mx-0 sm:h-32 sm:w-32',
                                         featuredStampTone,
                                     )}
                                 >
                                     <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-current/50 px-2 text-center">
-                                        <span className="font-mono text-[9px] font-semibold tracking-[0.18em] uppercase opacity-80 sm:text-[10px]">
+                                        <span className="font-mono text-[8px] font-semibold tracking-[0.18em] uppercase opacity-80 sm:text-[9px]">
                                             {featuredStampIsGold ? t.common.verifiedGoldShort : 'ACTERRA'}
                                         </span>
-                                        <span className="mt-1 flex flex-col font-display text-sm leading-[1.05] font-bold tracking-tight uppercase sm:text-base">
+                                        <span className="mt-0.5 flex flex-col font-display text-xs leading-[1.05] font-bold tracking-tight uppercase sm:text-sm">
                                             {featuredStampParts.map((part, idx) => (
                                                 <span key={`${part}-${idx}`}>{part}</span>
                                             ))}
                                         </span>
-                                        <span className="mt-1.5 font-mono text-[9px] tracking-wide tabular-nums uppercase sm:text-[10px]">
+                                        <span className="mt-1 font-mono text-[8px] tracking-wide tabular-nums uppercase sm:text-[9px]">
                                             {featuredStampDate}
                                         </span>
                                     </div>
@@ -731,38 +731,38 @@ export default function PassportShow({
                             )}
                         </div>
 
-                        <div className="mt-6 border-t border-white/15" />
+                        <div className="mt-4 border-t border-white/15" />
 
                         {/* Stats */}
-                        <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+                        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                             <div>
-                                <div className="font-mono text-3xl leading-none font-semibold text-accent-amber tabular-nums sm:text-4xl">
+                                <div className="font-mono text-2xl leading-none font-semibold text-accent-amber tabular-nums sm:text-3xl">
                                     {user.total_points}
                                 </div>
-                                <div className="mt-2 text-xs text-flap-muted sm:text-sm">{t.common.points}</div>
+                                <div className="mt-1.5 text-[11px] text-flap-muted sm:text-xs">{t.common.points}</div>
                             </div>
                             <div>
-                                <div className="font-mono text-3xl leading-none font-semibold text-white tabular-nums sm:text-4xl">
+                                <div className="font-mono text-2xl leading-none font-semibold text-white tabular-nums sm:text-3xl">
                                     {stamps.length}
                                 </div>
-                                <div className="mt-2 text-xs text-flap-muted sm:text-sm">{t.common.stamps}</div>
+                                <div className="mt-1.5 text-[11px] text-flap-muted sm:text-xs">{t.common.stamps}</div>
                             </div>
                             <div>
                                 <div
                                     className={cn(
-                                        'font-mono text-3xl leading-none font-semibold tabular-nums sm:text-4xl',
+                                        'font-mono text-2xl leading-none font-semibold tabular-nums sm:text-3xl',
                                         goldCount > 0 ? 'text-status-live' : 'text-flap-muted/50',
                                     )}
                                 >
                                     {goldCount}
                                 </div>
-                                <div className="mt-2 text-xs text-flap-muted sm:text-sm">{t.common.goldShort}</div>
+                                <div className="mt-1.5 text-[11px] text-flap-muted sm:text-xs">{t.common.goldShort}</div>
                             </div>
                         </div>
 
                         {/* Tier Progress */}
-                        <div className="mt-6">
-                            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs sm:text-sm">
+                        <div className="mt-4">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs">
                                 <span className="text-flap-muted">
                                     {nextTier ? t.passport.nextLevelLabel : t.passport.maxTierReached}
                                 </span>
@@ -780,7 +780,7 @@ export default function PassportShow({
                                 aria-valuenow={
                                     nextTier ? Math.min(user.total_points, nextTier.minPoints) : user.total_points
                                 }
-                                className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10"
+                                className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10"
                             >
                                 <div
                                     className="h-full rounded-full bg-accent-amber"
@@ -789,21 +789,21 @@ export default function PassportShow({
                             </div>
                         </div>
 
-                        <div className="mt-6 border-t border-white/15" />
+                        <div className="mt-4 border-t border-white/15" />
 
                         {/* QR + MRZ */}
-                        <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-                            <div className="w-fit shrink-0 rounded-xl bg-white p-2.5">
+                        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                            <div className="w-fit shrink-0 rounded-lg bg-white p-2">
                                 <QRCode
                                     value={passportQrValue}
-                                    size={88}
+                                    size={80}
                                     bgColor="#FFFFFF"
                                     fgColor="#10264C"
                                     title={`${t.common.impactCardLabel} ${user.explorer_code}`}
-                                    style={{ display: 'block', height: 'auto', maxWidth: '100%', width: 88 }}
+                                    style={{ display: 'block', height: 'auto', maxWidth: '100%', width: 80 }}
                                 />
                             </div>
-                            <div className="min-w-0 flex-1 space-y-1.5 font-mono text-[10px] leading-relaxed tracking-[0.12em] break-all text-flap-muted sm:text-[13px]">
+                            <div className="min-w-0 flex-1 space-y-1 font-mono text-[10px] leading-relaxed tracking-[0.12em] break-all text-flap-muted sm:text-[11px]">
                                 <div>{mrzLine1}</div>
                                 <div>{mrzLine2}</div>
                             </div>
