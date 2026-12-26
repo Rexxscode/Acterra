@@ -1,8 +1,9 @@
 import { Link } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useT } from '@/i18n/useT';
+import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 import type { MissionCategory, NewStampFlash, StampBadgeType } from '@/types/models';
 import { InkStamp } from './InkStamp';
@@ -13,8 +14,6 @@ interface StampModalProps {
 }
 
 const RIPPLE_DOTS = Array.from({ length: 12 }, (_, index) => index * 30);
-const POINTS_COUNTER_DELAY = 1000;
-const POINTS_COUNTER_DURATION = 420;
 
 function stampTone(category: MissionCategory, badge: StampBadgeType): string {
     if (badge === 'verified_gold') return 'text-accent-amber-ink';
@@ -25,62 +24,114 @@ function stampTone(category: MissionCategory, badge: StampBadgeType): string {
 
 function StampCelebration({ stamp, onClose }: { stamp: NewStampFlash; onClose: () => void }) {
     const { t, pick } = useT();
-    const [points, setPoints] = useState(() =>
-        typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-            ? stamp.points_awarded
-            : 0,
+    const rootRef = useRef<HTMLDivElement>(null);
+
+    useGSAP(
+        () => {
+            const root = rootRef.current;
+            if (!root) return;
+
+            const placeholder = root.querySelector<HTMLElement>('[data-stamp-placeholder]');
+            const ripple = root.querySelector<HTMLElement>('[data-stamp-ripple]');
+            const title = root.querySelector<HTMLElement>('[data-stamp-title]');
+            const points = root.querySelector<HTMLElement>('[data-stamp-points]');
+
+            if (prefersReducedMotion()) {
+                gsap.set([placeholder, ripple].filter(Boolean) as Element[], { display: 'none' });
+                gsap.set([title, points].filter(Boolean) as Element[], { autoAlpha: 1, clearProps: 'transform,filter' });
+                return;
+            }
+
+            const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+            if (placeholder) {
+                tl.fromTo(
+                    placeholder,
+                    { autoAlpha: 0, scale: 0.96 },
+                    { autoAlpha: 1, scale: 1, duration: 0.12 },
+                )
+                    .to(placeholder, { autoAlpha: 1, scale: 1, duration: 0.43 })
+                    .to(placeholder, { autoAlpha: 0, scale: 1.02, duration: 0.13 });
+            }
+
+            if (ripple) {
+                tl.fromTo(ripple, { autoAlpha: 0, scale: 0.82 }, { autoAlpha: 0.55, scale: 1, duration: 0.25 }, 0.54).to(
+                    ripple,
+                    { autoAlpha: 0, scale: 1.28, duration: 0.65 },
+                    0.79,
+                );
+            }
+
+            if (title) {
+                tl.fromTo(
+                    title,
+                    { autoAlpha: 0, y: 8, filter: 'blur(4px)' },
+                    { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.52, clearProps: 'transform,filter' },
+                    0.76,
+                );
+            }
+
+            if (points) {
+                tl.fromTo(
+                    points,
+                    { autoAlpha: 0, y: 6 },
+                    { autoAlpha: 1, y: 0, duration: 0.42, clearProps: 'transform' },
+                    1,
+                );
+            }
+
+            return () => {
+                tl.kill();
+            };
+        },
+        { scope: rootRef, revertOnUpdate: true },
     );
 
-    useEffect(() => {
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduced) {
-            setPoints(stamp.points_awarded);
-            return;
-        }
+    useGSAP(
+        () => {
+            const pointsEl = rootRef.current?.querySelector<HTMLElement>('[data-stamp-points]');
+            if (!pointsEl) return;
 
-        let frame = 0;
-        let started = false;
-        setPoints(0);
-
-        const tick = (now: number) => {
-            const elapsed = now - startTime;
-            const progress = Math.min(Math.max(elapsed / POINTS_COUNTER_DURATION, 0), 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            setPoints(Math.round(stamp.points_awarded * eased));
-            if (progress < 1) {
-                frame = window.requestAnimationFrame(tick);
+            if (prefersReducedMotion()) {
+                pointsEl.textContent = String(stamp.points_awarded);
+                return;
             }
-        };
 
-        let startTime = 0;
-        const timer = window.setTimeout(() => {
-            started = true;
-            startTime = performance.now();
-            frame = window.requestAnimationFrame(tick);
-        }, POINTS_COUNTER_DELAY);
+            const counter = { value: 0 };
+            pointsEl.textContent = '0';
+            const tween = gsap.to(counter, {
+                value: stamp.points_awarded,
+                duration: 0.42,
+                delay: 1,
+                ease: 'power3.out',
+                onUpdate: () => {
+                    pointsEl.textContent = String(Math.round(counter.value));
+                },
+            });
 
-        return () => {
-            window.clearTimeout(timer);
-            if (started) {
-                window.cancelAnimationFrame(frame);
-            }
-        };
-    }, [stamp.points_awarded]);
+            return () => {
+                tween.kill();
+            };
+        },
+        { dependencies: [stamp.points_awarded], scope: rootRef, revertOnUpdate: true },
+    );
 
     const tone = stampTone(stamp.category, stamp.verification_badge);
 
     return (
-        <div className="flex flex-col items-center pt-1 pb-1 text-center">
-            <div className={cn('stamp-stage relative flex h-56 w-full items-center justify-center', tone)}>
+        <div ref={rootRef} className="flex flex-col items-center pt-1 pb-1 text-center">
+            <div className={cn('relative flex h-56 w-full items-center justify-center', tone)}>
                 <span
                     aria-hidden="true"
-                    className="stamp-placeholder absolute h-40 w-40 rounded-full border-2 border-dashed border-ink-muted/30"
+                    data-stamp-placeholder
+                    className="absolute h-40 w-40 rounded-full border-2 border-dashed border-ink-muted/30"
                 />
 
                 <svg
                     aria-hidden="true"
                     viewBox="0 0 200 200"
-                    className="stamp-ripple pointer-events-none absolute h-52 w-52"
+                    data-stamp-ripple
+                    className="pointer-events-none absolute h-52 w-52"
                     fill="none"
                 >
                     <circle cx="100" cy="100" r="92" stroke="currentColor" strokeWidth="1.2" />
@@ -107,11 +158,14 @@ function StampCelebration({ stamp, onClose }: { stamp: NewStampFlash; onClose: (
                 />
             </div>
 
-            <p className="stamp-title mt-1 max-w-sm text-base leading-snug text-ink-primary sm:text-lg">
+            <p
+                data-stamp-title
+                className="mt-1 max-w-sm text-base leading-snug text-ink-primary sm:text-lg"
+            >
                 {pick(stamp.mission_title_id, stamp.mission_title_en)}
             </p>
-            <p className={cn('stamp-points mt-2 font-mono text-lg font-medium tabular-nums', tone)}>
-                +{points} {t.common.points}
+            <p className={cn('mt-2 font-mono text-lg font-medium tabular-nums', tone)}>
+                +<span data-stamp-points>{prefersReducedMotion() ? stamp.points_awarded : 0}</span> {t.common.points}
             </p>
 
             <div className="mt-6 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">

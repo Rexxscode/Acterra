@@ -1,5 +1,5 @@
-import { animate, useInView, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
+import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 
 interface CountUpProps {
     value: number;
@@ -7,32 +7,51 @@ interface CountUpProps {
     delay?: number;
 }
 
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
 export function CountUp({ value, duration = 1.2, delay = 0 }: CountUpProps) {
     const ref = useRef<HTMLSpanElement>(null);
-    const inView = useInView(ref, { once: true, amount: 0.6 });
-    const reducedMotion = useReducedMotion();
-    const [display, setDisplay] = useState(reducedMotion ? value : 0);
 
-    useEffect(() => {
-        if (!inView) return;
-        if (reducedMotion) {
-            setDisplay(value);
-            return;
-        }
-        const controls = animate(0, value, {
-            duration,
-            delay,
-            ease: EASE,
-            onUpdate: (latest) => setDisplay(Math.round(latest)),
-        });
-        return () => controls.stop();
-    }, [inView, value, duration, delay, reducedMotion]);
+    useGSAP(
+        () => {
+            const el = ref.current;
+            if (!el) return;
+
+            if (prefersReducedMotion()) {
+                el.textContent = String(value);
+                return;
+            }
+
+            const counter = { value: 0 };
+            el.textContent = '0';
+
+            const tween = gsap.to(counter, {
+                value,
+                duration,
+                delay,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 88%',
+                    once: true,
+                },
+                onUpdate: () => {
+                    el.textContent = String(Math.round(counter.value));
+                },
+            });
+
+            return () => {
+                tween.kill();
+            };
+        },
+        { scope: ref, dependencies: [value, duration, delay], revertOnUpdate: true },
+    );
 
     return (
-        <span ref={ref} className="inline-block text-center tabular-nums" style={{ minWidth: `${String(value).length}ch` }}>
-            {display}
+        <span
+            ref={ref}
+            className="inline-block text-center tabular-nums"
+            style={{ minWidth: `${String(value).length}ch` }}
+        >
+            {value}
         </span>
     );
 }

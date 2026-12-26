@@ -56,7 +56,7 @@ export default function Onboarding() {
             <Head title={t.onboarding.title} />
 
             <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:py-14">
-                <section data-aos="fade-up" className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
+                <section data-reveal="up" className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8">
                     <h1 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
                         {t.onboarding.title}
                     </h1>

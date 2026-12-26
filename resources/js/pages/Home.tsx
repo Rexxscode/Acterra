@@ -9,7 +9,7 @@ import {
     Lightbulb,
     Volume2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MissionTicketCard } from '@/components/missions/MissionTicketCard';
 import { Button } from '@/components/ui/Button';
 import { CountUp } from '@/components/ui/CountUp';
@@ -17,6 +17,7 @@ import { SplitText } from '@/components/ui/SplitText';
 import { useSpeech } from '@/hooks/useSpeech';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { GSAP_EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import type { Mission, MissionCategory, PhraseCard, SharedProps } from '@/types/models';
 
 interface HomeProps {
@@ -36,6 +37,92 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
     const { t, pick } = useT();
     const { speak, speakingKey, isSupported } = useSpeech();
     const [startingDemo, setStartingDemo] = useState(false);
+    const heroRef = useRef<HTMLElement>(null);
+    const telemetryRef = useRef<HTMLElement>(null);
+
+    useGSAP(
+        () => {
+            const hero = heroRef.current;
+            if (!hero) return;
+
+            const image = hero.querySelector<HTMLElement>('[data-hero-image]');
+            const picture = hero.querySelector<HTMLElement>('[data-hero-scene]');
+            const cta = hero.querySelector<HTMLElement>('[data-hero-cta]');
+
+            if (prefersReducedMotion()) {
+                gsap.set([image, picture, cta].filter(Boolean) as Element[], { clearProps: 'all' });
+                return;
+            }
+
+            const tl = gsap.timeline({ defaults: { ease: GSAP_EASE.out } });
+            if (image) {
+                tl.fromTo(
+                    image,
+                    { autoAlpha: 0 },
+                    { autoAlpha: 1, duration: 0.62, clearProps: 'opacity,visibility' },
+                    0.08,
+                );
+            }
+            if (cta) {
+                tl.fromTo(
+                    cta,
+                    { autoAlpha: 0, y: 8 },
+                    {
+                        autoAlpha: 1,
+                        y: 0,
+                        duration: 0.38,
+                        clearProps: 'transform,opacity,visibility',
+                    },
+                    0.58,
+                );
+            }
+            if (picture) {
+                gsap.to(picture, {
+                    scale: 1.05,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: hero,
+                        start: 'top top',
+                        end: 'bottom top',
+                        scrub: true,
+                    },
+                });
+            }
+        },
+        { scope: heroRef },
+    );
+
+    useGSAP(
+        () => {
+            const board = telemetryRef.current;
+            if (!board || prefersReducedMotion()) return;
+
+            const tiles = gsap.utils.toArray<HTMLElement>('[data-flap-tile]', board);
+            if (tiles.length === 0) return;
+
+            gsap.set(tiles, { transformPerspective: 360, transformOrigin: 'center top' });
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: board,
+                    start: 'top 85%',
+                    once: true,
+                },
+            });
+            tiles.forEach((tile, idx) => {
+                tl.to(
+                    tile,
+                    {
+                        keyframes: [
+                            { rotationX: -44, opacity: 0.84, duration: 0.1, ease: 'power1.in' },
+                            { rotationX: 0, opacity: 1, duration: 0.18, ease: 'power3.out' },
+                        ],
+                    },
+                    idx * 0.045,
+                );
+            });
+        },
+        { scope: telemetryRef },
+    );
 
     const telemetry = [
         { label: t.home.statExplorers, value: stats.explorers },
@@ -105,18 +192,22 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             <Head title={t.home.title} />
 
             {/* Scene Hero (unslop Pass 6 & 8: editorial passport scene + calm text space + rising split-flap bar) */}
-            <section className="relative overflow-hidden border-b border-border-hairline bg-surface-bg">
+            <section ref={heroRef} className="relative overflow-hidden border-b border-border-hairline bg-surface-bg">
                 {/* Full-bleed background scene softly blended into #F4F6FA */}
                 <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-                    <picture className="absolute inset-y-0 right-0 block h-full w-[80%] sm:w-[72%] md:inset-0 md:w-full">
+                    <picture
+                        data-hero-scene
+                        className="absolute inset-y-0 right-0 block h-full w-[80%] sm:w-[72%] md:inset-0 md:w-full"
+                    >
                         <source srcSet="/images/hero-expedition-3d.webp" type="image/webp" />
                         <img
+                            data-hero-image
                             src="/images/hero-expedition-3d.jpg"
                             alt=""
                             width={2816}
                             height={1536}
                             fetchPriority="high"
-                            className="animate-hero-scene h-full w-full object-cover object-right select-none md:object-[right_top]"
+                            className="h-full w-full object-cover object-right select-none md:object-[right_top]"
                         />
                     </picture>
                     <div className="absolute inset-0 bg-gradient-to-r from-surface-bg via-surface-bg/90 to-surface-bg/50 md:hidden" />
@@ -144,7 +235,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                             className="mt-5 max-w-[34rem] text-base leading-7 text-ink-body sm:text-lg"
                         />
 
-                        <div className="animate-hero-rise mt-8 flex flex-col gap-3 [animation-delay:650ms] sm:flex-row sm:items-center motion-reduce:[animation-delay:0ms]">
+                        <div data-hero-cta className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                             {auth.user ? (
                                 <>
                                     <Button asChild size="lg" variant="primary" className="w-full sm:w-auto">
@@ -190,9 +281,9 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             </section>
 
             {/* Live Hinged Split-Flap Telemetry Section (separated from opening hero for 3-second clarity) */}
-            <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+            <section ref={telemetryRef} className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
                 <div
-                    data-aos="fade-up"
+                    data-reveal="up"
                     className="overflow-hidden rounded-2xl border border-brand-navy bg-flap-bg text-flap-text"
                 >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
@@ -211,8 +302,8 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                         {telemetry.map((item, idx) => (
                             <div key={item.label} className="bg-flap-bg px-5 py-4">
                                 <div
-                                    className="flap-tile animate-flap-flip inline-flex rounded-md bg-flap-tile px-3 py-1 font-mono text-2xl font-medium text-white tabular-nums sm:text-3xl"
-                                    style={{ animationDelay: `${idx * 45}ms` }}
+                                    data-flap-tile
+                                    className="flap-tile inline-flex rounded-md bg-flap-tile px-3 py-1 font-mono text-2xl font-medium text-white tabular-nums sm:text-3xl"
                                 >
                                     <CountUp value={item.value} delay={0.12 + idx * 0.06} />
                                 </div>
@@ -226,7 +317,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             {/* Three Student Impact Pillars — Asymmetric Split Route Directory */}
             <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
                 <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-                    <div data-aos="fade-right" className="lg:col-span-4">
+                    <div data-reveal="right" className="lg:col-span-4">
                         <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
                             {t.home.pillarsTitle}
                         </h2>
@@ -240,8 +331,8 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                                 <Link
                                     key={pillar.key}
                                     href={pillar.href}
-                                    data-aos="fade-left"
-                                    data-aos-delay={idx * 80}
+                                    data-reveal="left"
+                                    data-reveal-delay={idx * 80}
                                     className="group flex flex-col justify-between gap-4 border-b border-border-hairline py-6 first:pt-0 sm:flex-row sm:items-center"
                                 >
                                     <div className="flex items-start gap-4">
@@ -287,7 +378,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
 
             {/* Featured Missions (Boarding Pass Ticket Cards) */}
             <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-                <div data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div data-reveal="up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
                             {t.home.featuredTitle}
@@ -304,7 +395,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
 
                 <div className="mt-6 flex flex-col gap-4">
                     {featuredMissions.map((mission, idx) => (
-                        <div key={mission.id} data-aos="fade-up" data-aos-delay={Math.min(idx * 80, 240)}>
+                        <div key={mission.id} data-reveal="up" data-reveal-delay={Math.min(idx * 80, 240)}>
                             <MissionTicketCard mission={mission} />
                         </div>
                     ))}
@@ -315,7 +406,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             {dailyPhrase && (
                 <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
                     <div
-                        data-aos="zoom-in-up"
+                        data-reveal="zoom"
                         className="rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8"
                     >
                         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -382,14 +473,14 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
             {/* 5-Step Connected Expedition Itinerary (no decorative 01/02 ordinals) */}
             <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
                 <h2
-                    data-aos="fade-up"
+                    data-reveal="up"
                     className="font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy"
                 >
                     {t.home.howItWorksTitle}
                 </h2>
                 <ol className="mt-6 grid divide-y divide-border-hairline overflow-hidden rounded-xl border border-border-hairline bg-surface-card lg:grid-cols-5 lg:divide-x lg:divide-y-0">
                     {journeySteps.map((item, idx) => (
-                        <li key={item.step} data-aos="fade-up" data-aos-delay={Math.min(idx * 60, 240)} className="p-5">
+                        <li key={item.step} data-reveal="up" data-reveal-delay={Math.min(idx * 60, 240)} className="p-5">
                             <h3 className="font-display text-base font-semibold text-brand-navy">{item.title}</h3>
                             <p className="mt-2 text-xs leading-5 text-ink-muted">{item.desc}</p>
                         </li>

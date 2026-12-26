@@ -1,12 +1,14 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowLeft, Award, Globe2, HeartHandshake, LogOut, TrendingUp, Users } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { countryLabel } from '@/components/ui/CategoryBadge';
+import { CountUp } from '@/components/ui/CountUp';
 import { Modal } from '@/components/ui/Modal';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { GSAP_EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import type { MissionCategory, SharedProps, Team, TeamMemberSummary } from '@/types/models';
 
 interface TeamShowProps {
@@ -23,6 +25,43 @@ export default function TeamShow({ team }: TeamShowProps) {
     const [submitting, setSubmitting] = useState(false);
     const [appreciateTarget, setAppreciateTarget] = useState<TeamMemberSummary | null>(null);
     const appreciationForm = useForm({ recipient_id: 0, message: '' });
+    const pageRef = useRef<HTMLDivElement>(null);
+
+    useGSAP(
+        () => {
+            const root = pageRef.current;
+            if (!root) return;
+
+            const fills = gsap.utils.toArray<HTMLElement>('[data-progress-fill]', root);
+            if (fills.length === 0) return;
+
+            if (prefersReducedMotion()) {
+                fills.forEach((fill) => {
+                    gsap.set(fill, { scaleX: Number(fill.dataset.progressValue ?? 0) / 100 });
+                });
+                return;
+            }
+
+            fills.forEach((fill, idx) => {
+                gsap.fromTo(
+                    fill,
+                    { scaleX: 0 },
+                    {
+                        scaleX: Number(fill.dataset.progressValue ?? 0) / 100,
+                        duration: 0.75,
+                        delay: 0.15 + idx * 0.08,
+                        ease: GSAP_EASE.out,
+                        scrollTrigger: {
+                            trigger: fill,
+                            start: 'top 90%',
+                            once: true,
+                        },
+                    },
+                );
+            });
+        },
+        { scope: pageRef },
+    );
 
     const openAppreciation = (member: TeamMemberSummary) => {
         appreciationForm.setData({ recipient_id: member.id, message: '' });
@@ -86,7 +125,7 @@ export default function TeamShow({ team }: TeamShowProps) {
         <AppLayout>
             <Head title={team.name} />
 
-            <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
+            <div ref={pageRef} className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
                 <Link
                     href="/teams"
                     className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-muted hover:text-brand-navy"
@@ -97,7 +136,7 @@ export default function TeamShow({ team }: TeamShowProps) {
 
                 {/* Team Header Card */}
                 <section
-                    data-aos="fade-up"
+                    data-reveal="up"
                     className="mt-2 rounded-xl border border-brand-navy bg-brand-navy p-6 text-white sm:p-8"
                 >
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
@@ -152,20 +191,21 @@ export default function TeamShow({ team }: TeamShowProps) {
                         <div>
                             <dt className="text-xs text-flap-muted">{t.passport.totalPoints}</dt>
                             <dd className="mt-1 font-mono text-2xl font-medium text-accent-amber tabular-nums">
-                                {team.total_points}
+                                <CountUp value={team.total_points} />
                             </dd>
                         </div>
                         <div>
                             <dt className="text-xs text-flap-muted">{t.teams.growth7d}</dt>
                             <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-2xl font-medium text-status-live tabular-nums">
-                                <TrendingUp className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />+{team.points_last_7d}
+                                <TrendingUp className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />+
+                                <CountUp value={team.points_last_7d} />
                             </dd>
                         </div>
                         <div>
                             <dt className="text-xs text-flap-muted">{t.teams.membersTitle}</dt>
                             <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-2xl font-medium text-white tabular-nums">
                                 <Users className="h-4 w-4 text-flap-muted" strokeWidth={1.5} aria-hidden="true" />
-                                {team.members_count}
+                                <CountUp value={team.members_count} />
                             </dd>
                         </div>
                         <div>
@@ -181,8 +221,8 @@ export default function TeamShow({ team }: TeamShowProps) {
                 {/* Pillar Distribution + Individual Member Contributions */}
                 <div className="mt-6 grid gap-6 lg:grid-cols-12">
                     <section
-                        data-aos="fade-right"
-                        data-aos-delay="60"
+                        data-reveal="right"
+                        data-reveal-delay="60"
                         className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-4"
                     >
                         <h2 className="font-display text-base font-semibold text-brand-navy">
@@ -215,8 +255,9 @@ export default function TeamShow({ team }: TeamShowProps) {
                                             className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"
                                         >
                                             <div
-                                                className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${color}`}
-                                                style={{ transform: `scaleX(${pct / 100})` }}
+                                                data-progress-fill
+                                                data-progress-value={pct}
+                                                className={`h-full w-full origin-left rounded-full ${color}`}
                                             />
                                         </div>
                                     </div>
@@ -226,8 +267,8 @@ export default function TeamShow({ team }: TeamShowProps) {
                     </section>
 
                     <section
-                        data-aos="fade-left"
-                        data-aos-delay="100"
+                        data-reveal="left"
+                        data-reveal-delay="100"
                         className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-8"
                     >
                         <h2 className="font-display text-base font-semibold text-brand-navy">
@@ -310,7 +351,7 @@ export default function TeamShow({ team }: TeamShowProps) {
 
                 {/* Peer Appreciation / Co-Sign */}
                 <section
-                    data-aos="fade-up"
+                    data-reveal="up"
                     className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6"
                 >
                     <div>
@@ -327,8 +368,8 @@ export default function TeamShow({ team }: TeamShowProps) {
                             {(team.appreciations ?? []).map((item, idx) => (
                                 <li
                                     key={item.id}
-                                    data-aos="fade-up"
-                                    data-aos-delay={Math.min(idx * 50, 200)}
+                                    data-reveal="up"
+                                    data-reveal-delay={Math.min(idx * 50, 200)}
                                     className="py-3"
                                 >
                                     <p className="text-sm font-semibold text-brand-navy">

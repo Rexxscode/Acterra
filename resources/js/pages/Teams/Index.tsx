@@ -1,12 +1,13 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, CheckCircle2, Globe2, Plus, TrendingUp, Trophy, Users } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { countryLabel } from '@/components/ui/CategoryBadge';
 import { Modal } from '@/components/ui/Modal';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 import type { SharedProps, Team } from '@/types/models';
 
@@ -22,6 +23,33 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
     const [createOpen, setCreateOpen] = useState(false);
     const [pendingSwitchTeam, setPendingSwitchTeam] = useState<Team | null>(null);
     const [joiningSlug, setJoiningSlug] = useState<string | null>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+
+    useGSAP(
+        () => {
+            const panel = panelRef.current;
+            if (!panel || prefersReducedMotion()) return;
+
+            const tiles = gsap.utils.toArray<HTMLElement>('[data-flap-tile]', panel);
+            if (tiles.length === 0) return;
+
+            gsap.set(tiles, { transformPerspective: 360, transformOrigin: 'center top' });
+            const tl = gsap.timeline();
+            tiles.forEach((tile, idx) => {
+                tl.to(
+                    tile,
+                    {
+                        keyframes: [
+                            { rotationX: -44, opacity: 0.84, duration: 0.1, ease: 'power1.in' },
+                            { rotationX: 0, opacity: 1, duration: 0.18, ease: 'power3.out' },
+                        ],
+                    },
+                    Math.min(idx, 18) * 0.035,
+                );
+            });
+        },
+        { dependencies: [activeTab], scope: panelRef, revertOnUpdate: true },
+    );
 
     const form = useForm({
         name: '',
@@ -71,7 +99,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
             <Head title={t.teams.title} />
 
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-                <header data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <header data-reveal="up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                             {t.teams.title}
@@ -92,8 +120,8 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
 
                 {/* Split-Flap Departure-Style Leaderboard Board */}
                 <section
-                    data-aos="fade-up"
-                    data-aos-delay="60"
+                    data-reveal="up"
+                    data-reveal-delay="60"
                     aria-label={t.teams.boardLabel}
                     className="mt-6 overflow-hidden rounded-xl border border-brand-navy bg-flap-bg text-flap-text"
                 >
@@ -142,6 +170,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                     </div>
 
                     <div
+                        ref={panelRef}
                         id="teams-leaderboard-panel"
                         role="tabpanel"
                         aria-labelledby={activeTab === 'points' ? 'teams-tab-points' : 'teams-tab-growth'}
@@ -151,14 +180,12 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                 const isMyTeam = auth.user?.team_id === team.id;
                                 const rank = String(index + 1);
                                 const isBusy = joiningSlug === team.slug;
-                                const flapDelay = `${Math.min(index, 5) * 24}ms`;
-                                const flapCycle = activeTab === 'growth' ? 'alt' : 'base';
 
                                 return (
                                     <li
                                         key={team.id}
-                                        data-aos="fade-up"
-                                        data-aos-delay={Math.min(index * 50, 200)}
+                                        data-reveal="up"
+                                        data-reveal-delay={Math.min(index * 50, 200)}
                                         className={cn(
                                             'flex flex-col justify-between gap-4 px-5 py-4 transition-colors duration-150 sm:flex-row sm:items-center',
                                             isMyTeam ? 'bg-brand-blue/25' : 'hover:bg-white/5',
@@ -166,9 +193,8 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                     >
                                         <div className="flex items-start gap-4">
                                             <span
-                                                data-flap-cycle={flapCycle}
-                                                style={{ animationDelay: flapDelay }}
-                                                className="flap-tile animate-flap-flip flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-flap-tile font-mono text-base font-medium text-accent-amber tabular-nums"
+                                                data-flap-tile
+                                                className="flap-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-flap-tile font-mono text-base font-medium text-accent-amber tabular-nums"
                                             >
                                                 {rank}
                                             </span>
@@ -206,9 +232,8 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                         <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
                                             <div className="flex items-center gap-3">
                                                 <div
-                                                    data-flap-cycle={flapCycle}
-                                                    style={{ animationDelay: flapDelay }}
-                                                    className="flap-tile animate-flap-flip rounded-md bg-flap-tile px-3 py-2 text-right"
+                                                    data-flap-tile
+                                                    className="flap-tile rounded-md bg-flap-tile px-3 py-2 text-right"
                                                 >
                                                     <div className="font-mono text-base font-medium text-white tabular-nums">
                                                         {team.total_points}
@@ -216,9 +241,8 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                                     <div className="text-xs text-flap-muted">{t.common.points}</div>
                                                 </div>
                                                 <div
-                                                    data-flap-cycle={flapCycle}
-                                                    style={{ animationDelay: flapDelay }}
-                                                    className="animate-flap-flip rounded-md bg-status-success-fill/20 px-3 py-2 text-right"
+                                                    data-flap-tile
+                                                    className="rounded-md bg-status-success-fill/20 px-3 py-2 text-right"
                                                 >
                                                     <div className="font-mono text-sm font-medium text-status-live tabular-nums">
                                                         +{team.points_last_7d}

@@ -1,12 +1,14 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { CheckCircle2, ExternalLink, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { CategoryBadge, countryLabel } from '@/components/ui/CategoryBadge';
+import { CountUp } from '@/components/ui/CountUp';
 import { Modal } from '@/components/ui/Modal';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 import type { MissionCategory, MissionDifficulty, VerificationMode } from '@/types/models';
 
@@ -213,6 +215,7 @@ export default function AdminDashboard({
     const [confirmToggleMission, setConfirmToggleMission] = useState<AdminMissionRow | null>(null);
     const [confirmDeleteMission, setConfirmDeleteMission] = useState<AdminMissionRow | null>(null);
     const [busyKey, setBusyKey] = useState<string | null>(null);
+    const pageRef = useRef<HTMLDivElement>(null);
 
     const missionForm = useForm<MissionFormData>(emptyMissionForm());
     const stepErrors = missionForm.errors as Record<string, string | undefined>;
@@ -345,12 +348,34 @@ export default function AdminDashboard({
         });
     };
 
+    useGSAP(
+        () => {
+            const root = pageRef.current;
+            if (!root) return;
+
+            const panel = root.querySelector<HTMLElement>('[data-admin-panel]');
+            if (!panel) return;
+
+            if (prefersReducedMotion()) {
+                gsap.set(panel, { clearProps: 'transform,opacity,visibility' });
+                return;
+            }
+
+            gsap.fromTo(
+                panel,
+                { autoAlpha: 0, y: 8 },
+                { autoAlpha: 1, y: 0, duration: 0.24, ease: 'power2.out', clearProps: 'transform,opacity,visibility' },
+            );
+        },
+        { dependencies: [tab], scope: pageRef },
+    );
+
     return (
         <AppLayout>
             <Head title={t.admin.title} />
 
-            <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-                <header data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div ref={pageRef} className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+                <header data-reveal="up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                             {t.admin.title}
@@ -366,18 +391,18 @@ export default function AdminDashboard({
                 {/* 4 Quiet Numbers-Only Stat Cards (unslop Details pass: no decorative corner icons) */}
                 <section className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label={t.admin.kpiLabel}>
                     <div
-                        data-aos="fade-up"
+                        data-reveal="up"
                         className="rounded-xl border border-border-hairline bg-surface-card p-5"
                     >
                         <div className="text-xs text-ink-muted">{t.admin.kpiActiveExplorers}</div>
                         <div className="mt-2 font-mono text-3xl font-medium text-brand-navy tabular-nums">
-                            {kpis.activeExplorers}
+                            <CountUp value={kpis.activeExplorers} duration={1} />
                         </div>
                     </div>
 
                     <div
-                        data-aos="fade-up"
-                        data-aos-delay="60"
+                        data-reveal="up"
+                        data-reveal-delay="60"
                         className="rounded-xl border border-border-hairline bg-surface-card p-5"
                     >
                         <div className="text-xs text-ink-muted">{t.admin.kpiPendingReviews}</div>
@@ -387,13 +412,13 @@ export default function AdminDashboard({
                                 kpis.pendingReviews > 0 ? 'text-brand-blue' : 'text-brand-navy',
                             )}
                         >
-                            {kpis.pendingReviews}
+                            <CountUp value={kpis.pendingReviews} duration={1} delay={0.06} />
                         </div>
                     </div>
 
                     <div
-                        data-aos="fade-up"
-                        data-aos-delay="120"
+                        data-reveal="up"
+                        data-reveal-delay="120"
                         className="rounded-xl border border-border-hairline bg-surface-card p-5"
                     >
                         <div className="text-xs text-ink-muted">{t.admin.kpiTopMission}</div>
@@ -403,13 +428,14 @@ export default function AdminDashboard({
                                 : '-'}
                         </div>
                         <div className="mt-1 font-mono text-xs text-brand-blue tabular-nums">
-                            {kpis.topMissionParticipations} {t.admin.activeCountLabel}
+                            <CountUp value={kpis.topMissionParticipations} duration={1} delay={0.12} />{' '}
+                            {t.admin.activeCountLabel}
                         </div>
                     </div>
 
                     <div
-                        data-aos="fade-up"
-                        data-aos-delay="180"
+                        data-reveal="up"
+                        data-reveal-delay="180"
                         className="rounded-xl border border-border-hairline bg-surface-card p-5"
                     >
                         <div className="text-xs text-ink-muted">{t.admin.kpiFastestTeam}</div>
@@ -417,14 +443,15 @@ export default function AdminDashboard({
                             {kpis.fastestTeamName}
                         </div>
                         <div className="mt-1 font-mono text-xs text-status-success-text tabular-nums">
-                            +{kpis.fastestTeamGrowth} {t.common.points} · {t.teams.growth7d}
+                            +<CountUp value={kpis.fastestTeamGrowth} duration={1} delay={0.18} />{' '}
+                            {t.common.points} · {t.teams.growth7d}
                         </div>
                     </div>
                 </section>
 
                 {/* Admin Tabs */}
                 <div
-                    data-aos="fade-up"
+                    data-reveal="up"
                     className="mt-6 flex gap-2 overflow-x-auto border-b border-border-hairline pb-3"
                     role="tablist"
                     aria-label={t.admin.tabsLabel}
@@ -488,7 +515,8 @@ export default function AdminDashboard({
                         id="admin-panel-reviews"
                         role="tabpanel"
                         aria-labelledby="admin-tab-reviews"
-                        className="motion-panel mt-6 space-y-4"
+                        data-admin-panel
+                        className="mt-6 space-y-4"
                     >
                         {pendingSubmissions.length === 0 ? (
                             <div className="rounded-xl border border-border-hairline bg-surface-card p-10 text-center">
@@ -505,8 +533,8 @@ export default function AdminDashboard({
                                 return (
                                     <article
                                         key={sub.id}
-                                        data-aos="fade-up"
-                                        data-aos-delay={Math.min(idx * 60, 240)}
+                                        data-reveal="up"
+                                        data-reveal-delay={Math.min(idx * 60, 240)}
                                         className="rounded-xl border border-border-hairline bg-surface-card p-6"
                                     >
                                         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -624,10 +652,11 @@ export default function AdminDashboard({
                         id="admin-panel-overview"
                         role="tabpanel"
                         aria-labelledby="admin-tab-overview"
-                        className="motion-panel mt-6 grid gap-6 lg:grid-cols-12"
+                        data-admin-panel
+                        className="mt-6 grid gap-6 lg:grid-cols-12"
                     >
                         <section
-                            data-aos="fade-right"
+                            data-reveal="right"
                             className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-7"
                         >
                             <h2 className="font-display text-base font-semibold text-brand-navy">
@@ -658,8 +687,8 @@ export default function AdminDashboard({
                         </section>
 
                         <section
-                            data-aos="fade-left"
-                            data-aos-delay="80"
+                            data-reveal="left"
+                            data-reveal-delay="80"
                             className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-5"
                         >
                             <h2 className="font-display text-base font-semibold text-brand-navy">
@@ -694,8 +723,8 @@ export default function AdminDashboard({
                         id="admin-panel-missions"
                         role="tabpanel"
                         aria-labelledby="admin-tab-missions"
-                        data-aos="fade-up"
-                        className="motion-panel mt-6 rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5"
+                        data-admin-panel
+                        className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5"
                     >
                         {/* Mobile stacked rows (< md) — hairline dividers, zero nested cards */}
                         <ul className="divide-y divide-border-hairline md:hidden">

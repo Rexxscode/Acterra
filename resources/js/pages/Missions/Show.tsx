@@ -23,6 +23,7 @@ import { useOfflineDraft } from '@/hooks/useOfflineDraft';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { GSAP_EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import { consumeMissionTicketArrival } from '@/lib/missionTransition';
 import { cn } from '@/lib/utils';
 import type { Mission, Participation, SharedProps } from '@/types/models';
@@ -291,6 +292,36 @@ export default function MissionShow({ mission, participation }: MissionShowProps
 
     const progressPct = steps.length ? Math.round((completedStepIds.length / steps.length) * 100) : 0;
     const reflectionLen = form.data.reflection_text.trim().length;
+    const progressBarRef = useRef<HTMLDivElement>(null);
+    const previousProgressRef = useRef(0);
+
+    useGSAP(
+        () => {
+            const bar = progressBarRef.current;
+            if (!bar) return;
+
+            const previousPct = previousProgressRef.current;
+            previousProgressRef.current = progressPct;
+
+            if (prefersReducedMotion()) {
+                gsap.set(bar, { scaleX: progressPct / 100 });
+                return;
+            }
+
+            gsap.fromTo(
+                bar,
+                { scaleX: previousPct / 100 },
+                {
+                    scaleX: progressPct / 100,
+                    duration: previousPct === progressPct ? 0 : 0.55,
+                    delay: previousPct === 0 && ticketArrival ? 0.55 : 0,
+                    ease: GSAP_EASE.out,
+                    overwrite: true,
+                },
+            );
+        },
+        { dependencies: [progressPct], scope: progressBarRef },
+    );
 
     return (
         <AppLayout>
@@ -307,7 +338,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
 
                 {/* Mission Header Ticket */}
                 <section
-                    data-aos="fade-up"
+                    data-reveal="up"
                     style={{ viewTransitionName: 'mission-ticket-body' }}
                     className="mt-2 rounded-xl border border-border-hairline bg-surface-card"
                 >
@@ -448,10 +479,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         aria-valuemax={100}
                         className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted"
                     >
-                        <div
-                            className="h-full w-full origin-left rounded-full bg-brand-blue transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                            style={{ transform: `scaleX(${progressPct / 100})` }}
-                        />
+                        <div ref={progressBarRef} className="h-full w-full origin-left rounded-full bg-brand-blue" />
                     </div>
 
                     {pendingSyncSteps.length > 0 && (
@@ -466,8 +494,8 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 {steps.map((step, idx) => (
                                     <li
                                         key={step.id}
-                                        data-aos="fade-up"
-                                        data-aos-delay={Math.min(idx * 60, 240)}
+                                        data-reveal="up"
+                                        data-reveal-delay={Math.min(idx * 60, 240)}
                                         className="flex items-start gap-3 py-4 text-sm text-ink-body"
                                     >
                                         <span className="font-mono text-xs text-ink-muted tabular-nums">
@@ -491,8 +519,8 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 {steps.map((step, idx) => (
                                     <li
                                         key={step.id}
-                                        data-aos="fade-up"
-                                        data-aos-delay={Math.min(idx * 60, 240)}
+                                        data-reveal="up"
+                                        data-reveal-delay={Math.min(idx * 60, 240)}
                                         className="flex items-start gap-3 py-4 text-sm text-ink-body"
                                     >
                                         <span className="font-mono text-xs text-ink-muted tabular-nums">
@@ -521,8 +549,8 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 return (
                                     <li
                                         key={step.id}
-                                        data-aos="fade-up"
-                                        data-aos-delay={Math.min(idx * 60, 240)}
+                                        data-reveal="up"
+                                        data-reveal-delay={Math.min(idx * 60, 240)}
                                     >
                                         <label
                                             className={cn(
@@ -784,8 +812,8 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 return (
                                     <li
                                         key={entry.id}
-                                        data-aos="fade-up"
-                                        data-aos-delay={Math.min(idx * 60, 240)}
+                                        data-reveal="up"
+                                        data-reveal-delay={Math.min(idx * 60, 240)}
                                         className="py-3 first:pt-0 last:pb-0"
                                     >
                                         <div className="flex flex-wrap items-center justify-between gap-2">

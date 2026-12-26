@@ -1,14 +1,16 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight, Award, CheckCircle2, Printer, Share2, Users } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { BrandSymbol } from '@/components/brand/Logo';
 import { InkStamp } from '@/components/passport/InkStamp';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { CategoryBadge, countryLabel } from '@/components/ui/CategoryBadge';
+import { CountUp } from '@/components/ui/CountUp';
 import { Modal } from '@/components/ui/Modal';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { GSAP_EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 import type { MissionCategory, PassportStamp, SharedProps } from '@/types/models';
 
@@ -62,6 +64,79 @@ export default function PassportShow({
     const [activeCategory, setActiveCategory] = useState<'all' | MissionCategory>('all');
     const [selectedStamp, setSelectedStamp] = useState<PassportStamp | null>(null);
     const [summaryOpen, setSummaryOpen] = useState(false);
+    const pageRef = useRef<HTMLDivElement>(null);
+    const firstStampRender = useRef(true);
+
+    useGSAP(
+        () => {
+            const root = pageRef.current;
+            if (!root) return;
+
+            const fills = gsap.utils.toArray<HTMLElement>('[data-progress-fill]', root);
+            if (fills.length === 0) return;
+
+            if (prefersReducedMotion()) {
+                fills.forEach((fill) => {
+                    gsap.set(fill, { scaleX: Number(fill.dataset.progressValue ?? 0) / 100 });
+                });
+                return;
+            }
+
+            fills.forEach((fill, idx) => {
+                gsap.fromTo(
+                    fill,
+                    { scaleX: 0 },
+                    {
+                        scaleX: Number(fill.dataset.progressValue ?? 0) / 100,
+                        duration: 0.75,
+                        delay: 0.15 + idx * 0.08,
+                        ease: GSAP_EASE.out,
+                        scrollTrigger: {
+                            trigger: fill,
+                            start: 'top 90%',
+                            once: true,
+                        },
+                    },
+                );
+            });
+        },
+        { scope: pageRef },
+    );
+
+    useGSAP(
+        () => {
+            if (firstStampRender.current) {
+                firstStampRender.current = false;
+                return;
+            }
+
+            const root = pageRef.current;
+            if (!root) return;
+
+            const items = gsap.utils.toArray<HTMLElement>('[data-stamp-item]', root);
+            if (items.length === 0) return;
+
+            if (prefersReducedMotion()) {
+                gsap.set(items, { clearProps: 'all' });
+                return;
+            }
+
+            gsap.fromTo(
+                items,
+                { autoAlpha: 0, y: 12, scale: 0.97 },
+                {
+                    autoAlpha: 1,
+                    y: 0,
+                    scale: 1,
+                    duration: 0.38,
+                    stagger: 0.025,
+                    ease: GSAP_EASE.out,
+                    clearProps: 'transform,opacity,visibility',
+                },
+            );
+        },
+        { dependencies: [activeCategory], scope: pageRef, revertOnUpdate: true },
+    );
 
     const stampByMissionId = new Map(stamps.map((s) => [s.mission_id, s]));
 
@@ -96,8 +171,8 @@ export default function PassportShow({
         <AppLayout>
             <Head title={t.passport.title} />
 
-            <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-                <header data-aos="fade-up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div ref={pageRef} className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+                <header data-reveal="up" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h1 className="font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                             {t.passport.title}
@@ -117,8 +192,8 @@ export default function PassportShow({
 
                 {/* Open Impact Passport Spread (Signature Moment) */}
                 <section
-                    data-aos="fade-up"
-                    data-aos-delay="60"
+                    data-reveal="up"
+                    data-reveal-delay="60"
                     aria-label={t.passport.bookletLabel}
                     className="mt-6 grid overflow-hidden rounded-2xl border border-brand-navy/15 bg-surface-card lg:grid-cols-12"
                 >
@@ -161,13 +236,13 @@ export default function PassportShow({
                                     <div>
                                         <dt className="text-xs text-ink-muted">{t.passport.totalPoints}</dt>
                                         <dd className="mt-1 font-mono text-lg font-medium text-brand-blue tabular-nums">
-                                            {user.total_points} {t.common.points}
+                                            <CountUp value={user.total_points} /> {t.common.points}
                                         </dd>
                                     </div>
                                     <div>
                                         <dt className="text-xs text-ink-muted">{t.passport.stampsCollected}</dt>
                                         <dd className="mt-1 font-mono text-sm font-medium text-brand-navy tabular-nums">
-                                            {stamps.length} / {allSlots.length}
+                                            <CountUp value={stamps.length} /> / {allSlots.length}
                                         </dd>
                                     </div>
                                     <div>
@@ -227,8 +302,9 @@ export default function PassportShow({
                                                         className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
                                                     >
                                                         <div
-                                                            className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${barColor}`}
-                                                            style={{ transform: `scaleX(${pct / 100})` }}
+                                                            data-progress-fill
+                                                            data-progress-value={pct}
+                                                            className={`h-full w-full origin-left rounded-full ${barColor}`}
                                                         />
                                                     </div>
                                                 </div>
@@ -330,7 +406,7 @@ export default function PassportShow({
                         {/* First-Time Starter Launchpad */}
                         {stamps.length === 0 && (
                             <div
-                                data-aos="fade-up"
+                                data-reveal="up"
                                 className="mt-5 flex flex-col justify-between gap-4 rounded-xl bg-brand-navy p-5 text-white sm:flex-row sm:items-center"
                             >
                                 <div>
@@ -355,7 +431,7 @@ export default function PassportShow({
                             id="passport-stamps-panel"
                             role="tabpanel"
                             aria-labelledby={`passport-tab-${activeCategory}`}
-                            className="motion-panel mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border-hairline bg-border-hairline/70 sm:grid-cols-3"
+                            className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border-hairline bg-border-hairline/70 sm:grid-cols-3"
                         >
                             {visibleSlots.map((slot, idx) => {
                                 const earned = stampByMissionId.get(slot.id);
@@ -366,8 +442,9 @@ export default function PassportShow({
                                         <button
                                             key={slot.id}
                                             type="button"
-                                            data-aos="zoom-in"
-                                            data-aos-delay={Math.min((idx % 6) * 40, 160)}
+                                            data-stamp-item
+                                            data-reveal="zoom"
+                                            data-reveal-delay={Math.min((idx % 6) * 40, 160)}
                                             onClick={() => setSelectedStamp(earned)}
                                             className="group flex flex-col items-center justify-between bg-surface-card px-3 py-5 text-center transition-colors duration-150 hover:bg-info-soft/45 cursor-pointer"
                                         >
@@ -393,8 +470,9 @@ export default function PassportShow({
                                     <Link
                                         key={slot.id}
                                         href={`/missions/${slot.slug}`}
-                                        data-aos="zoom-in"
-                                        data-aos-delay={Math.min((idx % 6) * 40, 160)}
+                                        data-stamp-item
+                                        data-reveal="zoom"
+                                        data-reveal-delay={Math.min((idx % 6) * 40, 160)}
                                         className="flex flex-col items-center justify-between bg-surface-card/90 px-3 py-5 text-center transition-colors duration-150 hover:bg-surface-card"
                                     >
                                         <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full border border-dashed border-ink-muted/45 px-2 text-ink-muted">
@@ -416,7 +494,7 @@ export default function PassportShow({
 
                 {/* Chronological Expedition Activity Log */}
                 <section
-                    data-aos="fade-up"
+                    data-reveal="up"
                     className="mt-8 rounded-xl border border-border-hairline bg-surface-card p-6"
                 >
                     <h2 className="font-display text-lg font-semibold text-brand-navy">{t.passport.timelineTitle}</h2>
@@ -428,8 +506,8 @@ export default function PassportShow({
                             {timeline.map((item, idx) => (
                                 <li
                                     key={item.id}
-                                    data-aos="fade-up"
-                                    data-aos-delay={Math.min(idx * 50, 200)}
+                                    data-reveal="up"
+                                    data-reveal-delay={Math.min(idx * 50, 200)}
                                     className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center"
                                 >
                                     <div className="flex flex-wrap items-center gap-3">
