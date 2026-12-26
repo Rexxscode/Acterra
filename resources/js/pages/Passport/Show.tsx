@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { CategoryBadge, countryLabel } from '@/components/ui/CategoryBadge';
 import { CountUp } from '@/components/ui/CountUp';
 import { Modal } from '@/components/ui/Modal';
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
 import { GSAP_EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
@@ -160,13 +161,6 @@ export default function PassportShow({
         .padEnd(36, '<')
         .slice(0, 36);
 
-    const initials = user.name
-        .split(' ')
-        .slice(0, 2)
-        .map((n) => n[0])
-        .join('')
-        .toUpperCase();
-
     return (
         <AppLayout>
             <Head title={t.passport.title} />
@@ -209,9 +203,13 @@ export default function PassportShow({
 
                             <div className="p-6">
                                 <div className="flex items-center gap-4">
-                                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-brand-navy-solid font-display text-xl font-medium text-accent-amber">
-                                        {initials}
-                                    </div>
+                                    <UserAvatar
+                                        name={user.name}
+                                        src={user.avatar_url}
+                                        size="lg"
+                                        className="h-16 w-16 rounded-xl"
+                                        fallbackClassName="font-display text-xl font-medium text-accent-amber"
+                                    />
                                     <div className="min-w-0">
                                         <h2 className="truncate font-display text-xl font-semibold text-brand-navy">
                                             {user.name}
@@ -603,10 +601,22 @@ export default function PassportShow({
                         </span>
                         <span className="font-mono text-xs text-accent-amber">{user.explorer_code}</span>
                     </div>
-                    <p className="mt-4 font-display text-xl font-medium">{user.name}</p>
-                    <p className="text-xs text-flap-muted">
-                        {user.school_name || t.roles[user.role]} · {countryLabel(user.country_code, t.common.countryNames)} · {tierLabel}
-                    </p>
+                    <div className="mt-4 flex items-center gap-3">
+                        <UserAvatar
+                            name={user.name}
+                            src={user.avatar_url}
+                            size="md"
+                            className="h-10 w-10 rounded-lg border border-white/20"
+                            fallbackClassName="bg-white/10 text-xs text-accent-amber"
+                        />
+                        <div className="min-w-0">
+                            <p className="truncate font-display text-xl font-medium">{user.name}</p>
+                            <p className="truncate text-xs text-flap-muted">
+                                {user.school_name || t.roles[user.role]} · {countryLabel(user.country_code, t.common.countryNames)} ·{' '}
+                                {tierLabel}
+                            </p>
+                        </div>
+                    </div>
                     <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/15 pt-4 text-center">
                         <div>
                             <div className="font-mono text-lg font-medium text-accent-amber tabular-nums">

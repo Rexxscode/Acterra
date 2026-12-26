@@ -2004,7 +2004,25 @@ html[data-auth-flight] .flight-scrollbar {
     }
 }
 
+/* Theme switch: surface, text and border colors ease in with a short delay so they
+   follow the parallax sky crossfade (700–1600ms) instead of snapping. The class is
+   added only while the user toggles the theme and removed once the sweep finishes. */
+html.theme-transition,
+html.theme-transition body,
+html.theme-transition body *:not(.auth-sky-backdrop):not(.auth-sky-backdrop *):not(.motion-nav-capsule):not(.motion-dock-indicator):not(.motion-dock-tab-icon):not(.flight-scrollbar-thumb) {
+    transition-property: background-color, border-color, color, fill, stroke, outline-color, box-shadow, text-decoration-color !important;
+    transition-duration: 900ms !important;
+    transition-timing-function: var(--ease-unslop) !important;
+    transition-delay: 350ms !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    html.theme-transition,
+    html.theme-transition body,
+    html.theme-transition body * {
+        transition: none !important;
+    }
+
     .auth-sky-clouds,
     .auth-sky-sun-wrap,
     .auth-sky-sun-glow,

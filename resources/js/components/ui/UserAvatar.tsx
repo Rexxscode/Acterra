@@ -4,6 +4,7 @@ interface UserAvatarProps {
     name: string;
     src?: string | null;
     className?: string;
+    fallbackClassName?: string;
     size?: 'sm' | 'md' | 'lg';
 }
 
@@ -22,7 +23,7 @@ export function getInitials(fullName: string): string {
         .join('');
 }
 
-export function UserAvatar({ name, src, className, size = 'sm' }: UserAvatarProps) {
+export function UserAvatar({ name, src, className, fallbackClassName, size = 'sm' }: UserAvatarProps) {
     const initials = getInitials(name);
 
     if (src) {
@@ -44,6 +45,7 @@ export function UserAvatar({ name, src, className, size = 'sm' }: UserAvatarProp
                 'inline-flex shrink-0 items-center justify-center rounded-full bg-brand-navy-solid font-medium text-white',
                 SIZE_CLASS[size],
                 className,
+                fallbackClassName,
             )}
         >
             {initials}

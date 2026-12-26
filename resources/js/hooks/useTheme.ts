@@ -30,9 +30,34 @@ export function currentDocumentTheme(): Theme {
     return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
-export function applyDocumentTheme(theme: Theme): void {
+const THEME_TRANSITION_CLASS = 'theme-transition';
+const THEME_TRANSITION_WINDOW = 1800;
+let themeTransitionTimer: number | null = null;
+
+function prefersThemeTransition(): boolean {
+    return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        : true;
+}
+
+export function applyDocumentTheme(theme: Theme, animate = false): void {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
+    const isChange = currentDocumentTheme() !== theme;
+
+    if (animate && isChange) {
+        // Let the sky/parallax layers start their crossfade first; CSS holds the
+        // surface color transition for 350ms before easing it in.
+        root.classList.add(THEME_TRANSITION_CLASS);
+        if (themeTransitionTimer !== null) {
+            window.clearTimeout(themeTransitionTimer);
+        }
+        themeTransitionTimer = window.setTimeout(() => {
+            root.classList.remove(THEME_TRANSITION_CLASS);
+            themeTransitionTimer = null;
+        }, THEME_TRANSITION_WINDOW);
+    }
+
     root.classList.toggle('dark', theme === 'dark');
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
@@ -52,7 +77,7 @@ function persistTheme(theme: Theme): void {
 }
 
 export function setThemePreference(theme: Theme): void {
-    applyDocumentTheme(theme);
+    applyDocumentTheme(theme, prefersThemeTransition());
     persistTheme(theme);
     if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent<Theme>(THEME_EVENT, { detail: theme }));
@@ -84,7 +109,7 @@ export function useTheme(): {
         const handleStorage = (event: StorageEvent) => {
             if (event.key !== THEME_STORAGE_KEY) return;
             const next: Theme = event.newValue === 'dark' ? 'dark' : event.newValue === 'light' ? 'light' : systemTheme();
-            applyDocumentTheme(next);
+            applyDocumentTheme(next, prefersThemeTransition());
             setThemeState(next);
         };
 
@@ -92,7 +117,7 @@ export function useTheme(): {
         const handleMediaChange = (event: MediaQueryListEvent) => {
             if (readStoredTheme() !== null) return;
             const next: Theme = event.matches ? 'dark' : 'light';
-            applyDocumentTheme(next);
+            applyDocumentTheme(next, prefersThemeTransition());
             setThemeState(next);
         };
 
