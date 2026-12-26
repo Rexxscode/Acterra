@@ -1,6 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
-    ArrowLeftRight,
     BookOpenCheck,
     Compass,
     Home,
@@ -20,7 +19,6 @@ import { AuthFlightOverlay } from '@/components/auth/AuthFlightOverlay';
 import { BrandIcon, BrandLockup } from '@/components/brand/Logo';
 import { StampModal } from '@/components/passport/StampModal';
 import { Button } from '@/components/ui/Button';
-import { countryLabel } from '@/components/ui/CategoryBadge';
 import { FlightScrollbar } from '@/components/ui/FlightScrollbar';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useT } from '@/i18n/useT';
@@ -55,18 +53,15 @@ export function AppLayout({ children }: AppLayoutProps) {
     const { url, props } = usePage<SharedProps>();
     const pathname = url.split('?')[0];
     const isAuthFlightRoute = pathname === '/login' || pathname === '/register';
-    const { auth, flash, demo_accounts } = props;
+    const { auth, flash } = props;
     const { t, locale } = useT();
     const isOnline = useOnlineStatus();
 
-    const [demoOpen, setDemoOpen] = useState(false);
     const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-    const [switchingDemoKey, setSwitchingDemoKey] = useState<string | null>(null);
     const [activeStamp, setActiveStamp] = useState<NewStampFlash | null>(null);
     const [dismissedFlash, setDismissedFlash] = useState<string | null>(null);
     const [showOnlineToast, setShowOnlineToast] = useState(false);
 
-    const demoMenuRef = useRef<HTMLDivElement | null>(null);
     const accountMenuRef = useRef<HTMLDivElement | null>(null);
     const desktopItemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
     const wasOfflineRef = useRef(false);
@@ -106,19 +101,15 @@ export function AppLayout({ children }: AppLayoutProps) {
     }, [flash.success, flash.error]);
 
     useEffect(() => {
-        if (!demoOpen && !accountMenuOpen) return;
+        if (!accountMenuOpen) return;
         const handleOutside = (event: MouseEvent) => {
             const target = event.target as Node;
-            if (demoOpen && demoMenuRef.current && !demoMenuRef.current.contains(target)) {
-                setDemoOpen(false);
-            }
-            if (accountMenuOpen && accountMenuRef.current && !accountMenuRef.current.contains(target)) {
+            if (accountMenuRef.current && !accountMenuRef.current.contains(target)) {
                 setAccountMenuOpen(false);
             }
         };
         const handleEsc = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
-                setDemoOpen(false);
                 setAccountMenuOpen(false);
             }
         };
@@ -128,27 +119,13 @@ export function AppLayout({ children }: AppLayoutProps) {
             document.removeEventListener('mousedown', handleOutside);
             document.removeEventListener('keydown', handleEsc);
         };
-    }, [demoOpen, accountMenuOpen]);
+    }, [accountMenuOpen]);
 
     const switchLocale = (nextLocale: 'id' | 'en') => {
         if (nextLocale === locale) {
             return;
         }
         router.post('/locale', { locale: nextLocale }, { preserveScroll: true });
-    };
-
-    const switchDemo = (key: 'explorer_id' | 'explorer_intl' | 'admin') => {
-        setSwitchingDemoKey(key);
-        router.post(
-            `/demo-login/${key}`,
-            {},
-            {
-                onFinish: () => {
-                    setSwitchingDemoKey(null);
-                    setDemoOpen(false);
-                },
-            },
-        );
     };
 
     const handleLogout = () => {
@@ -348,86 +325,8 @@ export function AppLayout({ children }: AppLayoutProps) {
                         })}
                     </nav>
 
-                    {/* Right Controls: Quiet Demo Switcher + Language + User/Auth */}
+                    {/* Right Controls: Language + User/Auth */}
                     <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-                        {/* Quiet Docked Demo Switcher */}
-                        {demo_accounts.length > 0 && (
-                        <div ref={demoMenuRef} className="relative">
-                            <button
-                                type="button"
-                                aria-expanded={demoOpen}
-                                aria-haspopup="dialog"
-                                onClick={() => {
-                                    setAccountMenuOpen(false);
-                                    setDemoOpen((prev) => !prev);
-                                }}
-                                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-hairline bg-surface-card px-2.5 text-xs font-medium text-ink-body transition-colors duration-150 hover:bg-secondary hover:text-brand-navy sm:px-3 lg:min-h-9 cursor-pointer"
-                            >
-                                <ArrowLeftRight className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
-                                <span className="sm:hidden">{t.common.demoShort}</span>
-                                <span className="hidden sm:inline">{t.common.demoBarTitle}</span>
-                            </button>
-
-                            {demoOpen && (
-                                <div
-                                    role="dialog"
-                                    aria-label={t.common.demoBarTitle}
-                                    className="motion-popover fixed inset-x-4 top-16 z-50 rounded-2xl bg-brand-navy p-4 text-white shadow-[0_8px_24px_rgba(16,38,76,0.22)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-80"
-                                >
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="font-display text-sm font-semibold">{t.common.demoBarTitle}</span>
-                                        <button
-                                            type="button"
-                                            onClick={() => setDemoOpen(false)}
-                                            aria-label={t.common.close}
-                                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-flap-muted transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
-                                        >
-                                            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                                        </button>
-                                    </div>
-                                    <p className="mt-1 text-xs text-flap-muted">{t.common.demoSwitchHint}</p>
-                                    <div className="mt-3 flex flex-col gap-2">
-                                        {demo_accounts.map((account) => {
-                                            const isCurrent = auth.user?.name === account.label;
-                                            const isBusy = switchingDemoKey === account.key;
-                                            return (
-                                                <button
-                                                    key={account.key}
-                                                    type="button"
-                                                    disabled={switchingDemoKey !== null}
-                                                    onClick={() => switchDemo(account.key)}
-                                                    className={cn(
-                                                        'flex min-h-12 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors duration-150 cursor-pointer disabled:opacity-60',
-                                                        isCurrent
-                                                            ? 'border-accent-amber bg-accent-amber font-medium text-brand-navy'
-                                                            : 'border-white/10 bg-white/5 text-white hover:bg-white/10',
-                                                    )}
-                                                >
-                                                    <span>
-                                                        <span className="block font-medium">
-                                                            {isBusy ? t.common.processing : account.label}
-                                                        </span>
-                                                        <span
-                                                            className={cn(
-                                                                'block text-xs',
-                                                                isCurrent ? 'text-brand-navy/80' : 'text-flap-muted',
-                                                            )}
-                                                        >
-                                                            {account.school_name} · {countryLabel(account.country_code, t.common.countryNames)}
-                                                        </span>
-                                                    </span>
-                                                    <span className="shrink-0 text-xs font-medium">
-                                                        {t.roles[account.role]}
-                                                    </span>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                        )}
-
                         {/* Language Switcher (320px & 200% zoom safe) */}
                         <div
                             role="group"
@@ -469,10 +368,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     aria-expanded={accountMenuOpen}
                                     aria-haspopup="dialog"
                                     aria-label={t.nav.accountMenuLabel}
-                                    onClick={() => {
-                                        setDemoOpen(false);
-                                        setAccountMenuOpen((prev) => !prev);
-                                    }}
+                                    onClick={() => setAccountMenuOpen((prev) => !prev)}
                                     className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border-hairline bg-surface-card px-2.5 text-xs font-medium text-brand-navy transition-colors duration-150 hover:bg-secondary lg:min-h-9 lg:px-3 cursor-pointer"
                                 >
                                     <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-navy text-xs font-medium text-white sm:hidden">

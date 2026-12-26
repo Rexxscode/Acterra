@@ -39,9 +39,6 @@ export const en: TranslationSchema = {
         close: 'Close',
         back: 'Back',
         next: 'Next',
-        demoBarTitle: 'Demo Mode',
-        demoShort: 'Demo',
-        demoSwitchHint: 'Switch roles in 1 click to test the full flow',
         footerSubtitle: 'Global Student Impact Passport · Technology · Language · Leadership',
         offlineBanner: 'You are offline — drafts and checklist progress remain stored locally',
         onlineRestored: 'Connection restored. Local progress is ready to sync.',
@@ -265,7 +262,7 @@ export const en: TranslationSchema = {
         mentorFeedbackTitle: 'Mentor Feedback',
         submissionHistoryTitle: 'Submission History & Mentor Notes',
         underReviewNotice: 'Your submission has been received and is awaiting mentor review. Your Verified Gold Stamp and full points will appear automatically once approved.',
-        underReviewJudgeHint: 'Reviewer tip: Use Demo Mode in the top-right header to switch to Mentor and test approval right away.',
+        underReviewJudgeHint: 'Reviewer tip: Sign out and pick the Mentor demo account on the login page to test approval right away.',
         approvedNotice: 'This mission is verified and its ink stamp has been issued in your Impact Passport',
     },
     passport: {

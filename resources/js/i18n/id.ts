@@ -37,9 +37,6 @@ export const id = {
         close: 'Tutup',
         back: 'Kembali',
         next: 'Lanjut',
-        demoBarTitle: 'Mode Demo',
-        demoShort: 'Demo',
-        demoSwitchHint: 'Pindah peran 1 klik untuk menguji alur lengkap',
         footerSubtitle: 'Paspor Dampak Pelajar Global · Teknologi · Bahasa · Kepemimpinan',
         offlineBanner: 'Koneksi sedang terputus — draf dan checklist tetap tersimpan lokal',
         onlineRestored: 'Koneksi kembali tersambung. Perubahan lokal siap disinkronkan.',
@@ -263,7 +260,7 @@ export const id = {
         mentorFeedbackTitle: 'Catatan Mentor',
         submissionHistoryTitle: 'Riwayat Pengajuan & Catatan Mentor',
         underReviewNotice: 'Buktimu telah diterima dan sedang menunggu ulasan mentor. Stempel Emas dan poin penuh akan otomatis terbit setelah disetujui.',
-        underReviewJudgeHint: 'Tips Penguji: Gunakan tombol Mode Demo di header kanan atas untuk beralih ke Mentor dan menguji persetujuan.',
+        underReviewJudgeHint: 'Tips Penguji: Keluar lalu pilih akun demo Mentor di halaman masuk untuk menguji persetujuan.',
         approvedNotice: 'Misi ini telah terverifikasi dan stempelnya sudah tercetak di Paspor Dampak kamu',
     },
     passport: {
