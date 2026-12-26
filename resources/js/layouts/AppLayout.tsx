@@ -22,6 +22,7 @@ import { BrandIcon, BrandLockup } from '@/components/brand/Logo';
 import { StampModal } from '@/components/passport/StampModal';
 import { Button } from '@/components/ui/Button';
 import { FlightScrollbar } from '@/components/ui/FlightScrollbar';
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { usePageReveal } from '@/hooks/usePageReveal';
 import { useTheme } from '@/hooks/useTheme';
@@ -36,22 +37,6 @@ interface AppLayoutProps {
 
 let lastKnownMobileTabIndex: number | null = null;
 let lastKnownDesktopTabIndex: number | null = null;
-
-function shortDisplayName(fullName: string): string {
-    const parts = fullName.trim().split(/\s+/);
-    if (parts.length >= 2 && /^(bu|pak|mr|ms|mrs|dr)\.?$/i.test(parts[0])) {
-        return `${parts[0]} ${parts[1]}`;
-    }
-    return parts[0] ?? fullName;
-}
-
-function getInitials(fullName: string): string {
-    const parts = fullName.trim().split(/\s+/);
-    return parts
-        .slice(0, 2)
-        .map((p) => p[0]?.toUpperCase() ?? '')
-        .join('');
-}
 
 export function AppLayout({ children }: AppLayoutProps) {
     const { url, props } = usePage<SharedProps>();
@@ -413,12 +398,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     onClick={() => setAccountMenuOpen((prev) => !prev)}
                                     className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border-hairline bg-surface-card px-2.5 text-xs font-medium text-brand-navy transition-colors duration-150 hover:bg-secondary lg:min-h-9 lg:px-3 cursor-pointer"
                                 >
-                                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-navy-solid text-xs font-medium text-white sm:hidden">
-                                        {getInitials(auth.user.name) || (
-                                            <User className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                                        )}
-                                    </span>
-                                    <span className="hidden sm:inline">{shortDisplayName(auth.user.name)}</span>
+                                    <UserAvatar name={auth.user.name} src={auth.user.avatar_url} size="sm" />
                                     {auth.user.role === 'admin' ? (
                                         <span className="hidden rounded-md bg-muted px-2 py-0.5 text-xs text-ink-muted sm:inline">
                                             {t.nav.admin}
@@ -436,21 +416,24 @@ export function AppLayout({ children }: AppLayoutProps) {
                                         aria-label={t.nav.accountMenuLabel}
                                         className="motion-popover fixed top-16 right-3 z-50 w-max max-w-[calc(100vw-1.5rem)] rounded-2xl bg-surface-card p-3 text-ink-body shadow-[0_8px_24px_rgba(16,38,76,0.12)] sm:absolute sm:top-full sm:right-0 sm:mt-3 sm:w-64"
                                     >
-                                        <div className="border-b border-border-hairline px-2 pb-3">
-                                            <p className="font-display text-sm font-semibold text-brand-navy">
-                                                {auth.user.name}
-                                            </p>
-                                            <p className="text-xs text-ink-muted">
-                                                {t.roles[auth.user.role]}
-                                                {auth.user.role !== 'admin' && (
-                                                    <>
-                                                        {' · '}
-                                                        <span className="font-mono text-brand-blue tabular-nums">
-                                                            {auth.user.total_points} {t.common.points}
-                                                        </span>
-                                                    </>
-                                                )}
-                                            </p>
+                                        <div className="flex items-center gap-3 border-b border-border-hairline px-2 pb-3">
+                                            <UserAvatar name={auth.user.name} src={auth.user.avatar_url} size="md" />
+                                            <div className="min-w-0">
+                                                <p className="truncate font-display text-sm font-semibold text-brand-navy">
+                                                    {auth.user.name}
+                                                </p>
+                                                <p className="text-xs text-ink-muted">
+                                                    {t.roles[auth.user.role]}
+                                                    {auth.user.role !== 'admin' && (
+                                                        <>
+                                                            {' · '}
+                                                            <span className="font-mono text-brand-blue tabular-nums">
+                                                                {auth.user.total_points} {t.common.points}
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                </p>
+                                            </div>
                                         </div>
                                         <div className="mt-2 flex flex-col gap-1">
                                             <Link

@@ -20,6 +20,7 @@ use Illuminate\Notifications\Notifiable;
     'city',
     'country_code',
     'explorer_code',
+    'avatar_path',
     'locale',
     'interests_json',
     'team_id',

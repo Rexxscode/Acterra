@@ -31,6 +31,7 @@ export interface UserSummary {
     city: string;
     country_code: string;
     explorer_code: string;
+    avatar_url: string | null;
     locale: Locale;
     interests: MissionCategory[];
     team_id: number | null;

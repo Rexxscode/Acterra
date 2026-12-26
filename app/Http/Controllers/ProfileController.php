@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\InvalidateUserSessionsAction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -58,5 +59,41 @@ class ProfileController extends Controller
             'success',
             $validated['locale'] === 'en' ? 'Profile updated.' : 'Profil diperbarui.',
         );
+    }
+
+    public function updateAvatar(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $user = $request->user();
+        $disk = Storage::disk('public');
+        $previous = $user->avatar_path;
+
+        $path = $validated['avatar']->store('avatars', 'public');
+        $user->forceFill(['avatar_path' => $path])->save();
+
+        if ($previous && $previous !== $path) {
+            $disk->delete($previous);
+        }
+
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with('success', $isEn ? 'Profile photo updated.' : 'Foto profil diperbarui.');
+    }
+
+    public function destroyAvatar(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->avatar_path) {
+            Storage::disk('public')->delete($user->avatar_path);
+            $user->forceFill(['avatar_path' => null])->save();
+        }
+
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with('success', $isEn ? 'Profile photo removed.' : 'Foto profil dihapus.');
     }
 }

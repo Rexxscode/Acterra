@@ -1,11 +1,15 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
-import { Check, Compass, Cpu, Languages, Lock, UserRound } from 'lucide-react';
-import type { FormEvent } from 'react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Camera, Check, Compass, Cpu, Languages, Lock, Trash2, UserRound } from 'lucide-react';
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
 import type { MissionCategory, SharedProps } from '@/types/models';
+
+const AVATAR_ACCEPT = 'image/jpeg,image/png,image/webp';
+const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 
 export default function ProfileIndex() {
     const { auth } = usePage<SharedProps>().props;
@@ -58,6 +62,78 @@ export default function ProfileIndex() {
         });
     };
 
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+    const [avatarError, setAvatarError] = useState<string | null>(null);
+    const [avatarBusy, setAvatarBusy] = useState<'upload' | 'remove' | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (avatarPreview) {
+                URL.revokeObjectURL(avatarPreview);
+            }
+        };
+    }, [avatarPreview]);
+
+    const openAvatarPicker = () => {
+        setAvatarError(null);
+        fileInputRef.current?.click();
+    };
+
+    const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+
+        if (!file) {
+            return;
+        }
+
+        if (!AVATAR_ACCEPT.split(',').includes(file.type) || file.size > AVATAR_MAX_BYTES) {
+            setAvatarError(t.profile.avatarInvalid);
+            return;
+        }
+
+        setAvatarError(null);
+        setAvatarBusy('upload');
+
+        const preview = URL.createObjectURL(file);
+        setAvatarPreview(preview);
+
+        router.post(
+            '/profile/avatar',
+            { avatar: file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onFinish: () => {
+                    setAvatarBusy(null);
+                    setAvatarPreview(null);
+                },
+                onSuccess: () => {
+                    if (fileInputRef.current) {
+                        fileInputRef.current.value = '';
+                    }
+                },
+                onError: () => {
+                    setAvatarError(t.profile.avatarInvalid);
+                },
+            },
+        );
+    };
+
+    const handleAvatarRemove = () => {
+        setAvatarError(null);
+        setAvatarBusy('remove');
+
+        router.delete('/profile/avatar', {
+            preserveScroll: true,
+            onFinish: () => setAvatarBusy(null),
+        });
+    };
+
+    const avatarSrc = avatarPreview ?? user?.avatar_url ?? null;
+    const avatarProcessing = avatarBusy !== null;
+
     const pillarOptions: Array<{ key: MissionCategory; label: string; icon: typeof Cpu }> = [
         { key: 'technology', label: t.categories.technology, icon: Cpu },
         { key: 'language', label: t.categories.language, icon: Languages },
@@ -81,6 +157,55 @@ export default function ProfileIndex() {
                             <UserRound className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
                             {user?.explorer_code}
                         </span>
+                    </div>
+
+                    <div className="mt-6 flex flex-wrap items-center gap-4 border-b border-border-hairline pb-6 sm:gap-5">
+                        <UserAvatar
+                            name={user?.name ?? ''}
+                            src={avatarSrc}
+                            size="lg"
+                            className={cn(avatarProcessing && 'animate-pulse')}
+                        />
+                        <div className="min-w-0 flex-1">
+                            <p className="font-display text-sm font-medium text-brand-navy">{t.profile.avatarTitle}</p>
+                            <p className="mt-1 text-xs leading-5 text-ink-muted">{t.profile.avatarHint}</p>
+                            <div className="mt-3 flex flex-wrap items-center gap-2">
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept={AVATAR_ACCEPT}
+                                    onChange={handleAvatarChange}
+                                    className="hidden"
+                                    tabIndex={-1}
+                                    aria-hidden="true"
+                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={openAvatarPicker}
+                                    disabled={avatarProcessing}
+                                >
+                                    <Camera className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                                    {avatarBusy === 'upload'
+                                        ? t.profile.avatarUploading
+                                        : avatarSrc
+                                          ? t.profile.avatarChange
+                                          : t.profile.avatarUpload}
+                                </Button>
+                                {user?.avatar_url && !avatarProcessing && (
+                                    <Button type="button" variant="ghost" size="sm" onClick={handleAvatarRemove}>
+                                        <Trash2 className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                                        {t.profile.avatarRemove}
+                                    </Button>
+                                )}
+                            </div>
+                            {avatarError && (
+                                <p role="alert" className="mt-2 text-xs font-medium text-destructive">
+                                    {avatarError}
+                                </p>
+                            )}
+                        </div>
                     </div>
 
                     <form onSubmit={handleSubmit} className="mt-6 space-y-6">

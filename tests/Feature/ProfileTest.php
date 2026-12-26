@@ -6,8 +6,10 @@ use App\Actions\InvalidateUserSessionsAction;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -155,6 +157,94 @@ class ProfileTest extends TestCase
             ->get('/passport')
             ->assertRedirect('/login');
         $this->assertGuest();
+    }
+
+    public function test_profile_avatar_upload_stores_file_and_exposes_url_in_shared_props(): void
+    {
+        Storage::fake('public');
+        $user = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        $file = UploadedFile::fake()->image('avatar.jpg', 256, 256);
+
+        $this->actingAs($user)
+            ->post('/profile/avatar', ['avatar' => $file])
+            ->assertRedirect();
+
+        $path = $user->fresh()->avatar_path;
+        $this->assertNotNull($path);
+        $this->assertStringStartsWith('avatars/', $path);
+        Storage::disk('public')->assertExists($path);
+
+        $this->actingAs($user)
+            ->get('/profile')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.user.avatar_url', '/storage/'.$path));
+    }
+
+    public function test_profile_avatar_replace_deletes_previous_file(): void
+    {
+        Storage::fake('public');
+        $user = User::where('email', 'raka@acterra.demo')->firstOrFail();
+
+        $this->actingAs($user)
+            ->post('/profile/avatar', ['avatar' => UploadedFile::fake()->image('first.png', 256, 256)])
+            ->assertRedirect();
+
+        $first = $user->fresh()->avatar_path;
+        Storage::disk('public')->assertExists($first);
+
+        $this->actingAs($user)
+            ->post('/profile/avatar', ['avatar' => UploadedFile::fake()->image('second.webp', 256, 256)])
+            ->assertRedirect();
+
+        $second = $user->fresh()->avatar_path;
+        $this->assertNotSame($first, $second);
+        Storage::disk('public')->assertExists($second);
+        Storage::disk('public')->assertMissing($first);
+    }
+
+    public function test_profile_avatar_remove_deletes_file_and_clears_column(): void
+    {
+        Storage::fake('public');
+        $user = User::where('email', 'raka@acterra.demo')->firstOrFail();
+
+        $this->actingAs($user)
+            ->post('/profile/avatar', ['avatar' => UploadedFile::fake()->image('avatar.png', 256, 256)])
+            ->assertRedirect();
+        $path = $user->fresh()->avatar_path;
+
+        $this->actingAs($user)
+            ->delete('/profile/avatar')
+            ->assertRedirect();
+
+        $this->assertNull($user->fresh()->avatar_path);
+        Storage::disk('public')->assertMissing($path);
+
+        $this->actingAs($user)
+            ->get('/profile')
+            ->assertInertia(fn (Assert $page) => $page->where('auth.user.avatar_url', null));
+    }
+
+    public function test_profile_avatar_rejects_non_image_and_oversized_files(): void
+    {
+        Storage::fake('public');
+        $user = User::where('email', 'raka@acterra.demo')->firstOrFail();
+
+        $this->actingAs($user)
+            ->post('/profile/avatar', ['avatar' => UploadedFile::fake()->create('doc.pdf', 10, 'application/pdf')])
+            ->assertSessionHasErrors('avatar');
+
+        $this->actingAs($user)
+            ->post('/profile/avatar', ['avatar' => UploadedFile::fake()->image('huge.png')->size(3072)])
+            ->assertSessionHasErrors('avatar');
+
+        $this->assertNull($user->fresh()->avatar_path);
+    }
+
+    public function test_profile_avatar_requires_authentication(): void
+    {
+        $this->post('/profile/avatar', ['avatar' => UploadedFile::fake()->image('avatar.jpg')])
+            ->assertRedirect('/login');
+        $this->delete('/profile/avatar')->assertRedirect('/login');
     }
 
     public function test_profile_password_change_rejects_short_password(): void
