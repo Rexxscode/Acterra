@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { BrandLockup } from '@/components/brand/Logo';
 
 interface AuthShellProps {
     hero: ReactNode;
@@ -27,6 +28,9 @@ export function AuthShell({ hero, aside, children }: AuthShellProps) {
                     data-aos-delay="80"
                     className="order-2 rounded-3xl border border-white/90 bg-surface-card p-6 shadow-[0_24px_60px_-32px_rgba(15,23,42,0.24)] sm:p-8 lg:order-none lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:p-8"
                 >
+                    <div className="mb-5 border-b border-border-hairline pb-5">
+                        <BrandLockup className="h-7 w-auto text-brand-navy sm:h-8" />
+                    </div>
                     {children}
                 </section>
             </div>
