@@ -1,4 +1,4 @@
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, CheckCircle2, Globe2, Info, Plus, Search, TrendingUp, Trophy, Users, X } from 'lucide-react';
 import { type ChangeEvent, type FormEvent, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
@@ -26,8 +26,6 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
 
     const [activeTab, setActiveTab] = useState<'points' | 'growth'>('points');
     const [createOpen, setCreateOpen] = useState(false);
-    const [pendingSwitchTeam, setPendingSwitchTeam] = useState<Team | null>(null);
-    const [joiningSlug, setJoiningSlug] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [countryFilter, setCountryFilter] = useState('');
     const [logoError, setLogoError] = useState<string | null>(null);
@@ -95,29 +93,6 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
         activeTab === 'growth' ? b.points_last_7d - a.points_last_7d : b.total_points - a.total_points,
     );
     const hasActiveFilter = normalizedQuery !== '' || countryFilter !== '';
-
-    const executeJoin = (team: Team) => {
-        setJoiningSlug(team.slug);
-        router.post(
-            `/teams/${team.slug}/join`,
-            {},
-            {
-                preserveScroll: true,
-                onFinish: () => {
-                    setJoiningSlug(null);
-                    setPendingSwitchTeam(null);
-                },
-            },
-        );
-    };
-
-    const handleJoinClick = (team: Team) => {
-        if (auth.user?.team_id && auth.user.team_id !== team.id) {
-            setPendingSwitchTeam(team);
-            return;
-        }
-        executeJoin(team);
-    };
 
     const handleCreateTeam = (e: FormEvent) => {
         e.preventDefault();
@@ -301,7 +276,6 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                             {sortedTeams.map((team, index) => {
                                 const isMyTeam = auth.user?.team_id === team.id;
                                 const rank = String(index + 1);
-                                const isBusy = joiningSlug === team.slug;
 
                                 return (
                                     <li
@@ -381,17 +355,6 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                             </div>
 
                                             <div className="flex items-center gap-2">
-                                                {auth.user && !isMyTeam && (
-                                                    <Button
-                                                        type="button"
-                                                        size="sm"
-                                                        variant="amber"
-                                                        disabled={joiningSlug !== null}
-                                                        onClick={() => handleJoinClick(team)}
-                                                    >
-                                                        {isBusy ? t.common.processing : t.teams.joinTeamBtn}
-                                                    </Button>
-                                                )}
                                                 {isMyTeam && (
                                                     <span className="inline-flex items-center gap-1 text-xs font-medium text-status-live">
                                                         <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -413,41 +376,6 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                     </div>
                 </section>
             </div>
-
-            {/* Confirm Team Switch Modal */}
-            <Modal
-                open={Boolean(pendingSwitchTeam)}
-                onOpenChange={(open) => {
-                    if (!open) setPendingSwitchTeam(null);
-                }}
-                title={t.teams.switchTeamTitle}
-                description={t.teams.switchTeamDesc}
-            >
-                {pendingSwitchTeam && (
-                    <div className="space-y-4">
-                        <p className="text-sm font-medium text-brand-navy">{pendingSwitchTeam.name}</p>
-                        <div className="flex justify-end gap-2">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setPendingSwitchTeam(null)}
-                            >
-                                {t.common.cancel}
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="primary"
-                                size="sm"
-                                disabled={joiningSlug !== null}
-                                onClick={() => executeJoin(pendingSwitchTeam)}
-                            >
-                                {joiningSlug ? t.common.processing : t.common.confirm}
-                            </Button>
-                        </div>
-                    </div>
-                )}
-            </Modal>
 
             {/* Create Team Modal */}
             <Modal open={createOpen} onOpenChange={setCreateOpen} title={t.teams.createModalTitle}>

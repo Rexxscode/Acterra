@@ -161,6 +161,28 @@ export interface TeamAppreciationHighlight {
     co_signs: number;
 }
 
+export interface TeamJoinRequestUser {
+    id: number;
+    name: string;
+    school_name: string;
+    country_code: string;
+    total_points: number;
+    stamps_count: number;
+}
+
+export interface TeamJoinRequestEntry {
+    id: number;
+    message: string | null;
+    created_at: string | null;
+    user: TeamJoinRequestUser;
+}
+
+export interface MyTeamJoinRequest {
+    id: number;
+    message: string | null;
+    created_at: string | null;
+}
+
 export interface Team {
     id: number;
     name: string;
@@ -180,13 +202,15 @@ export interface Team {
     country_distribution: TeamCountryDistribution[];
     share_url?: string;
     invite_code?: string | null;
-    invite_url?: string;
+    invite_url?: string | null;
     activity_feed?: TeamActivityEntry[];
     members?: TeamMemberSummary[];
     appreciations?: TeamAppreciation[];
     appreciated_recipient_ids?: number[];
     appreciation_total?: number;
     top_appreciated_member?: TeamAppreciationHighlight | null;
+    my_join_request?: MyTeamJoinRequest | null;
+    join_requests?: TeamJoinRequestEntry[];
 }
 
 export interface TeamAppreciation {

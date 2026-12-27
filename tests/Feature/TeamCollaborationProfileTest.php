@@ -31,14 +31,18 @@ class TeamCollaborationProfileTest extends TestCase
                 ->where('team.school_distribution.0.school_name', 'MAN 2 Kota Malang')
                 ->where('team.school_distribution.0.country_code', 'ID')
                 ->where('team.school_distribution.0.members_count', 1)
+                ->where('team.school_distribution.0.stamps_count', 0)
+                ->where('team.school_distribution.0.total_points', 0)
                 ->where('team.school_distribution.1.school_name', 'SMAN 3 Bandung')
                 ->where('team.school_distribution.1.stamps_count', 3)
                 ->where('team.school_distribution.1.total_points', 400)
                 ->where('team.school_distribution.2.school_name', 'SMK Bandar Utama')
                 ->where('team.school_distribution.2.country_code', 'MY')
                 ->where('team.school_distribution.2.stamps_count', 1)
+                ->where('team.school_distribution.2.total_points', 250)
                 ->where('team.school_distribution.3.school_name', 'SMKN 1 Surabaya')
-                ->where('team.school_distribution.3.total_points', 350)
+                ->where('team.school_distribution.3.stamps_count', 0)
+                ->where('team.school_distribution.3.total_points', 0)
                 ->has('team.country_distribution', 2)
                 ->where('team.country_distribution.0.country_code', 'ID')
                 ->where('team.country_distribution.0.members_count', 3)
@@ -93,8 +97,11 @@ class TeamCollaborationProfileTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Teams/Index')
                 ->has('teams', 6)
-                ->where('teams.0.slug', 'nusantara-bridges')
-                ->has('teams.0.school_distribution', 4)
-                ->has('teams.0.country_distribution', 2));
+                ->where('teams.0.slug', 'meridian-civic-lab')
+                ->has('teams.0.school_distribution', 2)
+                ->has('teams.0.country_distribution', 2)
+                ->where('teams.1.slug', 'nusantara-bridges')
+                ->has('teams.1.school_distribution', 4)
+                ->has('teams.1.country_distribution', 2));
     }
 }

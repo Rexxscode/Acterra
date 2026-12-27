@@ -1,5 +1,17 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Bell, CheckCheck, ExternalLink, HandHeart, Sparkles, Trophy, UserPlus, Users } from 'lucide-react';
+import {
+    Bell,
+    CheckCheck,
+    CheckCircle2,
+    ExternalLink,
+    HandHeart,
+    Sparkles,
+    Trophy,
+    UserMinus,
+    UserPlus,
+    Users,
+    XCircle,
+} from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -82,6 +94,36 @@ export default function NotificationsIndex({ notifications, unread_count }: Noti
                         .replace('{actor}', actor)
                         .replace('{team}', String(data.team_name ?? '-')),
                     icon: <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />,
+                };
+            case 'team_join_request':
+                return {
+                    text: t.notifications.typeTeamJoinRequest
+                        .replace('{actor}', actor)
+                        .replace('{team}', String(data.team_name ?? '-')),
+                    icon: <UserPlus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />,
+                };
+            case 'team_request_approved':
+                return {
+                    text: t.notifications.typeTeamRequestApproved.replace(
+                        '{team}',
+                        String(data.team_name ?? '-'),
+                    ),
+                    icon: <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />,
+                };
+            case 'team_request_declined':
+                return {
+                    text: t.notifications.typeTeamRequestDeclined.replace(
+                        '{team}',
+                        String(data.team_name ?? '-'),
+                    ),
+                    icon: <XCircle className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />,
+                };
+            case 'team_kicked':
+                return {
+                    text: t.notifications.typeTeamKicked
+                        .replace('{actor}', actor)
+                        .replace('{team}', String(data.team_name ?? '-')),
+                    icon: <UserMinus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />,
                 };
             default:
                 return {

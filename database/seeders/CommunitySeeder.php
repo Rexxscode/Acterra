@@ -225,6 +225,7 @@ class CommunitySeeder extends Seeder
             PassportStamp::updateOrCreate(
                 ['user_id' => $user->id, 'mission_id' => $mission->id],
                 [
+                    'team_id' => $user->team_id,
                     'stamp_code' => $mission->stamp_code,
                     'verification_badge' => $badge,
                     'points_awarded' => $mission->points,
@@ -254,6 +255,13 @@ class CommunitySeeder extends Seeder
         $awardCompleted($seededUsers['daniel@acterra.demo'], 'master-five-cross-culture-phrases', 'standard', 2);
         $awardCompleted($seededUsers['haruto@acterra.demo'], 'campus-micro-action-plan', 'standard', 1);
         $awardCompleted($seededUsers['haruto@acterra.demo'], 'community-digital-prototype', 'verified_gold', 2);
+
+        // Team scores come only from stamps awarded while the explorer belonged to the team.
+        foreach ($teams as $team) {
+            $team->update([
+                'total_points' => (int) PassportStamp::where('team_id', $team->id)->sum('points_awarded'),
+            ]);
+        }
 
         // 5. Seed 3 Under-Review Submissions Ready for Judges in Mentor Dashboard!
         $seedPending = function (User $user, string $slug, string $reflection, ?string $url) use ($missions): void {
