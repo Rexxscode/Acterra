@@ -1,4 +1,4 @@
-# humanizer — persiapan untuk copy ACTERRA
+# humanizer · persiapan untuk copy Acterra
 
 Status: **siap dipakai; backlog P2/P3 sudah diterapkan 24 Des 2026** di branch
 `feat/audit-hardening` setelah lampu hijau operator. Folder ini menyimpan panduan
@@ -30,17 +30,17 @@ copywriting murni harus memicu `humanizer`, bukan `acterra-playbook`.
 
 ## Yang dilindungi (tidak boleh diubah humanizer)
 
-- Tagline **"Make Actions Matter"**, nama **ACTERRA**, **The Terrace**, **Global Student Impact Passport**.
+- Tagline **"Make Actions Matter"**, nama **Acterra**, **The Terrace**, **Global Student Impact Passport**.
 - Nama fitur/istilah produk: Expedition Compass, Impact Passport, Language Hub,
   Phrase & Culture Card, Culture Tip, Verified Gold Stamp, Standard/Practice Stamp,
   Instant Stamp, Dual-Track Verification, Explorer, Mentor, `admin_review`, `instant`.
 - Angka dan klaim: 12 misi, 18 phrase card, 3 rekomendasi awal, 7 hari, 100 /
-  200–250 / 250–300 poin, 5 MB, 20 karakter, WCAG 2.1 AA, Kohort 2026.
+  200-250 / 250-300 poin, 5 MB, 20 karakter, WCAG 2.1 AA, Kohort 2026.
 - Kode, key i18n, import, path, route, class Tailwind, blok kode, link target, metadata YAML.
 - Aturan brand: amber `#F2A93B` tidak boleh jadi teks di atas putih; copy tidak boleh
   menawarkan hal yang melanggar aturan itu.
 - Kutipan langsung dan nama diri (pakai persis).
-- Klaim produk yang kontroversial (mis. metrik 7 hari, route admin) — humanizer tidak
+- Klaim produk yang kontroversial (mis. metrik 7 hari, route admin): humanizer tidak
   mengubah makna; selaraskan ke kode/PRD hanya setelah keputusan produk.
 
 ## Mode kerja

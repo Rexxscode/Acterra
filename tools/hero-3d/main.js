@@ -1,4 +1,4 @@
-// main.js — ACTERRA hero 3D still life asset generator.
+// main.js: Acterra hero 3D still life asset generator.
 // Renders one editorial frame at the requested viewport size; the PNG/JPEG capture is
 // taken by 3dviz-pro-max's scripts/capture.py (or any Playwright screenshot).
 import * as THREE from 'three';

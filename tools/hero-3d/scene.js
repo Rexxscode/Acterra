@@ -1,4 +1,4 @@
-// scene.js — ACTERRA "The Terrace" hero still life.
+// scene.js: Acterra "The Terrace" hero still life.
 // Built with the 3dviz-pro-max workflow: custom geometry/materials/rigs adapted from
 // knowledge.conductor-surface, knowledge.shared-pbr-studio-environment,
 // knowledge.hero-and-context and knowledge.surface-tier-defaults.
@@ -504,7 +504,7 @@ function createTicketTexture() {
 
         // Data rows
         const rows = [
-            ['EXPLORER', 'STUDENT / ACTERRA'],
+            ['EXPLORER', 'STUDENT / Acterra'],
             ['ROUTE', 'CLASSROOM  →  IMPACT'],
             ['PILLAR', 'TECH · LANG · LEAD'],
         ];

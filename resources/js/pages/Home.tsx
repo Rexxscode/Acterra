@@ -300,7 +300,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                 </div>
             </section>
 
-            {/* Three Student Impact Pillars — Asymmetric Split Route Directory */}
+            {/* Three Student Impact Pillars: Asymmetric Split Route Directory */}
             <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
                 <div className="grid gap-6 rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8 lg:grid-cols-12 lg:items-start lg:gap-8">
                     <div data-reveal="right" className="lg:col-span-4">
@@ -474,7 +474,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                 </ol>
             </section>
 
-            {/* About ACTERRA */}
+            {/* About Acterra */}
             <section
                 id="tentang"
                 aria-labelledby="about-heading"

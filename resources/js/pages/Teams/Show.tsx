@@ -555,7 +555,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                         {t.teams.membersContribTitle}
                     </h2>
 
-                    {/* Mobile stacked member rows (< md) — zero column collision on 390px */}
+                    {/* Mobile stacked member rows (< md): zero column collision on 390px */}
                     <ul className="mt-4 divide-y divide-border-hairline md:hidden">
                         {(team.members ?? []).map((member) => (
                             <li key={member.id} className="flex items-start justify-between gap-3 py-3.5">

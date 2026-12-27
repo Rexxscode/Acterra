@@ -1,23 +1,23 @@
-# Audit Keamanan ACTERRA — Claude-BugHunter
+# Audit Keamanan Acterra · Claude-BugHunter
 
 - **Tanggal:** 24 Desember 2026
-- **Target:** Aplikasi ACTERRA (`D:\Projects\MY GITHUB\Acterra\acterra-apps`)
+- **Target:** Aplikasi Acterra (`D:\Projects\MY GITHUB\Acterra\acterra-apps`)
 - **Stack:** Laravel 13, Inertia + React 19, Tailwind CSS v4, MySQL lokal
 - **Metode:** Code review + pengujian dinamis lokal pada `http://127.0.0.1:8000`
 - **Skill yang digunakan:** `bb-methodology`, `hunt-laravel`, `hunt-auth-bypass`, `hunt-idor`, `hunt-business-logic`, `hunt-file-upload`, `hunt-session`, `hunt-csrf`, `hunt-xss`, `hunt-sqli`, `hunt-spa-api`, `hunt-race-condition`, `triage-validation`
-- **Baseline:** `php artisan test` — **65 passed, 491 assertions**
+- **Baseline:** `php artisan test`: **65 passed, 491 assertions**
 - **Status perubahan kode:** Perbaikan bug dikerjakan bertahap dan dicentang di checklist di bawah. File audit ini **tidak di-commit**.
 
 ## Checklist Perbaikan
 
-- [x] **#1** Kredensial admin default dipublikasikan + demo admin switcher aktif di luar production — **Diperbaiki** (`config/demo.php`, `.env.example`, `CommunitySeeder`, `DatabaseSeeder`, `AdminUserSeeder`, `config/admin.php`, README, tests; verifikasi akhir seluruh suite: **90 passed, 635 assertions**; `pint --test`: passed)
-- [x] **#2** Host Header Injection pada link reset password — **Diperbaiki** (`AppServiceProvider` reset URL dari `config('app.url')`, `URL::forceRootUrl`, `TrustHosts` middleware, regression test)
-- [x] #3 Bukti upload tersimpan di disk publik dan bisa diakses tanpa login — **Diperbaiki** (disk privat `local`, route download terproteksi pemilik/admin, hapus lampiran lama saat resubmit, test `SubmissionEvidenceTest`: 12 passed)
-- [x] #4 Ganti/reset password tidak mengakhiri sesi login lama — **Diperbaiki** (`AuthenticateSession`, rotasi `remember_token`, hapus session DB lain via `InvalidateUserSessionsAction`, throttle update profil, password minimal 8)
-- [x] #5 Admin bisa submit misi lalu menyetujui pengajuannya sendiri — **Diperbaiki** (admin diblokir dari misi/tim, self-review ditolak di `ReviewSubmissionAction`, submission admin disembunyikan dari antrean review, test ditambah)
-- [x] #6 Rate limit auth dipakai bersama semua route/user per IP — **Diperbaiki** (named limiter terpisah per aksi di `AppServiceProvider`, key IP + email untuk login/register/reset, bucket demo terpisah, test ditambah)
-- [x] #7 Security headers standar tidak dikirim + `X-Powered-By` terekspos — **Diperbaiki** (middleware global `SecurityHeaders` dengan CSP nonce, HSTS, Permissions-Policy, hapus `X-Powered-By`, test `SecurityHeadersTest`: 4 passed)
-- [x] #8 Race condition pada poin/team, submission, dan pembuatan slug/code — **Diperbaiki** (lock baris user/team/participation/submission, retry unique constraint, update points fresh, test unit retry + feature membership)
+- [x] **#1** Kredensial admin default dipublikasikan + demo admin switcher aktif di luar production: **Diperbaiki** (`config/demo.php`, `.env.example`, `CommunitySeeder`, `DatabaseSeeder`, `AdminUserSeeder`, `config/admin.php`, README, tests; verifikasi akhir seluruh suite: **90 passed, 635 assertions**; `pint --test`: passed)
+- [x] **#2** Host Header Injection pada link reset password: **Diperbaiki** (`AppServiceProvider` reset URL dari `config('app.url')`, `URL::forceRootUrl`, `TrustHosts` middleware, regression test)
+- [x] #3 Bukti upload tersimpan di disk publik dan bisa diakses tanpa login: **Diperbaiki** (disk privat `local`, route download terproteksi pemilik/admin, hapus lampiran lama saat resubmit, test `SubmissionEvidenceTest`: 12 passed)
+- [x] #4 Ganti/reset password tidak mengakhiri sesi login lama: **Diperbaiki** (`AuthenticateSession`, rotasi `remember_token`, hapus session DB lain via `InvalidateUserSessionsAction`, throttle update profil, password minimal 8)
+- [x] #5 Admin bisa submit misi lalu menyetujui pengajuannya sendiri: **Diperbaiki** (admin diblokir dari misi/tim, self-review ditolak di `ReviewSubmissionAction`, submission admin disembunyikan dari antrean review, test ditambah)
+- [x] #6 Rate limit auth dipakai bersama semua route/user per IP: **Diperbaiki** (named limiter terpisah per aksi di `AppServiceProvider`, key IP + email untuk login/register/reset, bucket demo terpisah, test ditambah)
+- [x] #7 Security headers standar tidak dikirim + `X-Powered-By` terekspos: **Diperbaiki** (middleware global `SecurityHeaders` dengan CSP nonce, HSTS, Permissions-Policy, hapus `X-Powered-By`, test `SecurityHeadersTest`: 4 passed)
+- [x] #8 Race condition pada poin/team, submission, dan pembuatan slug/code: **Diperbaiki** (lock baris user/team/participation/submission, retry unique constraint, update points fresh, test unit retry + feature membership)
 
 ## Ringkasan Temuan
 
@@ -28,7 +28,7 @@
 | 3 | Bukti upload tersimpan di disk publik dan bisa diakses tanpa login | Sedang | Diperbaiki |
 | 4 | Ganti/reset password tidak mengakhiri sesi login lama | Sedang | Diperbaiki |
 | 5 | Admin bisa submit misi lalu menyetujui pengajuannya sendiri | Sedang | Diperbaiki |
-| 6 | Rate limit auth dipakai bersama semua route/user per IP | Sedang–Rendah | Diperbaiki |
+| 6 | Rate limit auth dipakai bersama semua route/user per IP | Sedang-Rendah | Diperbaiki |
 | 7 | Security headers standar tidak dikirim + `X-Powered-By` terekspos | Rendah | Diperbaiki |
 | 8 | Race condition pada poin/team, submission, dan pembuatan slug/code | Rendah-Sedang | Diperbaiki |
 
@@ -102,7 +102,7 @@ Penyerang dapat membuat email reset korban berisi link ke domain penyerang. Jika
 - `URL::forceRootUrl(config('app.url'))` + `forceScheme('https')` saat `APP_URL` HTTPS agar URL absolut yang di-generate konsisten.
 - `bootstrap/app.php`: middleware `TrustHosts` diaktifkan untuk deployment non-local.
 - Regression test ditambahkan di `AuthPasswordTest`: request dengan `Host: evil.example` tetap menghasilkan link reset ke `APP_URL` yang dikonfigurasi.
-- **Verifikasi:** `php artisan test` — **74 passed, 512 assertions**; `pint --test`: passed.
+- **Verifikasi:** `php artisan test`: **74 passed, 512 assertions**; `pint --test`: passed.
 
 ---
 
@@ -163,7 +163,7 @@ Session atau remember-cookie yang dicuri tetap hidup walaupun korban mengganti a
 - Hapus session milik user selain session saat ini, atau aktifkan `AuthenticateSession`.
 - Invalidasi semua session saat reset password.
 - Tambahkan throttle pada update profil.
-- Naikkan kebijakan password minimal (misal 8–12 karakter).
+- Naikkan kebijakan password minimal (misal 8-12 karakter).
 
 **Perbaikan (24 Desember 2026):**
 - Middleware `AuthenticateSession` diaktifkan di grup `web`, sehingga session lama otomatis logout saat hash password berubah.
@@ -205,7 +205,7 @@ Separation of duties hilang. Admin/demo admin bisa memanipulasi leaderboard, poi
 
 ---
 
-## 6. [SEDANG–RENDAH] Rate limit auth dipakai bersama semua route dan semua user per IP
+## 6. [SEDANG-RENDAH] Rate limit auth dipakai bersama semua route dan semua user per IP
 
 **Lokasi:**
 - `routes/web.php:25-26,39-49`
@@ -279,7 +279,7 @@ Matikan `expose_php` atau hapus header `X-Powered-By`.
 
 ---
 
-## 8. [RENDAH–SEDANG — CODE REVIEW] Race condition
+## 8. [RENDAH-SEDANG, CODE REVIEW] Race condition
 
 Belum direproduksi dinamis karena dev server single-thread, tetapi terlihat jelas dari kode:
 
@@ -319,7 +319,7 @@ Belum direproduksi dinamis karena dev server single-thread, tetapi terlihat jela
 ## Hardening dan Catatan Lain
 
 ### Dependency audit
-- `composer audit`: 1 advisory medium — `league/commonmark` 2.10.15, **GHSA-3jp3-hwvj-8g9p / PKSA-pfdn-kcbw-n4m7** (Markdown DoS).
+- `composer audit`: 1 advisory medium: `league/commonmark` 2.10.15, **GHSA-3jp3-hwvj-8g9p / PKSA-pfdn-kcbw-n4m7** (Markdown DoS).
 - Tidak ditemukan pemakaian markdown di app saat ini, tetapi tetap update ke versi patched (>= 2.11.1) saat kompatibel.
 - `npm audit --omit=dev`: 0 vulnerabilities.
 

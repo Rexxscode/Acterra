@@ -271,7 +271,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                             {pick(card.context_id, card.context_en)}
                                         </p>
 
-                                        {/* Collapsible Culture Tip — smooth grid accordion */}
+                                        {/* Collapsible Culture Tip: smooth grid accordion */}
                                         <div className="mt-3 border-t border-border-hairline pt-2.5">
                                             <button
                                                 type="button"

@@ -291,7 +291,7 @@ export default function PassportShow({
                                 <span className="font-display text-xs font-medium text-flap-text">
                                     {t.passport.passportHeader}
                                 </span>
-                                <BrandSymbol className="h-5 w-5 text-accent-amber" title="ACTERRA" />
+                                <BrandSymbol className="h-5 w-5 text-accent-amber" title="Acterra" />
                             </div>
 
                             <div className="p-6">
@@ -516,7 +516,7 @@ export default function PassportShow({
                             </div>
                         )}
 
-                        {/* Passport Paper Visa Grid — circular stamps directly on ruled paper */}
+                        {/* Passport Paper Visa Grid: circular stamps directly on ruled paper */}
                         <div
                             key={activeCategory}
                             id="passport-stamps-panel"
@@ -931,7 +931,7 @@ export default function PassportShow({
                                 >
                                     <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-current/50 px-2 text-center">
                                         <span className="font-mono text-[8px] font-semibold tracking-[0.18em] uppercase opacity-80 sm:text-[9px]">
-                                            {featuredStampIsGold ? t.common.verifiedGoldShort : 'ACTERRA'}
+                                            {featuredStampIsGold ? t.common.verifiedGoldShort : 'Acterra'}
                                         </span>
                                         <span className="mt-0.5 flex flex-col font-display text-xs leading-[1.05] font-bold tracking-tight uppercase sm:text-sm">
                                             {featuredStampParts.map((part, idx) => (

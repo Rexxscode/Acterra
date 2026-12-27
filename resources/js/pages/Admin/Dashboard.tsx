@@ -567,7 +567,7 @@ export default function AdminDashboard({
                                             </span>
                                         </div>
 
-                                        {/* Flattened evidence section — hairline dividers, no nested box */}
+                                        {/* Flattened evidence section: hairline dividers, no nested box */}
                                         <div className="mt-4 border-y border-border-hairline py-4">
                                             <p className="text-sm leading-relaxed text-ink-body">{sub.reflection_text}</p>
                                             {(sub.evidence_url || sub.attachment_path) && (
@@ -726,7 +726,7 @@ export default function AdminDashboard({
                         data-admin-panel
                         className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5"
                     >
-                        {/* Mobile stacked rows (< md) — hairline dividers, zero nested cards */}
+                        {/* Mobile stacked rows (< md): hairline dividers, zero nested cards */}
                         <ul className="divide-y divide-border-hairline md:hidden">
                             {allMissions.map((m) => (
                                 <li key={m.id} className="py-4 first:pt-1 last:pb-1">
@@ -864,7 +864,7 @@ export default function AdminDashboard({
                 {confirmApproveSub && (
                     <div className="space-y-4">
                         <p className="text-sm font-semibold text-brand-navy">
-                            {confirmApproveSub.explorer.name} —{' '}
+                            {confirmApproveSub.explorer.name} ·{' '}
                             {pick(confirmApproveSub.mission.title_id, confirmApproveSub.mission.title_en)}
                         </p>
                         <div className="flex justify-end gap-2">
@@ -910,7 +910,7 @@ export default function AdminDashboard({
                 {confirmToggleMission && (
                     <div className="space-y-4">
                         <p className="text-sm font-semibold text-brand-navy">
-                            {confirmToggleMission.code} —{' '}
+                            {confirmToggleMission.code} ·{' '}
                             {pick(confirmToggleMission.title_id, confirmToggleMission.title_en)}
                         </p>
                         <div className="flex justify-end gap-2">
@@ -948,7 +948,7 @@ export default function AdminDashboard({
                 {confirmDeleteMission && (
                     <div className="space-y-4">
                         <p className="text-sm font-semibold text-brand-navy">
-                            {confirmDeleteMission.code} —{' '}
+                            {confirmDeleteMission.code} ·{' '}
                             {pick(confirmDeleteMission.title_id, confirmDeleteMission.title_en)}
                         </p>
                         <div className="flex justify-end gap-2">
@@ -974,7 +974,7 @@ export default function AdminDashboard({
                 )}
             </Modal>
 
-            {/* Create / Edit Bilingual Mission Modal — Fully Labeled, Grouped, Accessible & Error-Aware */}
+            {/* Create / Edit Bilingual Mission Modal: Fully Labeled, Grouped, Accessible & Error-Aware */}
             <Modal
                 open={createModalOpen || editingMission !== null}
                 onOpenChange={(open) => {

@@ -109,7 +109,7 @@ export function InkStamp({
                 animate ? 'origin-center' : `${tiltClass} transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-0`,
                 className,
             )}
-            aria-label={`${stampCode} — ${isGold ? t.common.verifiedGold : t.common.standardStamp}`}
+            aria-label={`${stampCode} · ${isGold ? t.common.verifiedGold : t.common.standardStamp}`}
         >
             <div
                 aria-hidden="true"
@@ -119,7 +119,7 @@ export function InkStamp({
                 )}
             >
                 <span className="font-mono text-[10px] font-medium tracking-wide uppercase">
-                    {isGold ? t.common.verifiedGoldShort : 'ACTERRA'}
+                    {isGold ? t.common.verifiedGoldShort : 'Acterra'}
                 </span>
                 <Icon className="my-1 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <span className="flex flex-col font-mono text-[10px] leading-tight font-semibold uppercase">

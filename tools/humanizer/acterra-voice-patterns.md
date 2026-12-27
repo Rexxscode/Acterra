@@ -1,11 +1,11 @@
-# Panduan voice ACTERRA untuk humanizer (ID + EN)
+# Panduan voice Acterra untuk humanizer (ID + EN)
 
-Dokumen ini menyesuaikan skill `humanizer` (prosa Inggris) ke copy ACTERRA yang
+Dokumen ini menyesuaikan skill `humanizer` (prosa Inggris) ke copy Acterra yang
 dwibahasa. Isinya panduan keputusan, bukan edit. Belum ada copy yang diubah.
 
 ## Register
 
-- **Gelar:** *Professional Expedition* — tenang, konkret, berorientasi pelajar SMA/SMK/MA.
+- **Gelar:** *Professional Expedition* · tenang, konkret, berorientasi pelajar SMA/SMK/MA.
 - **Bahasa Indonesia:** pakai "kamu" untuk sapaan pelajar (konsisten dengan copy yang
   ada), hindari "Anda" kecuali di konteks formal/mentor.
 - **Bahasa Inggris:** kalimat pendek, kata kerja aktif, hindari hype startup.
@@ -35,7 +35,7 @@ dwibahasa. Isinya panduan keputusan, bukan edit. Belum ada copy yang diubah.
 | 22. Chatbot residue | "Great question!", "Let me know" | "Pertanyaan bagus!", "Semoga membantu!", "Jangan ragu bertanya" di teks statis |
 | 25. Writing about the document | "the table below compares" | "tabel di bawah ini membandingkan", "berkas ini dibuat untuk …" |
 
-Catatan skill: pola 8, 9, 10, 11, 12, 21, 25 *weak alone* — satu kemunculan bukan
+Catatan skill: pola 8, 9, 10, 11, 12, 21, 25 *weak alone*: satu kemunculan bukan
 alasan edit. Kecuali copy yang memang mengandung chatbot residue (22) atau klaim palsu.
 
 ## Aturan untuk copy dwibahasa

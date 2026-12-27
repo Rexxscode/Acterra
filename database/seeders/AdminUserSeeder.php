@@ -27,7 +27,7 @@ class AdminUserSeeder extends Seeder
         }
 
         $name = config('admin.name');
-        $name = is_string($name) && trim($name) !== '' ? trim($name) : 'ACTERRA Admin';
+        $name = is_string($name) && trim($name) !== '' ? trim($name) : 'Acterra Admin';
 
         User::updateOrCreate(
             ['email' => trim($email)],

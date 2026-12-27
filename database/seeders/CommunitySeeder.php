@@ -117,7 +117,7 @@ class CommunitySeeder extends Seeder
                 'name' => 'Bu Sari Wijaya',
                 'password' => $password,
                 'role' => 'admin',
-                'school_name' => 'ACTERRA Coordinator',
+                'school_name' => 'Acterra Coordinator',
                 'city' => 'Bogor',
                 'country_code' => 'ID',
                 'explorer_code' => 'ACT-2026-0001',

@@ -33,7 +33,7 @@ export default function ErrorPage({ status }: ErrorPageProps) {
 
     return (
         <>
-            <Head title={`${status} — ${t.errorPage.title}`} />
+            <Head title={`${status} · ${t.errorPage.title}`} />
             <div className="font-sans text-ink-body relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4 py-12 antialiased">
                 <AuthSkyBackdrop />
                 <main className="flex w-full items-center justify-center">
@@ -43,7 +43,7 @@ export default function ErrorPage({ status }: ErrorPageProps) {
                     >
                         <div className="inline-flex items-center gap-2 font-display text-sm font-semibold tracking-[0.12em] text-brand-navy uppercase">
                             <Compass className="h-4 w-4 text-brand-blue" strokeWidth={1.5} aria-hidden="true" />
-                            ACTERRA
+                            Acterra
                         </div>
                         <p className="mt-6 font-mono text-5xl font-medium text-brand-blue tabular-nums">{status}</p>
                         <h1 className="mt-3 font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy">

@@ -1,9 +1,9 @@
-# ACTERRA — Product Requirements Document (PRD v3.0)
+# Acterra · Product Requirements Document (PRD v3.0)
 
 > **Tagline:** *Make Actions Matter*
 > **Status:** Implemented baseline for the IDN International Festival 2026 web build
-> **Event:** Web Design and Development Competition — IDN International Festival 2026
-> **Theme:** *Young Innovators, Global Explorers* — Technology × Language × Leadership
+> **Event:** Web Design and Development Competition · IDN International Festival 2026
+> **Theme:** *Young Innovators, Global Explorers* · Technology × Language × Leadership
 > **Final submission deadline:** 30 December 2026, 23:59 WIB
 > **Stack:** Laravel 13.17 + Inertia.js v3 + React 19 + TypeScript + Tailwind CSS v4 + Vite 8 + PostgreSQL (SQLite for local/testing)
 
@@ -11,14 +11,14 @@
 
 ## 0. Reading This Document
 
-The committee's brief presents *Explorer Passport* for Young Explorers Network (YEN) as a reference case, and participants may shape their own solution. ACTERRA keeps every required capability from that brief but builds its own product identity, data model, interaction patterns, and extra features:
+The committee's brief presents *Explorer Passport* for Young Explorers Network (YEN) as a reference case, and participants may shape their own solution. Acterra keeps every required capability from that brief but builds its own product identity, data model, interaction patterns, and extra features:
 
-- **Own case framing.** ACTERRA treats YEN as one partner community inside a wider student-impact network, not as a fictional world to copy.
+- **Own case framing.** Acterra treats YEN as one partner community inside a wider student-impact network, not as a fictional world to copy.
 - **Own visual and motion language.** The *Professional Expedition* design system uses passport booklets, boarding-pass mission tickets, split-flap counters, and taped impact cards rather than a generic dashboard template.
 - **Three originality differentiators on top of the required flow:**
-  1. **Public Verified Passport via QR** — an opt-in, read-only page at `/p/{explorerCode}` that a school, mentor, or partner can open from the QR code on the Summary Card.
-  2. **Pillar Balance Map + Next Mission** — the Passport page shows the stamp spread across the three pillars and recommends the easiest unearned mission from the weakest pillar.
-  3. **Team Collaboration Profile** — a unified team-page section combining school/country distribution, pillar composition, and an appreciation highlight, followed by the full member contribution table.
+  1. **Public Verified Passport via QR**: an opt-in, read-only page at `/p/{explorerCode}` that a school, mentor, or partner can open from the QR code on the Summary Card.
+  2. **Pillar Balance Map + Next Mission**: the Passport page shows the stamp spread across the three pillars and recommends the easiest unearned mission from the weakest pillar.
+  3. **Team Collaboration Profile**: a unified team-page section combining school/country distribution, pillar composition, and an appreciation highlight, followed by the full member contribution table.
 
 The rest of this document records the product contract as implemented in the repository.
 
@@ -26,16 +26,16 @@ The rest of this document records the product contract as implemented in the rep
 
 ## 1. Product Overview
 
-**ACTERRA** (*action + terra*) is a student impact passport. Learners in SMA/SMK/MA and international high schools pick a mission from three pillars — Technology, Language, and Leadership — work through guided steps, submit a short reflection or evidence, and collect ink stamps in a digital passport.
+**Acterra** (*action + terra*) is a student impact passport. Learners in SMA/SMK/MA and international high schools pick a mission from three pillars (Technology, Language, and Leadership), work through guided steps, submit a short reflection or evidence, and collect ink stamps in a digital passport.
 
-Two ideas separate ACTERRA from a simple points app:
+Two ideas separate Acterra from a simple points app:
 
 1. **Impact over points.** Points mark progress, but the passport records what was actually done and whether someone verified it.
 2. **Progress that stays credible.** Short practice missions issue a standard stamp immediately; impact missions wait for mentor review and earn a Verified Gold Stamp. Every stamp keeps its mission, category, timestamp, and reviewer state.
 
 ### 1.1 Why students and coordinators need it
 
-| Tension | What usually happens | How ACTERRA responds |
+| Tension | What usually happens | How Acterra responds |
 |---|---|---|
 | **Starting point is unclear** | Opportunities live in scattered group chats and separate forms; a newcomer cannot tell which activity fits their available time or interests. | A one-screen onboarding wizard produces three starter recommendations, and the mission catalog supports search plus filters for pillar, difficulty, duration, and verification track. |
 | **Cross-cultural hesitation** | Students from different schools or countries avoid speaking up because they worry about tone, politeness, and unfamiliar habits, not only vocabulary. | The interface and mission copy switch between Indonesian and English, while Language Hub provides 18 Phrase & Culture Cards with pronunciation audio, context, and culture notes. |
@@ -60,9 +60,9 @@ Two ideas separate ACTERRA from a simple points app:
 
 ### Personas seeded for demonstration
 
-- **Raka Pratama** — SMAN 3 Bandung, Indonesia; team leader of *Nusantara Bridges*; public passport active; 400 points and 3 stamps (2 standard, 1 gold).
-- **Aiko Tanaka** — Osaka Senior High, Japan; English UI; public passport active; 450 points and 3 stamps across Language and Leadership; leads *Pacific Young Builders*.
-- **Bu Sari Wijaya** — coordinator account with access to the `/admin` dashboard and a queue of pending evidence.
+- **Raka Pratama**: SMAN 3 Bandung, Indonesia; team leader of *Nusantara Bridges*; public passport active; 400 points and 3 stamps (2 standard, 1 gold).
+- **Aiko Tanaka**: Osaka Senior High, Japan; English UI; public passport active; 450 points and 3 stamps across Language and Leadership; leads *Pacific Young Builders*.
+- **Bu Sari Wijaya**: coordinator account with access to the `/admin` dashboard and a queue of pending evidence.
 
 ---
 
@@ -79,8 +79,8 @@ flowchart LR
 
 ### 3.1 Verification tracks
 
-- **`instant` — practice missions (6 of 12).** Complete every step and write a reflection of at least 20 characters; the participation becomes `approved` and a standard stamp is issued immediately, triggering the stamp modal.
-- **`admin_review` — impact missions (6 of 12).** Submit a reflection plus an evidence URL or uploaded file (JPG, PNG, WebP, or PDF; up to 5 MB). The participation waits as `under_review` until a mentor approves it (Verified Gold Stamp) or requests a revision with feedback.
+- **`instant`: practice missions (6 of 12).** Complete every step and write a reflection of at least 20 characters; the participation becomes `approved` and a standard stamp is issued immediately, triggering the stamp modal.
+- **`admin_review`: impact missions (6 of 12).** Submit a reflection plus an evidence URL or uploaded file (JPG, PNG, WebP, or PDF; up to 5 MB). The participation waits as `under_review` until a mentor approves it (Verified Gold Stamp) or requests a revision with feedback.
 
 ### 3.2 Demo mode
 
@@ -92,7 +92,7 @@ flowchart LR
 
 | Page | Route | Access | What it contains |
 |---|---|---|---|
-| Home | `GET /` | Public / auth-aware | Hero scene, split-flap telemetry board, three pillar directory, featured mission ticket cards, daily phrase and culture tip, five-step journey, and the `#tentang` section with **Tentang ACTERRA** and **Tentang YEN**. |
+| Home | `GET /` | Public / auth-aware | Hero scene, split-flap telemetry board, three pillar directory, featured mission ticket cards, daily phrase and culture tip, five-step journey, and the `#tentang` section with **Tentang Acterra** and **Tentang YEN**. |
 | About redirect | `GET /about` | Public | Redirects to `/#tentang`. |
 | Mission catalog | `GET /missions` | Public | 12 bilingual missions; debounced search; filters for pillar, difficulty, max duration, and verification mode stored in the query string; onboarding recommendation banner. |
 | Mission detail | `GET /missions/{slug}` | Public view / auth actions | Objective, guided steps, local draft and pending-step sync, reflection/evidence form, participation status, mentor feedback. |
@@ -113,16 +113,16 @@ flowchart LR
 
 ### 5.1 Core flow (required baseline)
 
-- **FR-01 Account, session, and onboarding** — register/login/logout, password reset by email, session invalidation on credential change, role middleware, onboarding wizard, and optional demo switcher. Auth views keep the airplane flight transition.
-- **FR-02 Mission discovery** — at least nine bilingual missions across three pillars; seeded with 12 (4 per pillar). Search, pillar/difficulty/duration/mode filters, and URL-synced state.
-- **FR-03 Guided mission work and evidence** — every mission has ordered steps; toggling steps saves to the database and mirrors pending state locally. Reflection drafting is auto-saved per user and mission. Instant missions require a reflection before issuing a stamp; reviewed missions accept a reflection and either a link or an uploaded file validated on the server.
-- **FR-04 Impact Passport** — booklet-style page with identity block, explorer code, tier thresholds (Explorer, Navigator, Captain), total points, category progress, stamp gallery using textured SVG ink stamps, and chronological timeline. The Summary Card modal stays printable under `impact-card-printable`.
-- **FR-05 Bilingual interface + language learning** — complete `id`/`en` dictionaries typed by `TranslationSchema`; locale switcher persisted in session and profile; 12 missions with `_id`/`_en` content; 18 phrase cards with `culture_tip_*`, speech synthesis, and mastery toggles. Guest mastery stored in `localStorage` merges into the account after login.
-- **FR-06 Cross-school Teams** — join/create/leave teams, leader assignment, two ranking tabs (`Top Impact Points` and `Fastest Growing` computed from stamps awarded within 7 days), team pages with school/country spread and individual contributions, and peer appreciation co-signs limited to one per sender-recipient pair per team.
-- **FR-07 Mentor dashboard** — KPI summary, review queue with evidence preview and feedback, approve/revision actions inside transactions that update participation, submission, stamp, user points, team points, and activity log; mission CRUD with validation; publish/archive toggling.
-- **FR-08 Resilience and accessibility** — PWA manifest and service worker caching public shell pages only, offline banner, local draft auto-save, skip link, visible focus rings, semantic forms and tables, keyboard-operable modals and tabs, ARIA progress bars, `prefers-reduced-motion` support, and contrast-validated palette.
+- **FR-01 Account, session, and onboarding**: register/login/logout, password reset by email, session invalidation on credential change, role middleware, onboarding wizard, and optional demo switcher. Auth views keep the airplane flight transition.
+- **FR-02 Mission discovery**: at least nine bilingual missions across three pillars; seeded with 12 (4 per pillar). Search, pillar/difficulty/duration/mode filters, and URL-synced state.
+- **FR-03 Guided mission work and evidence**: every mission has ordered steps; toggling steps saves to the database and mirrors pending state locally. Reflection drafting is auto-saved per user and mission. Instant missions require a reflection before issuing a stamp; reviewed missions accept a reflection and either a link or an uploaded file validated on the server.
+- **FR-04 Impact Passport**: booklet-style page with identity block, explorer code, tier thresholds (Explorer, Navigator, Captain), total points, category progress, stamp gallery using textured SVG ink stamps, and chronological timeline. The Summary Card modal stays printable under `impact-card-printable`.
+- **FR-05 Bilingual interface + language learning**: complete `id`/`en` dictionaries typed by `TranslationSchema`; locale switcher persisted in session and profile; 12 missions with `_id`/`_en` content; 18 phrase cards with `culture_tip_*`, speech synthesis, and mastery toggles. Guest mastery stored in `localStorage` merges into the account after login.
+- **FR-06 Cross-school Teams**: join/create/leave teams, leader assignment, two ranking tabs (`Top Impact Points` and `Fastest Growing` computed from stamps awarded within 7 days), team pages with school/country spread and individual contributions, and peer appreciation co-signs limited to one per sender-recipient pair per team.
+- **FR-07 Mentor dashboard**: KPI summary, review queue with evidence preview and feedback, approve/revision actions inside transactions that update participation, submission, stamp, user points, team points, and activity log; mission CRUD with validation; publish/archive toggling.
+- **FR-08 Resilience and accessibility**: PWA manifest and service worker caching public shell pages only, offline banner, local draft auto-save, skip link, visible focus rings, semantic forms and tables, keyboard-operable modals and tabs, ARIA progress bars, `prefers-reduced-motion` support, and contrast-validated palette.
 
-### 5.2 ACTERRA differentiators
+### 5.2 Acterra differentiators
 
 #### D-01 Public Verified Passport via QR
 
@@ -157,7 +157,7 @@ flowchart LR
 
 ### 6.1 Brand and palette
 
-ACTERRA uses *The Terrace* identity: a geometric "A" whose left leg climbs three terraces (*act + terra*). Logo files live in `public/images/brand/`; React components (`BrandIcon`, `BrandLockup`, `BrandSymbol`) use `currentColor`. Amber is reserved for accents, gold stamps, and dark-navy surfaces where contrast is sufficient.
+Acterra uses *The Terrace* identity: a geometric "A" whose left leg climbs three terraces (*act + terra*). Logo files live in `public/images/brand/`; React components (`BrandIcon`, `BrandLockup`, `BrandSymbol`) use `currentColor`. Amber is reserved for accents, gold stamps, and dark-navy surfaces where contrast is sufficient.
 
 | Token | Hex | Role |
 |---|---|---|
@@ -235,15 +235,15 @@ acterra-apps/
 
 ### 7.4 Data model highlights
 
-- `users` — role, school identity, `explorer_code`, `avatar_path`, `passport_is_public` (default false), locale, `interests_json`, team foreign key, total points, onboarding timestamp.
-- `teams` — bilingual descriptions, leader, total points; 7-day growth computed from `passport_stamps.awarded_at`, not a stored counter.
-- `missions` and `mission_steps` — bilingual title/summary/objective/evidence prompt, category, difficulty, duration, points, verification mode, stamp code, featured flag, status; ordered bilingual steps.
-- `participations` — unique `(user_id, mission_id)`, completed step IDs JSON, status, timestamps.
-- `submissions` — reflection text, optional URL, attachment path/MIME, status, reviewer, feedback, reviewed timestamp.
-- `passport_stamps` — unique `(user_id, mission_id)`, stamp code, badge type, points, award timestamp.
-- `phrase_cards` and `user_phrase_progress` — bilingual phrases, pronunciation hint, context, culture tip, mastery unique per user/card.
-- `team_appreciations` — unique `(team_id, sender_id, recipient_id)`, message up to 240 characters.
-- `activity_logs` — actor, action string, subject type/id, metadata JSON.
+- `users`: role, school identity, `explorer_code`, `avatar_path`, `passport_is_public` (default false), locale, `interests_json`, team foreign key, total points, onboarding timestamp.
+- `teams`: bilingual descriptions, leader, total points; 7-day growth computed from `passport_stamps.awarded_at`, not a stored counter.
+- `missions` and `mission_steps`: bilingual title/summary/objective/evidence prompt, category, difficulty, duration, points, verification mode, stamp code, featured flag, status; ordered bilingual steps.
+- `participations`: unique `(user_id, mission_id)`, completed step IDs JSON, status, timestamps.
+- `submissions`: reflection text, optional URL, attachment path/MIME, status, reviewer, feedback, reviewed timestamp.
+- `passport_stamps`: unique `(user_id, mission_id)`, stamp code, badge type, points, award timestamp.
+- `phrase_cards` and `user_phrase_progress`: bilingual phrases, pronunciation hint, context, culture tip, mastery unique per user/card.
+- `team_appreciations`: unique `(team_id, sender_id, recipient_id)`, message up to 240 characters.
+- `activity_logs`: actor, action string, subject type/id, metadata JSON.
 
 All state-changing mission/review/team operations run inside `DB::transaction()`.
 

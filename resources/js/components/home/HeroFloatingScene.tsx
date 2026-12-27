@@ -169,7 +169,7 @@ export function HeroFloatingScene() {
                 <circle cx="36" cy="360" r="3.5" fill="#F2A93B" fillOpacity="0.85" />
             </svg>
 
-            {/* Technology mission ticket — standard stamp */}
+            {/* Technology mission ticket: standard stamp */}
             <HeroTicket
                 code="ACT-TECH-04"
                 category="technology"
@@ -184,7 +184,7 @@ export function HeroFloatingScene() {
                 style={floatStyle('7.2s', '0s', '-6deg')}
             />
 
-            {/* Language mission ticket — standard stamp */}
+            {/* Language mission ticket: standard stamp */}
             <HeroTicket
                 code="ACT-LANG-02"
                 category="language"
@@ -199,7 +199,7 @@ export function HeroFloatingScene() {
                 style={floatStyle('5.8s', '0.35s', '4deg')}
             />
 
-            {/* Leadership impact ticket — gold stamp */}
+            {/* Leadership impact ticket: gold stamp */}
             <HeroTicket
                 code="ACT-LEAD-03"
                 category="leadership"

@@ -1,9 +1,9 @@
-# ACTERRA hero — 3D still life
+# Acterra hero · 3D still life
 
-Offline asset-authoring bench for the ACTERRA / **The Terrace** home hero. It renders one
-editorial frame — an open Deep Navy impact passport with cream contour-map pages and a gold
+Offline asset-authoring bench for the Acterra / **The Terrace** home hero. It renders one
+editorial frame: an open Deep Navy impact passport with cream contour-map pages and a gold
 "verified impact" stamp, a brass expedition compass, and a perforated paper boarding pass on a
-calm `#F4F6FA` desk — and exports it as a static image for `public/images/`.
+calm `#F4F6FA` desk and exports it as a static image for `public/images/`.
 
 The scene is authored with the `3dviz-pro-max` skill workflow (host-probe → catalog search →
 design-context → knowledge records → custom geometry/materials) and is **not** shipped into the
@@ -23,7 +23,7 @@ only; `Home.tsx` now points at `hero-expedition-3d.*`.
 
 ## Stack
 
-- `three@0.180.0` + `vite@7.1.5` — authoring only, inside this folder's own `node_modules`.
+- `three@0.180.0` + `vite@7.1.5`, authoring only, inside this folder's own `node_modules`.
 - No 3D runtime dependency is added to the root `package.json`.
 - Rendering uses the 3dviz-pro-max `scripts/capture.py` (Python + Playwright Chromium headless
   shell, SwiftShader WebGL). The host probe recorded quality ceiling **T2** (no runnable Blender
@@ -39,8 +39,8 @@ only; `Home.tsx` now points at `hero-expedition-3d.*`.
 | Desk / canvas background | `#F4F6FA` Cloud White |
 | Page paper, brass | warm cream (`#F2E9D5` range), brass `#C89A52` / `#A97B36` |
 
-`docs/brand.md` forbids 3D effects, shadows, gradients or perspective rotation on the ACTERRA
-logo / wordmark. No ACTERRA mark is placed in the 3D scene; the passport and ticket use plain
+`docs/brand.md` forbids 3D effects, shadows, gradients or perspective rotation on the Acterra
+logo / wordmark. No Acterra mark is placed in the 3D scene; the passport and ticket use plain
 small text only ("IMPACT PASSPORT", "EXPEDITION PASS", "THE TERRACE", "MAKE ACTIONS MATTER").
 Amber appears only on navy contexts (the ticket's navy ink on amber, compass needle), never as
 amber text on white.
@@ -56,7 +56,7 @@ amber text on white.
   exposure 1.0.
 - Geometry is fully procedural (extruded passport cover, displaced page spread with a centre
   gutter, torus bezel + extruded compass needle + crystal plane, extruded notched ticket with a
-  separate printed stub). All textures are drawn at runtime on `<canvas>` — no external assets.
+  separate printed stub). All textures are drawn at runtime on `<canvas>`, no external assets.
 
 ## Commands
 

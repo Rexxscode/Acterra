@@ -1,4 +1,4 @@
-# Bench skill proyek ACTERRA
+# Bench skill proyek Acterra
 
 Tiga skill agent dipakai untuk kebutuhan proyek ini. Skill-nya tetap terpasang
 global di `~/.config/opencode/skills/`; folder di `tools/` hanya berisi harness,

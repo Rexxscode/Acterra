@@ -182,7 +182,7 @@ class TeamController extends Controller
                 }
             }
 
-            $schoolName = $member->school_name ?: '—';
+            $schoolName = $member->school_name ?: '-';
             $countryCode = $member->country_code ?: 'ID';
             $schoolKey = $schoolName.'|'.$countryCode;
 

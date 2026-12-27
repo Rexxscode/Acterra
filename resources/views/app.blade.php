@@ -7,23 +7,23 @@
         <meta name="color-scheme" content="light dark">
         <meta
             name="description"
-            content="ACTERRA — Global Student Impact Passport. Catat aksi nyata, kumpulkan stempel terverifikasi, dan tumbuhkan rekam jejak kolaborasi lintas sekolah dan negara."
+            content="Acterra · Global Student Impact Passport. Catat aksi nyata, kumpulkan stempel terverifikasi, dan tumbuhkan rekam jejak kolaborasi lintas sekolah dan negara."
         >
         <meta property="og:type" content="website">
-        <meta property="og:site_name" content="ACTERRA">
-        <meta property="og:title" content="{{ config('app.name', 'ACTERRA') }} — Global Student Impact Passport">
+        <meta property="og:site_name" content="Acterra">
+        <meta property="og:title" content="{{ config('app.name', 'Acterra') }} · Global Student Impact Passport">
         <meta
             property="og:description"
             content="Paspor dampak pelajar: misi terpandu, stempel instan atau terverifikasi mentor, papan tim lintas sekolah, dan Language & Culture Hub."
         >
         <meta name="twitter:card" content="summary">
-        <meta name="twitter:title" content="{{ config('app.name', 'ACTERRA') }} — Global Student Impact Passport">
+        <meta name="twitter:title" content="{{ config('app.name', 'Acterra') }} · Global Student Impact Passport">
         <meta
             name="twitter:description"
             content="Paspor dampak pelajar: misi terpandu, stempel terverifikasi, papan tim lintas sekolah, dan Language & Culture Hub."
         >
 
-        <title inertia>{{ config('app.name', 'ACTERRA') }}</title>
+        <title inertia>{{ config('app.name', 'Acterra') }}</title>
 
         <script nonce="{{ $cspNonce ?? '' }}">
             (function () {

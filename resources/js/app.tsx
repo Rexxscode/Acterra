@@ -4,7 +4,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 
-const appName = import.meta.env.VITE_APP_NAME || 'ACTERRA';
+const appName = import.meta.env.VITE_APP_NAME || 'Acterra';
 
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
     window.addEventListener('load', () => {
@@ -15,7 +15,7 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta
 const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx');
 
 createInertiaApp({
-    title: (title) => (title ? `${title} — ${appName}` : appName),
+    title: (title) => (title ? `${title} · ${appName}` : appName),
     resolve: async (name) => {
         const loader = pages[`./pages/${name}.tsx`];
         if (!loader) {

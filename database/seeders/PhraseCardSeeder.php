@@ -30,7 +30,7 @@ class PhraseCardSeeder extends Seeder
             [
                 'category' => 'ice_breaker',
                 'phrase_id' => 'Maaf kalau bahasa Inggrisku masih belajar ya, tolong koreksi kalau ada yang kurang jelas.',
-                'phrase_en' => 'I am still practicing my English—please let me know if anything is unclear!',
+                'phrase_en' => 'I am still practicing my English. Please let me know if anything is unclear!',
                 'pronunciation_hint' => 'ai em stil prak-ti-sing mai ing-glish · pliz let mi nou if e-ni-thing iz an-klir',
                 'context_id' => 'Mengurangi rasa gugup di awal panggilan atau chat lintas negara.',
                 'context_en' => 'Eases language anxiety at the start of an international call or chat.',
@@ -60,7 +60,7 @@ class PhraseCardSeeder extends Seeder
             [
                 'category' => 'ice_breaker',
                 'phrase_id' => 'Boleh panggil aku dengan nama panggilan ini saja ya.',
-                'phrase_en' => 'Feel free to call me by my nickname—it is easier to remember!',
+                'phrase_en' => 'Feel free to call me by my nickname. It is easier to remember!',
                 'pronunciation_hint' => 'fil fri tu kol mi bai mai nik-neim · its i-zi-er tu ri-mem-ber',
                 'context_id' => 'Memudahkan rekan lintas negara memanggil namamu dengan nyaman.',
                 'context_en' => 'Helps international peers pronounce and remember your name comfortably.',
@@ -101,8 +101,8 @@ class PhraseCardSeeder extends Seeder
             ],
             [
                 'category' => 'collaboration',
-                'phrase_id' => 'Aku agak mentok di bagian ini—boleh minta sudut pandangmu sebentar?',
-                'phrase_en' => 'I hit a small snag on this part—could I get your perspective for a minute?',
+                'phrase_id' => 'Aku agak mentok di bagian ini. Boleh minta sudut pandangmu sebentar?',
+                'phrase_en' => 'I hit a small snag on this part. Could I get your perspective for a minute?',
                 'pronunciation_hint' => 'ai hit e smol sneg on dhis part · kud ai get yur per-spek-tiv for e mi-nit',
                 'context_id' => 'Meminta bantuan rekan tim tanpa terdengar membebani.',
                 'context_en' => 'Asking a teammate for help constructively without sounding demanding.',
@@ -134,7 +134,7 @@ class PhraseCardSeeder extends Seeder
             [
                 'category' => 'polite_feedback',
                 'phrase_id' => 'Aku mengerti maksudmu, tapi dari sisi pengguna HP sepertinya tombol ini agak kecil.',
-                'phrase_en' => 'I see where you are coming from—though on mobile screens this button might feel a bit small.',
+                'phrase_en' => 'I see where you are coming from, though on mobile screens this button might feel a bit small.',
                 'pronunciation_hint' => 'ai si wer yur ka-ming from · dhou on mou-bail skrinz dhis ba-ten mait fil smol',
                 'context_id' => 'Menyampaikan perbedaan pendapat berbasis sudut pandang pengguna.',
                 'context_en' => 'Disagreeing constructively by anchoring feedback in the user experience.',
@@ -143,8 +143,8 @@ class PhraseCardSeeder extends Seeder
             ],
             [
                 'category' => 'polite_feedback',
-                'phrase_id' => 'Maaf, minggu ini jadwalku penuh karena ujian—bolehkah aku bantu di bagian yang lebih ringan?',
-                'phrase_en' => 'Sorry, my schedule is packed with exams this week—could I take a lighter piece instead?',
+                'phrase_id' => 'Maaf, minggu ini jadwalku penuh karena ujian. Bolehkah aku bantu di bagian yang lebih ringan?',
+                'phrase_en' => 'Sorry, my schedule is packed with exams this week. Could I take a lighter piece instead?',
                 'pronunciation_hint' => 'so-ri mai ske-jul iz pekt with ig-zemz · kud ai teik e lai-ter pis in-sted',
                 'context_id' => 'Menolak beban tugas berlebih secara jujur dan sopan sambil memberi alternatif.',
                 'context_en' => 'Declining an overload honestly and politely while offering an alternative.',
@@ -170,7 +170,7 @@ class PhraseCardSeeder extends Seeder
                 'pronunciation_hint' => 'thengk yu so mach for yur hard werk tu-dei',
                 'context_id' => 'Mengapresiasi kontribusi rekan tim setelah menyelesaikan satu tahap misi.',
                 'context_en' => 'Appreciating a teammate after completing a mission milestone.',
-                'culture_tip_id' => 'Di Jepang ada ungkapan khusus "otsukaresama" untuk menghargai usaha bersama—mengucapkan apresiasi di akhir sesi memberi rasa kebersamaan yang serupa.',
+                'culture_tip_id' => 'Di Jepang ada ungkapan khusus "otsukaresama" untuk menghargai usaha bersama. Mengucapkan apresiasi di akhir sesi memberi rasa kebersamaan yang serupa.',
                 'culture_tip_en' => 'Recognizing effort explicitly keeps volunteer student teams motivated without relying on points alone.',
             ],
             [
@@ -180,7 +180,7 @@ class PhraseCardSeeder extends Seeder
                 'pronunciation_hint' => 'kud yu ri-pit dhet e li-tel slou-er · ai wont tu meik syur ai got it rait',
                 'context_id' => 'Saat suara panggilan putus-putus atau aksen lawan bicara terdengar cepat.',
                 'context_en' => 'When a call lags or an unfamiliar accent feels fast.',
-                'culture_tip_id' => 'Meminta pengulangan bukan hal memalukan—penutur asli pun sering meminta lawan bicara mengulang saat koneksi kurang stabil.',
+                'culture_tip_id' => 'Meminta pengulangan bukan hal memalukan. Penutur asli pun sering meminta lawan bicara mengulang saat koneksi kurang stabil.',
                 'culture_tip_en' => 'Asking someone to slow down is completely normal in global English communication.',
             ],
             [

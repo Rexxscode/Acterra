@@ -73,6 +73,6 @@ export function playPaperTearSound(): void {
         source.start(now);
         source.stop(now + duration + 0.02);
     } catch {
-        // Audio is an enhancement — never block navigation if it fails.
+        // Audio is an enhancement; never block navigation if it fails.
     }
 }

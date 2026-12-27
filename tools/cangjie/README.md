@@ -1,4 +1,4 @@
-# cangjie-skill — bench proyek ACTERRA
+# cangjie-skill · bench proyek Acterra
 
 Skill `cangjie-skill` v2.5.0 dipakai untuk mengubah dokumen proyek (PRD, brand guide,
 transkrip, artikel) menjadi skill yang bisa dipanggil agent. Instalasi global sudah
@@ -41,9 +41,9 @@ persiapan skill.
 
 ## Alur kerja untuk sumber baru
 
-1. **Siapkan sumber** — taruh teks UTF-8 di `docs/` atau `books/<slug>/sources/`.
+1. **Siapkan sumber**: taruh teks UTF-8 di `docs/` atau `books/<slug>/sources/`.
    Untuk video/podcast, siapkan transkrip teks dulu; cangjie bekerja dari teks.
-2. **Jalankan pipeline RIA-TV++** (stage 0–5) sesuai `SKILL.md` skill ke
+2. **Jalankan pipeline RIA-TV++** (stage 0-5) sesuai `SKILL.md` skill ke
    `books/<slug>/`. Wajib baca `methodology/` + `extractors/` + `templates/` dari
    `~/.config/opencode/skill-sources/cangjie-skill/`.
 3. **Kompilasi bundle**:

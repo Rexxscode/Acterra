@@ -128,7 +128,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
 
     return (
         <AppLayout>
-            <Head title={`${explorer.name} — ${t.passportPublic.title}`} />
+            <Head title={`${explorer.name} · ${t.passportPublic.title}`} />
 
             <div ref={pageRef} className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
                 <header data-reveal="up" className="max-w-3xl">
@@ -154,7 +154,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
                             <span className="font-display text-xs font-medium text-flap-text">
                                 {t.passport.passportHeader}
                             </span>
-                            <BrandSymbol className="h-5 w-5 text-accent-amber" title="ACTERRA" />
+                            <BrandSymbol className="h-5 w-5 text-accent-amber" title="Acterra" />
                         </div>
 
                         <div className="p-6">
@@ -171,7 +171,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
                                         {explorer.name}
                                     </h2>
                                     <p className="truncate text-sm text-ink-muted">
-                                        {explorer.school_name || '—'} ·{' '}
+                                        {explorer.school_name || '-'} ·{' '}
                                         {countryLabel(explorer.country_code, t.common.countryNames)}
                                     </p>
                                     <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-accent-amber px-2.5 py-0.5 text-xs font-medium text-brand-navy-solid">
@@ -223,7 +223,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
                                             </Link>
                                         ) : (
                                             <span className="inline-flex min-h-9 items-center text-xs text-ink-muted">
-                                                —
+                                                -
                                             </span>
                                         )}
                                     </dd>

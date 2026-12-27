@@ -262,7 +262,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 sm:gap-x-4 sm:px-6">
                     <Link
                         href="/"
-                        aria-label="ACTERRA — Make Actions Matter"
+                        aria-label="Acterra · Make Actions Matter"
                         className="flex min-h-11 shrink-0 items-center rounded-md text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                     >
                         <BrandLockup className="h-7 w-auto sm:h-8" />
@@ -564,7 +564,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                         <BrandIcon className="h-8 w-8" />
                         <div>
                             <p className="font-display text-sm font-semibold text-brand-navy">
-                                ACTERRA — Make Actions Matter
+                                Acterra · Make Actions Matter
                             </p>
                             <p className="text-xs text-ink-muted">{t.common.footerSubtitle}</p>
                         </div>

@@ -222,8 +222,8 @@ class MissionSeeder extends Seeder
                 'stamp_code' => 'SPARK-PLAN',
                 'title_id' => 'Rencana Aksi Kecil di Lingkungan Sekolah',
                 'title_en' => 'Campus Micro-Action Plan',
-                'summary_id' => 'Rancang satu aksi perbaikan kecil yang bisa dikerjakan bersama 2–3 teman dalam waktu kurang dari satu minggu.',
-                'summary_en' => 'Design a small campus improvement action that 2–3 classmates can complete in under a week.',
+                'summary_id' => 'Rancang satu aksi perbaikan kecil yang bisa dikerjakan bersama 2-3 teman dalam waktu kurang dari satu minggu.',
+                'summary_en' => 'Design a small campus improvement action that 2-3 classmates can complete in under a week.',
                 'objective_id' => 'Melatih inisiatif kepemimpinan mulai dari langkah kecil yang terukur, bukan sekadar wacana besar.',
                 'objective_en' => 'Practice leadership initiative through concrete, measurable micro-actions rather than abstract plans.',
                 'evidence_prompt_id' => 'Tuliskan tujuan aksi kecilmu, siapa saja yang terlibat, dan indikator keberhasilannya.',
@@ -231,7 +231,7 @@ class MissionSeeder extends Seeder
                 'is_featured' => false,
                 'steps' => [
                     ['Pilih satu hal kecil di kelas/sekolah yang bisa diperbaiki minggu ini.', 'Choose one small thing in your classroom or school that can improve this week.'],
-                    ['Tentukan pembagian peran sederhana untuk 2–3 orang agar semua berkontribusi adil.', 'Define clear roles for 2–3 students so everyone contributes meaningfully.'],
+                    ['Tentukan pembagian peran sederhana untuk 2-3 orang agar semua berkontribusi adil.', 'Define clear roles for 2-3 students so everyone contributes meaningfully.'],
                     ['Tetapkan 1 indikator bukti bahwa aksi tersebut selesai.', 'Set 1 observable outcome that proves the action is complete.'],
                 ],
             ],
@@ -303,7 +303,7 @@ class MissionSeeder extends Seeder
                 'evidence_prompt_en' => 'Explain each teammate’s role, project results, and attach the publication or documentation link.',
                 'is_featured' => false,
                 'steps' => [
-                    ['Bergabung atau bentuk tim lintas sekolah pada halaman Papan Tim ACTERRA.', 'Join or create a cross-school squad on the ACTERRA Teams board.'],
+                    ['Bergabung atau bentuk tim lintas sekolah pada halaman Papan Tim Acterra.', 'Join or create a cross-school squad on the Acterra Teams board.'],
                     ['Sepakati masalah yang ingin dipecahkan serta peran tiap anggota tim.', 'Agree on the target problem and assign transparent roles to every member.'],
                     ['Hasilkan satu luaran nyata (kampanye edukasi, workshop mini, atau alat bantu digital).', 'Produce one concrete output (educational campaign, mini workshop, or digital helper).'],
                     ['Kirim laporan dampak bersama bukti untuk ditinjau mentor guna meraih Verified Gold Stamp.', 'Submit the joint impact report and proof for mentor review to earn the Verified Gold Stamp.'],

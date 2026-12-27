@@ -84,7 +84,7 @@ class HandleInertiaRequests extends Middleware
                     'key' => 'admin',
                     'label' => 'Bu Sari Wijaya',
                     'role' => 'admin',
-                    'school_name' => 'ACTERRA Coordinator',
+                    'school_name' => 'Acterra Coordinator',
                     'country_code' => 'ID',
                 ],
             ] : [],
