@@ -1,5 +1,5 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Award, CheckCircle2, ShieldCheck, Users } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ArrowRight, Award, Check, CheckCircle2, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { BrandSymbol } from '@/components/brand/Logo';
 import { InkStamp } from '@/components/passport/InkStamp';
@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import type { MissionCategory, PassportStamp, SharedProps } from '@/types/models';
 
 interface PublicExplorer {
+    id: number;
     name: string;
     school_name: string;
     city: string;
@@ -38,8 +39,25 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
     const { auth } = usePage<SharedProps>().props;
     const { t, locale, pick } = useT();
     const [activeCategory, setActiveCategory] = useState<'all' | MissionCategory>('all');
+    const [friendBusy, setFriendBusy] = useState(false);
+    const [friendRequested, setFriendRequested] = useState(false);
     const pageRef = useRef<HTMLDivElement>(null);
     const firstStampRender = useRef(true);
+    const canAddFriend = Boolean(auth.user) && auth.user?.id !== explorer.id;
+
+    const sendFriendRequest = () => {
+        setFriendBusy(true);
+        router.post(
+            '/friends',
+            { user_id: explorer.id },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => setFriendRequested(true),
+                onFinish: () => setFriendBusy(false),
+            },
+        );
+    };
 
     useGSAP(
         () => {
@@ -245,6 +263,28 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
                                     {t.passportPublic.standardCount}
                                 </span>
                             </div>
+
+                            {canAddFriend && (
+                                <div className="mt-4">
+                                    <Button
+                                        type="button"
+                                        variant={friendRequested ? 'outline' : 'primary'}
+                                        size="sm"
+                                        disabled={friendBusy || friendRequested}
+                                        onClick={sendFriendRequest}
+                                        className="w-full"
+                                    >
+                                        {friendRequested ? (
+                                            <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                        ) : (
+                                            <UserPlus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                        )}
+                                        {friendRequested
+                                            ? t.friends.relationshipPendingOut
+                                            : t.friends.addFriend}
+                                    </Button>
+                                </div>
+                            )}
 
                             {/* Pillar Progress Bars */}
                             <div className="mt-6 border-t border-border-hairline pt-5">

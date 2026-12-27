@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    Bell,
     BookOpenCheck,
     Compass,
     Home,
@@ -10,6 +11,7 @@ import {
     ShieldCheck,
     Sun,
     User,
+    UserPlus,
     Users,
     Wifi,
     WifiOff,
@@ -42,7 +44,8 @@ export function AppLayout({ children }: AppLayoutProps) {
     const { url, props } = usePage<SharedProps>();
     const pathname = url.split('?')[0];
     const isAuthFlightRoute = pathname === '/login' || pathname === '/register';
-    const { auth, flash } = props;
+    const { auth, flash, notifications } = props;
+    const unreadCount = notifications?.unread_count ?? 0;
     const { t, locale } = useT();
     const isOnline = useOnlineStatus();
     const { theme, setTheme } = useTheme();
@@ -389,6 +392,23 @@ export function AppLayout({ children }: AppLayoutProps) {
 
                         {auth.user ? (
                             <div ref={accountMenuRef} className="relative flex items-center gap-1">
+                                <Link
+                                    href="/notifications"
+                                    aria-label={
+                                        unreadCount > 0
+                                            ? t.notifications.unreadBadgeLabel.replace('{count}', String(unreadCount))
+                                            : t.nav.notifications
+                                    }
+                                    title={t.nav.notifications}
+                                    className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-hairline bg-surface-card text-brand-navy transition-colors duration-150 hover:bg-secondary lg:min-h-9 lg:min-w-9"
+                                >
+                                    <Bell className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                    {unreadCount > 0 && (
+                                        <span className="absolute -top-1 -right-1 inline-flex min-h-4 min-w-4 items-center justify-center rounded-full bg-accent-amber px-1 font-mono text-[10px] font-semibold text-brand-navy-solid tabular-nums">
+                                            {unreadCount > 9 ? '9+' : unreadCount}
+                                        </span>
+                                    )}
+                                </Link>
                                 <button
                                     type="button"
                                     aria-expanded={accountMenuOpen}
@@ -442,6 +462,27 @@ export function AppLayout({ children }: AppLayoutProps) {
                                             >
                                                 <BookOpenCheck className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                                 {t.nav.passport}
+                                            </Link>
+                                            <Link
+                                                href="/friends"
+                                                onClick={() => setAccountMenuOpen(false)}
+                                                className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-brand-navy transition-colors hover:bg-secondary"
+                                            >
+                                                <UserPlus className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                                                {t.nav.friends}
+                                            </Link>
+                                            <Link
+                                                href="/notifications"
+                                                onClick={() => setAccountMenuOpen(false)}
+                                                className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-brand-navy transition-colors hover:bg-secondary"
+                                            >
+                                                <Bell className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                                                {t.nav.notifications}
+                                                {unreadCount > 0 && (
+                                                    <span className="ml-auto rounded-full bg-accent-amber px-1.5 font-mono text-[10px] font-semibold text-brand-navy-solid tabular-nums">
+                                                        {unreadCount > 9 ? '9+' : unreadCount}
+                                                    </span>
+                                                )}
                                             </Link>
                                             <Link
                                                 href="/profile"

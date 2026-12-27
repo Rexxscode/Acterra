@@ -118,6 +118,9 @@ export interface PhraseCard {
     culture_tip_id: string;
     culture_tip_en: string;
     is_mastered?: boolean;
+    user_id?: number | null;
+    is_own?: boolean;
+    source?: 'curated' | 'community';
 }
 
 export interface TeamMemberSummary {
@@ -157,6 +160,7 @@ export interface Team {
     name: string;
     slug: string;
     leader_id: number;
+    leader_name?: string | null;
     logo_url: string | null;
     description_id: string;
     description_en: string;
@@ -168,6 +172,10 @@ export interface Team {
     category_breakdown: Record<MissionCategory, number>;
     school_distribution: TeamSchoolDistribution[];
     country_distribution: TeamCountryDistribution[];
+    share_url?: string;
+    invite_code?: string | null;
+    invite_url?: string;
+    activity_feed?: TeamActivityEntry[];
     members?: TeamMemberSummary[];
     appreciations?: TeamAppreciation[];
     appreciated_recipient_ids?: number[];
@@ -182,6 +190,41 @@ export interface TeamAppreciation {
     recipient_id: number;
     recipient_name: string | null;
     message: string;
+    created_at: string | null;
+}
+
+export interface TeamActivityEntry {
+    id: string;
+    type: string;
+    actor_name: string | null;
+    target_name: string | null;
+    meta: Record<string, unknown>;
+    created_at: string | null;
+}
+
+export type FriendshipState = 'none' | 'pending_in' | 'pending_out' | 'friends';
+
+export interface FriendPerson {
+    id: number;
+    name: string;
+    school_name: string;
+    city: string;
+    country_code: string;
+    explorer_code: string;
+    avatar_url: string | null;
+    team_name: string | null;
+    team_slug: string | null;
+    total_points: number;
+    passport_is_public?: boolean;
+    relationship?: FriendshipState;
+    friendship_id?: number | null;
+}
+
+export interface AppNotification {
+    id: string;
+    type: string;
+    data: Record<string, unknown>;
+    read_at: string | null;
     created_at: string | null;
 }
 
@@ -207,6 +250,9 @@ export interface SharedProps {
         user: UserSummary | null;
     };
     locale: Locale;
+    notifications?: {
+        unread_count: number;
+    };
     flash: {
         success?: string | null;
         error?: string | null;
