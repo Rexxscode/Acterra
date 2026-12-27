@@ -9,6 +9,7 @@ use App\Models\PassportStamp;
 use App\Models\Submission;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\NotificationService;
 use App\Support\RetriesOnUniqueViolation;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -185,6 +186,18 @@ class CompleteOrSubmitMissionAction
                                 'stamp' => $mission->stamp_code,
                                 'points' => $mission->points,
                             ],
+                        ]);
+
+                        app(NotificationService::class)->notifyFriends($lockedUser, 'friend_stamp', [
+                            'kind' => 'friend_stamp',
+                            'actor_id' => $lockedUser->id,
+                            'actor_name' => $lockedUser->name,
+                            'mission_title_id' => $mission->title_id,
+                            'mission_title_en' => $mission->title_en,
+                            'mission_slug' => $mission->slug,
+                            'stamp_code' => $mission->stamp_code,
+                            'verification_badge' => 'standard',
+                            'url' => "/p/{$lockedUser->explorer_code}",
                         ]);
                     }
 

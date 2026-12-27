@@ -74,6 +74,21 @@ class User extends Authenticatable
         return $this->hasMany(ActivityLog::class, 'actor_id');
     }
 
+    public function phraseCards(): HasMany
+    {
+        return $this->hasMany(PhraseCard::class);
+    }
+
+    public function sentFriendships(): HasMany
+    {
+        return $this->hasMany(Friendship::class, 'requester_id');
+    }
+
+    public function receivedFriendships(): HasMany
+    {
+        return $this->hasMany(Friendship::class, 'addressee_id');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

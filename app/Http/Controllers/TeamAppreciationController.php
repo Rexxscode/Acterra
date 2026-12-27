@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Team;
 use App\Models\TeamAppreciation;
+use App\Services\NotificationService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class TeamAppreciationController extends Controller
@@ -78,6 +80,16 @@ class TeamAppreciationController extends Controller
                 'recipient' => $recipient->name,
                 'team' => $team->name,
             ],
+        ]);
+
+        app(NotificationService::class)->notify($recipient, 'appreciation_received', [
+            'kind' => 'appreciation_received',
+            'actor_id' => $sender->id,
+            'actor_name' => $sender->name,
+            'team_name' => $team->name,
+            'team_slug' => $team->slug,
+            'message' => Str::limit(trim($validated['message']), 120),
+            'url' => "/teams/{$team->slug}",
         ]);
 
         return back()->with(

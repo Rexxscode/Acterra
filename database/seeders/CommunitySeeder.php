@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\JoinOrCreateTeamAction;
 use App\Models\ActivityLog;
 use App\Models\Mission;
 use App\Models\Participation;
@@ -69,7 +70,13 @@ class CommunitySeeder extends Seeder
 
         $teams = [];
         foreach ($teamSpecs as $spec) {
-            $teams[$spec['slug']] = Team::updateOrCreate(['slug' => $spec['slug']], $spec);
+            $team = Team::firstOrNew(['slug' => $spec['slug']]);
+            $team->fill($spec);
+            if (! $team->invite_code) {
+                $team->invite_code = JoinOrCreateTeamAction::generateInviteCode();
+            }
+            $team->save();
+            $teams[$spec['slug']] = $team;
         }
 
         // 2. Create 3 Demo Accounts (matches PRD & Quick Demo Switcher)

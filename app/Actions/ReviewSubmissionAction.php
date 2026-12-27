@@ -8,6 +8,7 @@ use App\Models\PassportStamp;
 use App\Models\Submission;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\NotificationService;
 use App\Support\RetriesOnUniqueViolation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -77,6 +78,18 @@ class ReviewSubmissionAction
                     if ($stamp->wasRecentlyCreated) {
                         $lockedExplorer->increment('total_points', $mission->points);
                         $lockedTeam?->increment('total_points', $mission->points);
+
+                        app(NotificationService::class)->notifyFriends($lockedExplorer, 'friend_stamp', [
+                            'kind' => 'friend_stamp',
+                            'actor_id' => $lockedExplorer->id,
+                            'actor_name' => $lockedExplorer->name,
+                            'mission_title_id' => $mission->title_id,
+                            'mission_title_en' => $mission->title_en,
+                            'mission_slug' => $mission->slug,
+                            'stamp_code' => $mission->stamp_code,
+                            'verification_badge' => 'verified_gold',
+                            'url' => "/p/{$lockedExplorer->explorer_code}",
+                        ]);
                     }
 
                     ActivityLog::create([

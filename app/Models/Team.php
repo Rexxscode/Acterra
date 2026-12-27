@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
     'name',
     'slug',
     'logo_path',
+    'invite_code',
     'description_id',
     'description_en',
     'leader_id',
