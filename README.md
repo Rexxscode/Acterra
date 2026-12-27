@@ -20,7 +20,7 @@ Student actions often stay buried in group chats, where schools or scholarship r
 - **Public Verified Passport via QR**: explorers can opt in from Profile to publish a read-only passport at `/p/{explorerCode}`. The Summary Card QR encodes this URL; private or unknown codes return 404. The public view exposes only school identity, tier, points, stamps, category progress, and team name; never email, role, locale, interests, timeline, or submissions.
 - **Pillar Balance Map + Next Mission**: `/passport` visualizes stamp spread across the three pillars and recommends the easiest unearned published mission from the least-balanced pillar, with a fallback to the next pillar when one is complete.
 - **Team Collaboration Profile**: `/teams/{slug}` combines school and country distribution, pillar composition, and an appreciation highlight (total co-signs, top appreciated member, latest message) above the full member contribution list.
-- **Tentang YEN**: the Home `#tentang` section explains both Acterra and the Young Explorers Network community context in Indonesian and English; `/about` redirects there.
+- **Tentang Acterra**: the Home `#tentang` section explains Acterra's five product principles and transparent scoring and stamp rules in Indonesian and English; `/about` redirects there.
 
 ## Tech Stack
 

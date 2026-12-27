@@ -92,7 +92,7 @@ flowchart LR
 
 | Page | Route | Access | What it contains |
 |---|---|---|---|
-| Home | `GET /` | Public / auth-aware | Hero scene, split-flap telemetry board, three pillar directory, featured mission ticket cards, daily phrase and culture tip, five-step journey, and the `#tentang` section with **Tentang Acterra** and **Tentang YEN**. |
+| Home | `GET /` | Public / auth-aware | Hero scene, split-flap telemetry board, three pillar directory, featured mission ticket cards, daily phrase and culture tip, five-step journey, and the `#tentang` section with **Tentang Acterra**, five product principles, and scoring rules. |
 | About redirect | `GET /about` | Public | Redirects to `/#tentang`. |
 | Mission catalog | `GET /missions` | Public | 12 bilingual missions; debounced search; filters for pillar, difficulty, max duration, and verification mode stored in the query string; onboarding recommendation banner. |
 | Mission detail | `GET /missions/{slug}` | Public view / auth actions | Objective, guided steps, local draft and pending-step sync, reflection/evidence form, participation status, mentor feedback. |
