@@ -44,19 +44,18 @@ export default function Register() {
     );
 
     const perksPanel = (
-        <div className="rounded-3xl border border-border-hairline bg-surface-card/70 p-5 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.28)] sm:p-6">
-            <h2 className="font-display text-base font-semibold tracking-[-0.01em] text-brand-navy">
+        <div className="rounded-2xl border border-border-hairline bg-surface-card p-5 sm:p-6">
+            <h2 className="font-display text-base font-medium text-brand-navy">
                 {t.auth.registerPerksTitle}
             </h2>
             <ul className="mt-3 space-y-2.5">
                 {[t.auth.registerPerk1, t.auth.registerPerk2, t.auth.registerPerk3].map((perk) => (
                     <li key={perk} className="flex items-start gap-2.5 text-sm leading-6 text-ink-body">
-                        <span
+                        <Check
+                            className="mt-1 h-4 w-4 shrink-0 text-ink-muted"
+                            strokeWidth={1.5}
                             aria-hidden="true"
-                            className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-blue/10 text-brand-blue"
-                        >
-                            <Check className="h-3 w-3" strokeWidth={2.2} />
-                        </span>
+                        />
                         <span>{perk}</span>
                     </li>
                 ))}
@@ -70,7 +69,7 @@ export default function Register() {
 
             <AuthShell hero={hero} aside={perksPanel}>
                 <div className="text-center">
-                    <h2 className="font-display text-[1.65rem] leading-tight font-semibold tracking-[-0.025em] text-brand-navy">
+                    <h2 className="font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-brand-navy">
                         {t.auth.registerFormTitle}
                     </h2>
                     <p className="mt-1.5 text-sm leading-6 text-ink-muted">{t.auth.registerFormSubtitle}</p>
@@ -78,7 +77,7 @@ export default function Register() {
 
                 <form onSubmit={handleSubmit} className="mt-5 space-y-5">
                     <fieldset>
-                        <legend className="px-0 text-[13px] font-semibold text-brand-navy/70">
+                        <legend className="px-0 text-[13px] font-medium text-ink-muted">
                             {t.auth.registerIdentity}
                         </legend>
                         <div className="mt-3 space-y-4">
@@ -184,7 +183,7 @@ export default function Register() {
                                         </select>
                                         <ChevronDown
                                             className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-ink-muted"
-                                            strokeWidth={1.6}
+                                            strokeWidth={1.5}
                                             aria-hidden="true"
                                         />
                                     </div>
@@ -194,7 +193,7 @@ export default function Register() {
                     </fieldset>
 
                     <fieldset>
-                        <legend className="px-0 text-[13px] font-semibold text-brand-navy/70">
+                        <legend className="px-0 text-[13px] font-medium text-ink-muted">
                             {t.auth.registerSecurity}
                         </legend>
                         <AuthFieldGrid className="mt-3">
@@ -253,7 +252,7 @@ export default function Register() {
                             type="submit"
                             variant="primary"
                             size="lg"
-                            className="h-12 w-full rounded-xl text-[15px] font-semibold"
+                            className="h-12 w-full rounded-lg text-[15px] font-medium"
                             disabled={processing || showMismatch}
                         >
                             {processing ? t.common.loading : t.auth.submitRegister}
@@ -266,7 +265,7 @@ export default function Register() {
                     <Link
                         href="/login"
                         onClick={(event) => startAuthFlight('/login', 'to-login', event)}
-                        className="font-semibold text-brand-blue underline-offset-4 transition-colors hover:text-brand-blue-hover hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                        className="font-medium text-brand-blue underline-offset-4 transition-colors hover:text-brand-blue-hover hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                     >
                         {t.nav.login}
                     </Link>

@@ -2,11 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Actions\JoinOrCreateTeamAction;
 use App\Models\ActivityLog;
 use App\Models\Mission;
 use App\Models\Participation;
 use App\Models\PassportStamp;
 use App\Models\PhraseCard;
+use App\Models\PhraseCardLike;
 use App\Models\Submission;
 use App\Models\Team;
 use App\Models\User;
@@ -69,7 +71,13 @@ class CommunitySeeder extends Seeder
 
         $teams = [];
         foreach ($teamSpecs as $spec) {
-            $teams[$spec['slug']] = Team::updateOrCreate(['slug' => $spec['slug']], $spec);
+            $team = Team::firstOrNew(['slug' => $spec['slug']]);
+            $team->fill($spec);
+            if (! $team->invite_code) {
+                $team->invite_code = JoinOrCreateTeamAction::generateInviteCode();
+            }
+            $team->save();
+            $teams[$spec['slug']] = $team;
         }
 
         // 2. Create 3 Demo Accounts (matches PRD & Quick Demo Switcher)
@@ -294,8 +302,110 @@ class CommunitySeeder extends Seeder
             'https://figma.com/file/demo-acterra-lab-scheduler'
         );
 
-        // 6. Seed Phrase Mastery for Raka & Aiko
-        $firstCards = PhraseCard::take(5)->get();
+        // 6. Seed Community Phrase Cards written by demo explorers
+        $communityCards = [
+            [
+                $raka,
+                'collaboration',
+                'Aku bisa ambil bagian riset lapangan, nanti hasilnya kita bagi ke semua anggota.',
+                'I can take the field research part, then we share the findings with every member.',
+                'a-ku bi-sa am-bil ba-gi-an ri-set la-pang-an · nan-ti ha-sil-nya ki-ta ba-gi ke se-mu-a ang-go-ta',
+                'Dipakai saat membagi tugas proyek agar setiap orang tahu kontribusi dan alur informasinya.',
+                'Used when splitting project tasks so everyone knows their contribution and how information flows.',
+                'Di tim lintas sekolah, menyebut pembagian tugas secara terbuka mencegah ada anggota yang merasa tertinggal.',
+                'In cross-school teams, naming task ownership openly keeps anyone from feeling left out.',
+            ],
+            [
+                $aiko,
+                'polite_feedback',
+                'Idemu menarik! Boleh aku tambahkan satu contoh supaya lebih mudah dipahami?',
+                'That is a great idea! May I add one example to make it easier to understand?',
+                'i-de-mu me-na-rik · bo-leh a-ku tam-bah-kan sa-tu con-toh su-pa-ya le-bih mu-dah di-pa-ham-i',
+                'Dipakai saat ingin memberi masukan tambahan tanpa terkesan mengkritik ide rekan.',
+                'Used when adding feedback without sounding like you are criticizing a teammate’s idea.',
+                'Di Jepang, mengajukan pertanyaan sebelum memberi saran membuat percakapan terasa lebih sopan dan kolaboratif.',
+                'In Japan, asking permission before suggesting a change makes the conversation feel more respectful and collaborative.',
+            ],
+            [
+                $seededUsers['nadia@acterra.demo'],
+                'daily',
+                'Maaf, aku terlambat masuk ruang diskusi karena kelas baru selesai.',
+                'Sorry I joined the discussion late, my class just finished.',
+                'ma-af · a-ku ter-lam-bat ma-suk ru-ang dis-ku-si ka-re-na ke-las ba-ru se-le-sai',
+                'Dipakai saat bergabung terlambat ke sesi diskusi daring atau tatap muka.',
+                'Used when joining an online or in-person discussion session late.',
+                'Menjelaskan alasan singkat lalu langsung menyimak ulang poin yang terlewat dihargai di banyak budaya kerja.',
+                'Giving a brief reason and then catching up on missed points is appreciated in many work cultures.',
+            ],
+            [
+                $seededUsers['liam@acterra.demo'],
+                'ice_breaker',
+                'Hai, aku Liam dari Melbourne. Aku suka desain aplikasi dan main sepak bola.',
+                'Hi, I am Liam from Melbourne. I enjoy app design and playing football.',
+                'hai · a-ku li-am da-ri mel-born · a-ku su-ka de-sain ap-li-ka-si dan ma-in se-pak bo-la',
+                'Dipakai saat memperkenalkan diri di awal proyek kolaborasi lintas negara.',
+                'Used when introducing yourself at the start of a cross-country collaboration.',
+                'Di Australia, menyebut minat pribadi membantu mencairkan suasana sebelum membahas pekerjaan.',
+                'In Australia, sharing personal interests helps break the ice before getting into the task.',
+            ],
+            [
+                $seededUsers['salma@acterra.demo'],
+                'collaboration',
+                'Kita cek dulu perbedaan zona waktu sebelum menentukan jam rapat mingguan.',
+                'Let us check the time zone difference first before setting our weekly meeting time.',
+                'ki-ta cek du-lu per-be-da-an zo-na wak-tu se-be-lum me-nen-tu-kan jam ra-pat ming-gu-an',
+                'Dipakai saat tim beranggotakan pelajar dari beberapa negara perlu menjadwalkan pertemuan rutin.',
+                'Used when a team with members from several countries needs to schedule a regular meeting.',
+                'Menyebut jam dalam zona waktu masing-masing anggota menghindari kesalahpahaman jadwal.',
+                'Listing times in each member’s local zone prevents scheduling mix-ups.',
+            ],
+            [
+                $seededUsers['daniel@acterra.demo'],
+                'polite_feedback',
+                'Menurutku presentasi kita sudah kuat, mungkin bagian kesimpulan bisa lebih singkat.',
+                'I think our presentation is already strong; maybe the conclusion could be a bit shorter.',
+                'me-nu-rut-ku pre-sen-ta-si ki-ta su-dah ku-at · mung-kin ba-gi-an ke-sim-pu-lan bi-sa le-bih sing-kat',
+                'Dipakai saat memberi saran perbaikan presentasi kepada tim.',
+                'Used when suggesting an improvement to a team presentation.',
+                'Awali dengan pujian lalu ajukan saran sebagai kemungkinan, bukan perintah.',
+                'Lead with praise, then offer the suggestion as a possibility rather than an order.',
+            ],
+        ];
+
+        foreach ($communityCards as [
+            $author,
+            $category,
+            $phraseId,
+            $phraseEn,
+            $pronunciationHint,
+            $contextId,
+            $contextEn,
+            $cultureTipId,
+            $cultureTipEn,
+        ]) {
+            PhraseCard::updateOrCreate(
+                [
+                    'user_id' => $author->id,
+                    'source' => PhraseCard::SOURCE_COMMUNITY,
+                    'phrase_id' => $phraseId,
+                ],
+                [
+                    'category' => $category,
+                    'phrase_en' => $phraseEn,
+                    'pronunciation_hint' => $pronunciationHint,
+                    'context_id' => $contextId,
+                    'context_en' => $contextEn,
+                    'culture_tip_id' => $cultureTipId,
+                    'culture_tip_en' => $cultureTipEn,
+                ]
+            );
+        }
+
+        // 7. Seed Phrase Mastery for Raka & Aiko
+        $firstCards = PhraseCard::where('source', PhraseCard::SOURCE_CURATED)
+            ->orderBy('id')
+            ->take(5)
+            ->get();
         foreach ($firstCards as $card) {
             UserPhraseProgress::updateOrCreate(
                 ['user_id' => $raka->id, 'phrase_card_id' => $card->id],
@@ -307,7 +417,49 @@ class CommunitySeeder extends Seeder
             );
         }
 
-        // 7. Seed Initial Activity Logs
+        // 8. Seed Phrase Likes (curated and community cards)
+        $likePool = [
+            $raka,
+            $aiko,
+            $seededUsers['liam@acterra.demo'],
+            $seededUsers['salma@acterra.demo'],
+            $seededUsers['daniel@acterra.demo'],
+            $seededUsers['nadia@acterra.demo'],
+        ];
+
+        $curatedForLikes = PhraseCard::where('source', PhraseCard::SOURCE_CURATED)
+            ->orderBy('id')
+            ->take(6)
+            ->get();
+        foreach ($curatedForLikes as $index => $card) {
+            $likerCount = min(count($likePool), ($index % 4) + 2);
+            foreach (array_slice($likePool, 0, $likerCount) as $liker) {
+                PhraseCardLike::firstOrCreate([
+                    'user_id' => $liker->id,
+                    'phrase_card_id' => $card->id,
+                ]);
+            }
+        }
+
+        $communityForLikes = PhraseCard::where('source', PhraseCard::SOURCE_COMMUNITY)
+            ->whereNotNull('user_id')
+            ->orderBy('id')
+            ->get();
+        foreach ($communityForLikes as $card) {
+            foreach ($likePool as $index => $liker) {
+                if ((int) $liker->id === (int) $card->user_id) {
+                    continue;
+                }
+                if (($index + $card->id) % 2 === 0) {
+                    PhraseCardLike::firstOrCreate([
+                        'user_id' => $liker->id,
+                        'phrase_card_id' => $card->id,
+                    ]);
+                }
+            }
+        }
+
+        // 9. Seed Initial Activity Logs
         if (ActivityLog::count() === 0) {
             ActivityLog::create([
                 'actor_id' => $buSari->id,

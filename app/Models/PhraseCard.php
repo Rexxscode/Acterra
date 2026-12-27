@@ -4,9 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
+    'user_id',
+    'source',
     'category',
     'phrase_id',
     'phrase_en',
@@ -18,8 +21,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class PhraseCard extends Model
 {
+    public const SOURCE_CURATED = 'curated';
+
+    public const SOURCE_COMMUNITY = 'community';
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function progress(): HasMany
     {
         return $this->hasMany(UserPhraseProgress::class);
+    }
+
+    public function likes(): HasMany
+    {
+        return $this->hasMany(PhraseCardLike::class);
     }
 }

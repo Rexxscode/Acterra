@@ -74,6 +74,22 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('team-logo', function (Request $request): Limit {
             return Limit::perMinute(20)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
         });
+
+        RateLimiter::for('team-write', function (Request $request): Limit {
+            return Limit::perMinute(20)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
+
+        RateLimiter::for('friendships', function (Request $request): Limit {
+            return Limit::perMinute(30)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
+
+        RateLimiter::for('notifications', function (Request $request): Limit {
+            return Limit::perMinute(60)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
+
+        RateLimiter::for('language-hub-write', function (Request $request): Limit {
+            return Limit::perMinute(20)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
     }
 
     private function emailThrottleKey(Request $request): string

@@ -304,7 +304,7 @@ export default function PassportShow({
                                         fallbackClassName="font-display text-xl font-medium text-accent-amber"
                                     />
                                     <div className="min-w-0">
-                                        <h2 className="truncate font-display text-xl font-semibold text-brand-navy">
+                                        <h2 className="truncate font-display text-xl font-medium text-brand-navy">
                                             {user.name}
                                         </h2>
                                         <p className="truncate text-sm text-ink-muted">
@@ -464,7 +464,7 @@ export default function PassportShow({
                     {/* Right Page: Unboxed Passport Stamp Paper */}
                     <div className="bg-surface-bg/35 p-6 lg:col-span-7">
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                            <h2 className="font-display text-lg font-semibold text-brand-navy">
+                            <h2 className="font-display text-lg font-medium text-brand-navy">
                                 {t.passport.stampsGalleryTitle}
                             </h2>
                             <div
@@ -592,7 +592,7 @@ export default function PassportShow({
                     <div className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-7">
                         <h2
                             id="pillar-map-heading"
-                            className="font-display text-lg font-semibold text-brand-navy"
+                            className="font-display text-lg font-medium text-brand-navy"
                         >
                             {t.passport.pillarMapTitle}
                         </h2>
@@ -624,7 +624,7 @@ export default function PassportShow({
                                             <span className="inline-flex items-center gap-2 text-sm font-medium text-brand-navy">
                                                 <Icon
                                                     className="h-4 w-4 shrink-0 text-ink-muted"
-                                                    strokeWidth={1.6}
+                                                    strokeWidth={1.5}
                                                     aria-hidden="true"
                                                 />
                                                 {t.categories[key]}
@@ -667,7 +667,7 @@ export default function PassportShow({
                         {nextMission ? (
                             <div className="flex h-full flex-col justify-between rounded-xl bg-brand-navy-solid p-6 text-white">
                                 <div>
-                                    <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.12em] text-accent-amber uppercase">
+                                    <p className="inline-flex items-center gap-2 text-xs font-medium text-accent-amber">
                                         <BrandSymbol className="h-4 w-4" />
                                         {t.passport.nextMissionEyebrow}
                                     </p>
@@ -694,7 +694,7 @@ export default function PassportShow({
                                             {t.categories[nextMission.category]}
                                         </span>
                                         <span className="inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-xs font-medium text-white">
-                                            <Clock className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                                            <Clock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                                             {nextMission.estimated_minutes} {t.common.minutes}
                                         </span>
                                         <span className="inline-flex items-center rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-xs font-medium text-white">
@@ -708,7 +708,7 @@ export default function PassportShow({
                                             ? t.common.instantMode
                                             : t.common.reviewMode}
                                     </p>
-                                    <h3 className="mt-1 font-display text-xl leading-snug font-semibold text-white">
+                                    <h3 className="mt-1 font-display text-xl leading-snug font-medium text-white">
                                         {pick(nextMission.title_id, nextMission.title_en)}
                                     </h3>
                                     <p className="mt-2 text-sm leading-6 text-flap-muted">
@@ -733,10 +733,10 @@ export default function PassportShow({
                             <div className="flex h-full flex-col justify-center rounded-xl border border-status-success-border bg-status-success-soft p-6">
                                 <CheckCircle2
                                     className="h-6 w-6 text-status-success-text"
-                                    strokeWidth={1.6}
+                                    strokeWidth={1.5}
                                     aria-hidden="true"
                                 />
-                                <h3 className="mt-3 font-display text-lg font-semibold text-brand-navy">
+                                <h3 className="mt-3 font-display text-lg font-medium text-brand-navy">
                                     {t.passport.allPillarsBalancedTitle}
                                 </h3>
                                 <p className="mt-1 text-sm leading-6 text-ink-muted">
@@ -752,7 +752,7 @@ export default function PassportShow({
                     data-reveal="up"
                     className="mt-8 rounded-xl border border-border-hairline bg-surface-card p-6"
                 >
-                    <h2 className="font-display text-lg font-semibold text-brand-navy">{t.passport.timelineTitle}</h2>
+                    <h2 className="font-display text-lg font-medium text-brand-navy">{t.passport.timelineTitle}</h2>
 
                     {timeline.length === 0 ? (
                         <p className="mt-3 text-sm text-ink-muted">{t.passport.noTimeline}</p>
@@ -867,11 +867,11 @@ export default function PassportShow({
                     <div className="relative p-5 sm:p-6">
                         {/* Card Header */}
                         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
-                            <span className="inline-flex items-center gap-2 font-display text-base font-bold tracking-[-0.01em] text-white sm:text-lg">
+                            <span className="inline-flex items-center gap-2 font-display text-base font-medium text-white sm:text-lg">
                                 <BrandSymbol className="h-4 w-4 text-accent-amber" />
                                 {t.common.impactCardLabel}
                             </span>
-                            <span className="font-mono text-xs font-semibold tracking-wide text-accent-amber sm:text-sm">
+                            <span className="font-mono text-xs font-medium text-accent-amber tabular-nums sm:text-sm">
                                 {user.explorer_code}
                             </span>
                         </div>
@@ -885,17 +885,17 @@ export default function PassportShow({
                                 src={user.avatar_url}
                                 size="lg"
                                 className="h-20 w-20 rounded-xl border-2 border-white/85 sm:h-24 sm:w-24"
-                                fallbackClassName="bg-white/10 text-xl font-semibold text-accent-amber"
+                                fallbackClassName="bg-white/10 text-xl font-medium text-accent-amber"
                             />
                             <div className="min-w-0 flex-1">
-                                <p className="text-[9px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
+                                <p className="text-[10px] font-medium text-flap-muted">
                                     {t.passport.cardNameLabel}
                                 </p>
-                                <p className="mt-0.5 font-display text-xl leading-tight font-bold tracking-[-0.015em] text-white sm:text-2xl">
+                                <p className="mt-0.5 font-display text-xl leading-tight font-medium tracking-[-0.015em] text-white sm:text-2xl">
                                     {user.name}
                                 </p>
 
-                                <p className="mt-3 text-[9px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
+                                <p className="mt-3 text-[10px] font-medium text-flap-muted">
                                     {t.passport.cardSchoolLabel}
                                 </p>
                                 <p className="mt-0.5 truncate text-xs font-medium text-white/90 sm:text-sm">
@@ -904,7 +904,7 @@ export default function PassportShow({
 
                                 <dl className="mt-3 grid grid-cols-2 gap-3">
                                     <div>
-                                        <dt className="text-[9px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
+                                        <dt className="text-[10px] font-medium text-flap-muted">
                                             {t.passport.cardLevelLabel}
                                         </dt>
                                         <dd className="mt-0.5 truncate text-xs font-medium text-white/90 sm:text-sm">
@@ -912,7 +912,7 @@ export default function PassportShow({
                                         </dd>
                                     </div>
                                     <div>
-                                        <dt className="text-[9px] font-semibold tracking-[0.16em] text-flap-muted/80 uppercase">
+                                        <dt className="text-[10px] font-medium text-flap-muted">
                                             {t.auth.country}
                                         </dt>
                                         <dd className="mt-0.5 truncate text-xs font-medium text-white/90 sm:text-sm">
@@ -930,15 +930,15 @@ export default function PassportShow({
                                     )}
                                 >
                                     <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-current/50 px-2 text-center">
-                                        <span className="font-mono text-[8px] font-semibold tracking-[0.18em] uppercase opacity-80 sm:text-[9px]">
+                                        <span className="font-mono text-[9px] font-medium opacity-80 sm:text-[10px]">
                                             {featuredStampIsGold ? t.common.verifiedGoldShort : 'Acterra'}
                                         </span>
-                                        <span className="mt-0.5 flex flex-col font-display text-xs leading-[1.05] font-bold tracking-tight uppercase sm:text-sm">
+                                        <span className="mt-0.5 flex flex-col font-display text-xs leading-[1.05] font-medium sm:text-sm">
                                             {featuredStampParts.map((part, idx) => (
                                                 <span key={`${part}-${idx}`}>{part}</span>
                                             ))}
                                         </span>
-                                        <span className="mt-1 font-mono text-[8px] tracking-wide tabular-nums uppercase sm:text-[9px]">
+                                        <span className="mt-1 font-mono text-[9px] tabular-nums sm:text-[10px]">
                                             {featuredStampDate}
                                         </span>
                                     </div>
@@ -951,13 +951,13 @@ export default function PassportShow({
                         {/* Stats */}
                         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                             <div>
-                                <div className="font-mono text-2xl leading-none font-semibold text-accent-amber tabular-nums sm:text-3xl">
+                                <div className="font-mono text-2xl leading-none font-medium text-accent-amber tabular-nums sm:text-3xl">
                                     {user.total_points}
                                 </div>
                                 <div className="mt-1.5 text-[11px] text-flap-muted sm:text-xs">{t.common.points}</div>
                             </div>
                             <div>
-                                <div className="font-mono text-2xl leading-none font-semibold text-white tabular-nums sm:text-3xl">
+                                <div className="font-mono text-2xl leading-none font-medium text-white tabular-nums sm:text-3xl">
                                     {stamps.length}
                                 </div>
                                 <div className="mt-1.5 text-[11px] text-flap-muted sm:text-xs">{t.common.stamps}</div>
@@ -965,7 +965,7 @@ export default function PassportShow({
                             <div>
                                 <div
                                     className={cn(
-                                        'font-mono text-2xl leading-none font-semibold tabular-nums sm:text-3xl',
+                                        'font-mono text-2xl leading-none font-medium tabular-nums sm:text-3xl',
                                         goldCount > 0 ? 'text-status-live' : 'text-flap-muted/50',
                                     )}
                                 >
@@ -981,7 +981,7 @@ export default function PassportShow({
                                 <span className="text-flap-muted">
                                     {nextTier ? t.passport.nextLevelLabel : t.passport.maxTierReached}
                                 </span>
-                                <span className="font-mono font-semibold text-accent-amber tabular-nums">
+                                <span className="font-mono font-medium text-accent-amber tabular-nums">
                                     {nextTier
                                         ? `${user.total_points} / ${nextTier.minPoints} ${t.common.points}`
                                         : `${user.total_points} ${t.common.points}`}
@@ -1018,7 +1018,7 @@ export default function PassportShow({
                                     style={{ display: 'block', height: 'auto', maxWidth: '100%', width: 80 }}
                                 />
                             </div>
-                            <div className="min-w-0 flex-1 space-y-1 font-mono text-[10px] leading-relaxed tracking-[0.12em] break-all text-flap-muted sm:text-[11px]">
+                            <div className="min-w-0 flex-1 space-y-1 font-mono text-[10px] leading-relaxed tracking-[0.12em] break-all text-flap-muted sm:text-[11px]" aria-hidden="true">
                                 <div>{mrzLine1}</div>
                                 <div>{mrzLine2}</div>
                             </div>
@@ -1030,7 +1030,7 @@ export default function PassportShow({
                                     <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-status-live">
                                         <ShieldCheck
                                             className="h-3.5 w-3.5 shrink-0"
-                                            strokeWidth={1.6}
+                                            strokeWidth={1.5}
                                             aria-hidden="true"
                                         />
                                         {t.passport.publicPassportActive}
@@ -1060,7 +1060,7 @@ export default function PassportShow({
                     {passportIsPublic && (
                         <Button type="button" variant="outline" size="sm" onClick={copyPublicPassportLink}>
                             {linkCopied ? (
-                                <Check className="h-4 w-4 text-status-success-text" strokeWidth={1.6} aria-hidden="true" />
+                                <Check className="h-4 w-4 text-status-success-text" strokeWidth={1.5} aria-hidden="true" />
                             ) : (
                                 <Link2 className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                             )}

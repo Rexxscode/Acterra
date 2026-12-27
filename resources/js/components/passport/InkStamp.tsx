@@ -118,11 +118,11 @@ export function InkStamp({
                     theme.ink,
                 )}
             >
-                <span className="font-mono text-[10px] font-medium tracking-wide uppercase">
+                <span className="font-mono text-[10px] font-medium">
                     {isGold ? t.common.verifiedGoldShort : 'Acterra'}
                 </span>
                 <Icon className="my-1 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                <span className="flex flex-col font-mono text-[10px] leading-tight font-semibold uppercase">
+                <span className="flex flex-col font-mono text-[10px] leading-tight font-medium">
                     {codeParts.map((part, idx) => (
                         <span key={`${part}-${idx}`}>{part}</span>
                     ))}

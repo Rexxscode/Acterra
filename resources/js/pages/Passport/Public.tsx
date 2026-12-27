@@ -1,5 +1,5 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Award, CheckCircle2, ShieldCheck, Users } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ArrowRight, Award, Check, CheckCircle2, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { BrandSymbol } from '@/components/brand/Logo';
 import { InkStamp } from '@/components/passport/InkStamp';
@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import type { MissionCategory, PassportStamp, SharedProps } from '@/types/models';
 
 interface PublicExplorer {
+    id: number;
     name: string;
     school_name: string;
     city: string;
@@ -38,8 +39,25 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
     const { auth } = usePage<SharedProps>().props;
     const { t, locale, pick } = useT();
     const [activeCategory, setActiveCategory] = useState<'all' | MissionCategory>('all');
+    const [friendBusy, setFriendBusy] = useState(false);
+    const [friendRequested, setFriendRequested] = useState(false);
     const pageRef = useRef<HTMLDivElement>(null);
     const firstStampRender = useRef(true);
+    const canAddFriend = Boolean(auth.user) && auth.user?.id !== explorer.id;
+
+    const sendFriendRequest = () => {
+        setFriendBusy(true);
+        router.post(
+            '/friends',
+            { user_id: explorer.id },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => setFriendRequested(true),
+                onFinish: () => setFriendBusy(false),
+            },
+        );
+    };
 
     useGSAP(
         () => {
@@ -133,7 +151,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
             <div ref={pageRef} className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
                 <header data-reveal="up" className="max-w-3xl">
                     <p className="inline-flex items-center gap-2 rounded-full border border-status-success-border bg-status-success-soft px-3 py-1 text-xs font-medium text-status-success-text">
-                        <ShieldCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                         {t.passportPublic.eyebrow}
                     </p>
                     <h1 className="mt-3 font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
@@ -167,7 +185,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
                                     fallbackClassName="font-display text-xl font-medium text-accent-amber"
                                 />
                                 <div className="min-w-0">
-                                    <h2 className="truncate font-display text-xl font-semibold text-brand-navy">
+                                    <h2 className="truncate font-display text-xl font-medium text-brand-navy">
                                         {explorer.name}
                                     </h2>
                                     <p className="truncate text-sm text-ink-muted">
@@ -232,19 +250,41 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
 
                             <div className="mt-2 flex flex-wrap gap-2 border-t border-border-hairline pt-4">
                                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-accent-amber/40 bg-accent-amber-soft px-2.5 py-1.5 font-mono text-xs font-medium text-accent-amber-ink tabular-nums">
-                                    <Award className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                                    <Award className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                     {explorer.gold_count} {t.passportPublic.verifiedGoldCount}
                                 </span>
                                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-border-hairline bg-surface-bg px-2.5 py-1.5 font-mono text-xs font-medium text-brand-navy tabular-nums">
                                     <CheckCircle2
                                         className="h-3.5 w-3.5 shrink-0 text-status-success-text"
-                                        strokeWidth={1.6}
+                                        strokeWidth={1.5}
                                         aria-hidden="true"
                                     />
                                     {Math.max(0, explorer.stamps_count - explorer.gold_count)}{' '}
                                     {t.passportPublic.standardCount}
                                 </span>
                             </div>
+
+                            {canAddFriend && (
+                                <div className="mt-4">
+                                    <Button
+                                        type="button"
+                                        variant={friendRequested ? 'outline' : 'primary'}
+                                        size="sm"
+                                        disabled={friendBusy || friendRequested}
+                                        onClick={sendFriendRequest}
+                                        className="w-full"
+                                    >
+                                        {friendRequested ? (
+                                            <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                        ) : (
+                                            <UserPlus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                        )}
+                                        {friendRequested
+                                            ? t.friends.relationshipPendingOut
+                                            : t.friends.addFriend}
+                                    </Button>
+                                </div>
+                            )}
 
                             {/* Pillar Progress Bars */}
                             <div className="mt-6 border-t border-border-hairline pt-5">
@@ -295,7 +335,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
                     {/* Right Page: Verified Stamp Gallery */}
                     <div className="bg-surface-bg/35 p-6 lg:col-span-7">
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                            <h2 className="font-display text-lg font-semibold text-brand-navy">
+                            <h2 className="font-display text-lg font-medium text-brand-navy">
                                 {t.passportPublic.stampsTitle}
                             </h2>
                             {stamps.length > 0 && (
@@ -378,7 +418,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
                         <p className="mt-5 flex items-start gap-2 rounded-xl border border-border-hairline bg-surface-card px-4 py-3 text-xs leading-5 text-ink-muted">
                             <ShieldCheck
                                 className="mt-0.5 h-4 w-4 shrink-0 text-status-success-text"
-                                strokeWidth={1.6}
+                                strokeWidth={1.5}
                                 aria-hidden="true"
                             />
                             {t.passportPublic.privacyNote}
@@ -392,7 +432,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
                     className="mt-8 flex flex-col justify-between gap-4 rounded-xl border border-border-hairline bg-brand-navy-solid p-6 text-white sm:flex-row sm:items-center"
                 >
                     <div className="max-w-xl">
-                        <p className="inline-flex items-center gap-2 font-display text-base font-semibold text-accent-amber">
+                        <p className="inline-flex items-center gap-2 font-display text-base font-medium text-accent-amber">
                             <BrandSymbol className="h-4 w-4" />
                             {t.passportPublic.ctaTitle}
                         </p>

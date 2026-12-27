@@ -55,6 +55,7 @@ class PublicPassportController extends Controller
 
         return Inertia::render('Passport/Public', [
             'explorer' => [
+                'id' => $user->id,
                 'name' => $user->name,
                 'school_name' => $user->school_name ?? '',
                 'city' => $user->city ?? '',

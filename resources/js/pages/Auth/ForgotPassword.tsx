@@ -31,7 +31,7 @@ export default function ForgotPassword() {
 
                     <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                         <div>
-                            <label htmlFor="email" className="block text-sm font-semibold text-brand-navy">
+                            <label htmlFor="email" className="block text-sm font-medium text-brand-navy">
                                 {t.auth.email}
                             </label>
                             <input
@@ -61,7 +61,7 @@ export default function ForgotPassword() {
                         <Link
                             href="/login"
                             onClick={(event) => startAuthFlight('/login', 'to-login', event)}
-                            className="inline-flex items-center gap-1.5 font-semibold text-brand-blue hover:underline"
+                            className="inline-flex items-center gap-1.5 font-medium text-brand-blue hover:underline"
                         >
                             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                             {t.auth.backToLogin}

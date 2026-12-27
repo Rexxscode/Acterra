@@ -41,7 +41,7 @@ export default function ErrorPage({ status }: ErrorPageProps) {
                         data-reveal="zoom"
                         className="w-full max-w-lg rounded-2xl border border-border-hairline bg-surface-card p-8 text-center shadow-[0_8px_24px_rgba(16,38,76,0.08)]"
                     >
-                        <div className="inline-flex items-center gap-2 font-display text-sm font-semibold tracking-[0.12em] text-brand-navy uppercase">
+                        <div className="inline-flex items-center gap-2 font-display text-sm font-medium text-brand-navy">
                             <Compass className="h-4 w-4 text-brand-blue" strokeWidth={1.5} aria-hidden="true" />
                             Acterra
                         </div>
@@ -53,14 +53,14 @@ export default function ErrorPage({ status }: ErrorPageProps) {
                         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
                             <Link
                                 href="/"
-                                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-navy-solid px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-solid"
+                                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-navy-solid px-5 text-sm font-medium text-white transition-colors hover:bg-brand-blue-solid"
                             >
                                 <Home className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                 {t.errorPage.homeBtn}
                             </Link>
                             <Link
                                 href="/missions"
-                                className="inline-flex min-h-[44px] items-center rounded-lg border border-border-hairline bg-surface-card px-5 text-sm font-semibold text-brand-navy transition-colors hover:bg-secondary"
+                                className="inline-flex min-h-[44px] items-center rounded-lg border border-border-hairline bg-surface-card px-5 text-sm font-medium text-brand-navy transition-colors hover:bg-secondary"
                             >
                                 {t.errorPage.missionsBtn}
                             </Link>

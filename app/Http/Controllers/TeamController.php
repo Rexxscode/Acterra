@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Actions\JoinOrCreateTeamAction;
+use App\Models\ActivityLog;
 use App\Models\Team;
 use App\Models\TeamAppreciation;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -33,6 +35,7 @@ class TeamController extends Controller
         $team = Team::query()
             ->withGrowth()
             ->with([
+                'leader:id,name',
                 'members' => fn ($q) => $q->with(['stamps.mission:id,category'])->orderByDesc('total_points'),
                 'appreciations' => fn ($q) => $q->with(['sender:id,name', 'recipient:id,name'])->latest()->take(12),
             ])
@@ -64,9 +67,20 @@ class TeamController extends Controller
             'country_code' => $topMember->country_code,
             'co_signs' => (int) $topAppreciation->co_signs,
         ] : null;
+        $payload['activity_feed'] = $this->teamActivityFeed($team);
+
+        $isEn = app()->getLocale() === 'en';
+        $description = $isEn
+            ? strip_tags($team->description_en)
+            : strip_tags($team->description_id);
+        $description = Str::limit(trim($description), 150);
 
         return Inertia::render('Teams/Show', [
             'team' => $payload,
+            'invite_code' => $team->invite_code,
+        ])->withViewData([
+            'ogTitle' => $team->name.' · Acterra',
+            'ogDescription' => $description !== '' ? $description : null,
         ]);
     }
 
@@ -76,20 +90,91 @@ class TeamController extends Controller
             'name' => ['required', 'string', 'min:3', 'max:120'],
             'description_id' => ['required', 'string', 'min:10', 'max:400'],
             'description_en' => ['required', 'string', 'min:10', 'max:400'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $team = $action->create(
-            user: $request->user(),
-            name: $validated['name'],
-            descriptionId: $validated['description_id'],
-            descriptionEn: $validated['description_en'],
-        );
+        $logoPath = null;
+        if ($request->hasFile('logo')) {
+            $logoPath = $request->file('logo')->store('team-logos', 'public');
+        }
+
+        try {
+            $team = $action->create(
+                user: $request->user(),
+                name: $validated['name'],
+                descriptionId: $validated['description_id'],
+                descriptionEn: $validated['description_en'],
+                logoPath: $logoPath,
+            );
+        } catch (\Throwable $exception) {
+            if ($logoPath) {
+                Storage::disk('public')->delete($logoPath);
+            }
+
+            throw $exception;
+        }
 
         $isEn = $request->session()->get('locale') === 'en';
 
         return redirect("/teams/{$team->slug}")->with(
             'success',
             $isEn ? "Team \"{$team->name}\" created" : "Tim \"{$team->name}\" berhasil dibentuk",
+        );
+    }
+
+    public function update(Request $request, Team $team): RedirectResponse
+    {
+        $this->ensureLeader($request, $team);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:3', 'max:120'],
+            'description_id' => ['required', 'string', 'min:10', 'max:400'],
+            'description_en' => ['required', 'string', 'min:10', 'max:400'],
+        ]);
+
+        $team->update([
+            'name' => $validated['name'],
+            'description_id' => $validated['description_id'],
+            'description_en' => $validated['description_en'],
+        ]);
+
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with('success', $isEn ? 'Team details updated.' : 'Detail tim diperbarui.');
+    }
+
+    public function transferLeader(Request $request, Team $team, JoinOrCreateTeamAction $action): RedirectResponse
+    {
+        $validated = $request->validate([
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+        ]);
+
+        $newLeader = User::findOrFail($validated['user_id']);
+        $action->transferLeader($request->user(), $team, $newLeader);
+
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with(
+            'success',
+            $isEn
+                ? "Team leadership transferred to {$newLeader->name}."
+                : "Ketua tim dialihkan kepada {$newLeader->name}.",
+        );
+    }
+
+    public function regenerateInvite(Request $request, Team $team, JoinOrCreateTeamAction $action): RedirectResponse
+    {
+        $this->ensureLeader($request, $team);
+
+        $team = $action->regenerateInvite($team);
+
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with(
+            'success',
+            $isEn
+                ? "Invite code regenerated: {$team->invite_code}"
+                : "Kode undangan diperbarui: {$team->invite_code}",
         );
     }
 
@@ -158,6 +243,63 @@ class TeamController extends Controller
     }
 
     /**
+     * Build a lightweight recent activity feed for the team from ActivityLog + TeamAppreciation.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function teamActivityFeed(Team $team): array
+    {
+        $memberIds = $team->members->pluck('id')->all();
+        $memberNames = $team->members->pluck('name')->all();
+
+        $logs = ActivityLog::query()
+            ->where(function ($query) use ($team): void {
+                $query
+                    ->where(function ($inner) use ($team): void {
+                        $inner->where('subject_type', Team::class)->where('subject_id', $team->id);
+                    })
+                    ->orWhere(function ($inner) use ($team): void {
+                        $inner->where('subject_type', TeamAppreciation::class)
+                            ->whereIn('subject_id', TeamAppreciation::query()
+                                ->where('team_id', $team->id)
+                                ->select('id'));
+                    });
+            })
+            ->latest()
+            ->take(25)
+            ->get();
+
+        $entries = [];
+
+        foreach ($logs as $log) {
+            if (! in_array($log->action, ['team.created', 'team.joined', 'team.left', 'team.leader_transferred', 'team.cosigned'], true)) {
+                continue;
+            }
+
+            $meta = $log->meta_json ?? [];
+
+            if ($log->action === 'team.cosigned' && ! empty($meta['recipient']) && ! in_array($meta['recipient'], $memberNames, true)) {
+                continue;
+            }
+
+            if ($log->action === 'team.joined' && ! empty($meta['explorer']) && ! in_array($meta['explorer'], $memberNames, true)) {
+                continue;
+            }
+
+            $entries[] = [
+                'id' => 'log-'.$log->id,
+                'type' => $log->action,
+                'actor_name' => $meta['explorer'] ?? null,
+                'target_name' => $meta['recipient'] ?? $meta['new_leader'] ?? null,
+                'meta' => $meta,
+                'created_at' => $log->created_at?->toIso8601String(),
+            ];
+        }
+
+        return array_slice($entries, 0, 15);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function serializeTeam(Team $team, bool $includeMembers): array
@@ -222,11 +364,14 @@ class TeamController extends Controller
         usort($countryDistribution, fn (array $a, array $b): int => $b['members_count'] <=> $a['members_count']
             ?: strcmp($a['country_code'], $b['country_code']));
 
+        $leader = $team->relationLoaded('leader') ? $team->leader : null;
+
         $payload = [
             'id' => $team->id,
             'name' => $team->name,
             'slug' => $team->slug,
             'leader_id' => $team->leader_id,
+            'leader_name' => $leader?->name,
             'logo_url' => $team->logo_path ? '/storage/'.ltrim($team->logo_path, '/') : null,
             'description_id' => $team->description_id,
             'description_en' => $team->description_en,
@@ -238,9 +383,13 @@ class TeamController extends Controller
             'category_breakdown' => $breakdown,
             'school_distribution' => $schoolDistribution,
             'country_distribution' => $countryDistribution,
+            'share_url' => url("/teams/{$team->slug}"),
         ];
 
         if ($includeMembers) {
+            $payload['invite_code'] = $team->invite_code;
+            $payload['invite_url'] = url("/teams/{$team->slug}?invite={$team->invite_code}");
+
             $payload['members'] = $team->members->map(fn ($m) => [
                 'id' => $m->id,
                 'name' => $m->name,

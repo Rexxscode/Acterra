@@ -51,9 +51,10 @@ class HomeController extends Controller
             'participation_status' => $participationMap[$m->id] ?? null,
         ]);
 
-        $totalCards = PhraseCard::count();
+        $curatedCards = PhraseCard::where('source', PhraseCard::SOURCE_CURATED);
+        $totalCards = (clone $curatedCards)->count();
         $dailyPhrase = $totalCards > 0
-            ? PhraseCard::orderBy('id')->skip(now()->dayOfYear % $totalCards)->first()
+            ? $curatedCards->orderBy('id')->skip(now()->dayOfYear % $totalCards)->first()
             : null;
 
         $pillarCounts = Mission::query()

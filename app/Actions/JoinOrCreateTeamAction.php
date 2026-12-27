@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\ActivityLog;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\NotificationService;
 use App\Support\RetriesOnUniqueViolation;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -111,11 +112,16 @@ class JoinOrCreateTeamAction
         });
     }
 
-    public function create(User $user, string $name, string $descriptionId, string $descriptionEn): Team
-    {
+    public function create(
+        User $user,
+        string $name,
+        string $descriptionId,
+        string $descriptionEn,
+        ?string $logoPath = null,
+    ): Team {
         abort_if($user->isAdmin(), 403, 'Administrators cannot create teams.');
 
-        return $this->retryOnUniqueViolation(fn (): Team => DB::transaction(function () use ($user, $name, $descriptionId, $descriptionEn): Team {
+        return $this->retryOnUniqueViolation(fn (): Team => DB::transaction(function () use ($user, $name, $descriptionId, $descriptionEn, $logoPath): Team {
             $lockedUser = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
 
             if ($lockedUser->team_id) {
@@ -140,6 +146,8 @@ class JoinOrCreateTeamAction
             $team = Team::create([
                 'name' => $name,
                 'slug' => $slug,
+                'logo_path' => $logoPath,
+                'invite_code' => self::generateInviteCode(),
                 'description_id' => $descriptionId,
                 'description_en' => $descriptionEn,
                 'leader_id' => $lockedUser->id,
@@ -166,23 +174,117 @@ class JoinOrCreateTeamAction
         }));
     }
 
+    public function transferLeader(User $actor, Team $team, User $newLeader): Team
+    {
+        abort_if($actor->isAdmin(), 403, 'Administrators cannot lead teams.');
+
+        return DB::transaction(function () use ($actor, $team, $newLeader): Team {
+            $lockedTeam = Team::query()->whereKey($team->getKey())->lockForUpdate()->firstOrFail();
+            $lockedActor = User::query()->whereKey($actor->getKey())->lockForUpdate()->firstOrFail();
+
+            abort_unless((int) $lockedActor->id === (int) $lockedTeam->leader_id, 403);
+
+            if ((int) $newLeader->id === (int) $lockedActor->id) {
+                abort(422, 'You are already the team leader.');
+            }
+
+            $lockedNewLeader = User::query()->whereKey($newLeader->getKey())->lockForUpdate()->firstOrFail();
+
+            if ((int) $lockedNewLeader->team_id !== (int) $lockedTeam->id) {
+                abort(422, 'The new leader must be a member of this team.');
+            }
+
+            $lockedTeam->update(['leader_id' => $lockedNewLeader->id]);
+
+            if ($lockedNewLeader->role !== 'admin') {
+                $lockedNewLeader->update(['role' => 'team_leader']);
+            }
+
+            if ($lockedActor->role === 'team_leader') {
+                $lockedActor->update(['role' => 'explorer']);
+            }
+
+            ActivityLog::create([
+                'actor_id' => $lockedActor->id,
+                'action' => 'team.leader_transferred',
+                'subject_type' => Team::class,
+                'subject_id' => $lockedTeam->id,
+                'meta_json' => [
+                    'explorer' => $lockedActor->name,
+                    'new_leader' => $lockedNewLeader->name,
+                    'team' => $lockedTeam->name,
+                ],
+            ]);
+
+            app(NotificationService::class)->notify($lockedNewLeader, 'leader_promoted', [
+                'kind' => 'leader_promoted',
+                'actor_id' => $lockedActor->id,
+                'actor_name' => $lockedActor->name,
+                'team_name' => $lockedTeam->name,
+                'team_slug' => $lockedTeam->slug,
+                'url' => "/teams/{$lockedTeam->slug}",
+            ]);
+
+            return $lockedTeam->fresh();
+        });
+    }
+
+    public function regenerateInvite(Team $team): Team
+    {
+        $team->update(['invite_code' => self::generateInviteCode()]);
+
+        return $team->fresh();
+    }
+
+    public static function generateInviteCode(): string
+    {
+        do {
+            $code = Str::upper(Str::random(8));
+        } while (Team::where('invite_code', $code)->exists());
+
+        return $code;
+    }
+
     private function detach(User $user, Team $team): void
     {
+        $remainingMembers = User::query()
+            ->where('team_id', $team->id)
+            ->whereKeyNot($user->id)
+            ->orderByDesc('total_points')
+            ->get();
+
+        if ($remainingMembers->isEmpty()) {
+            if ($user->role === 'team_leader') {
+                $user->update(['role' => 'explorer']);
+            }
+
+            $team->delete();
+
+            return;
+        }
+
         $team->update([
             'total_points' => max(0, $team->total_points - $user->total_points),
         ]);
 
         if ($team->leader_id === $user->id) {
-            $replacement = User::query()
-                ->where('team_id', $team->id)
-                ->whereKeyNot($user->id)
-                ->orderByDesc('total_points')
-                ->first();
+            $replacement = $remainingMembers->first();
 
             $team->update(['leader_id' => $replacement?->id]);
 
             if ($replacement && $replacement->role !== 'admin') {
                 $replacement->update(['role' => 'team_leader']);
+            }
+
+            if ($replacement) {
+                app(NotificationService::class)->notify($replacement, 'leader_promoted', [
+                    'kind' => 'leader_promoted',
+                    'actor_id' => $user->id,
+                    'actor_name' => $user->name,
+                    'team_name' => $team->name,
+                    'team_slug' => $team->slug,
+                    'url' => "/teams/{$team->slug}",
+                ]);
             }
         }
 

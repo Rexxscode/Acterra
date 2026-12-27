@@ -5,10 +5,12 @@ use App\Http\Controllers\Admin\MissionController as AdminMissionController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DemoAuthController;
+use App\Http\Controllers\FriendshipController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LanguageHubController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MissionController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\PassportController;
@@ -76,6 +78,18 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/passport', [PassportController::class, 'show'])->name('passport.show');
 
+    Route::post('/language-hub', [LanguageHubController::class, 'store'])
+        ->middleware('throttle:language-hub-write')
+        ->name('language.store');
+    Route::patch('/language-hub/{phraseCard}', [LanguageHubController::class, 'update'])
+        ->middleware('throttle:language-hub-write')
+        ->name('language.update');
+    Route::delete('/language-hub/{phraseCard}', [LanguageHubController::class, 'destroy'])
+        ->middleware('throttle:language-hub-write')
+        ->name('language.destroy');
+    Route::post('/language-hub/{phraseCard}/like', [LanguageHubController::class, 'toggleLike'])
+        ->middleware('throttle:60,1')
+        ->name('language.like');
     Route::post('/language-hub/{phraseCard}/master', [LanguageHubController::class, 'toggleMaster'])
         ->name('language.master');
     Route::post('/language-hub/merge-mastery', [LanguageHubController::class, 'mergeMastery'])
@@ -84,6 +98,15 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
     Route::post('/teams/{team:slug}/join', [TeamController::class, 'join'])->name('teams.join');
     Route::delete('/teams/leave', [TeamController::class, 'leave'])->name('teams.leave');
+    Route::patch('/teams/{team:slug}', [TeamController::class, 'update'])
+        ->middleware('throttle:team-write')
+        ->name('teams.update');
+    Route::post('/teams/{team:slug}/transfer-leader', [TeamController::class, 'transferLeader'])
+        ->middleware('throttle:team-write')
+        ->name('teams.transfer-leader');
+    Route::post('/teams/{team:slug}/invite/regenerate', [TeamController::class, 'regenerateInvite'])
+        ->middleware('throttle:team-write')
+        ->name('teams.invite.regenerate');
     Route::post('/teams/{team:slug}/logo', [TeamController::class, 'updateLogo'])
         ->middleware('throttle:team-logo')
         ->name('teams.logo.update');
@@ -92,6 +115,32 @@ Route::middleware('auth')->group(function (): void {
         ->name('teams.logo.destroy');
     Route::post('/teams/{team:slug}/appreciations', [TeamAppreciationController::class, 'store'])
         ->name('teams.appreciations.store');
+
+    Route::get('/friends', [FriendshipController::class, 'index'])->name('friends.index');
+    Route::get('/friends/search', [FriendshipController::class, 'search'])->name('friends.search');
+    Route::post('/friends', [FriendshipController::class, 'store'])
+        ->middleware('throttle:friendships')
+        ->name('friends.store');
+    Route::post('/friends/{friendship}/accept', [FriendshipController::class, 'accept'])
+        ->middleware('throttle:friendships')
+        ->name('friends.accept');
+    Route::post('/friends/{friendship}/decline', [FriendshipController::class, 'decline'])
+        ->middleware('throttle:friendships')
+        ->name('friends.decline');
+    Route::post('/friends/{friendship}/cancel', [FriendshipController::class, 'cancel'])
+        ->middleware('throttle:friendships')
+        ->name('friends.cancel');
+    Route::delete('/friends/{friendship}', [FriendshipController::class, 'destroy'])
+        ->middleware('throttle:friendships')
+        ->name('friends.destroy');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])
+        ->middleware('throttle:notifications')
+        ->name('notifications.read-all');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])
+        ->middleware('throttle:notifications')
+        ->name('notifications.read');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {

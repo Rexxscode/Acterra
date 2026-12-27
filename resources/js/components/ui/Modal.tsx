@@ -116,7 +116,7 @@ export function Modal({ open, onOpenChange, title, description, children, classN
             <RadixDialog.Portal>
                 <RadixDialog.Overlay
                     ref={setOverlayEl}
-                    className="no-print fixed inset-0 z-50 bg-brand-navy-solid/45 backdrop-blur-[2px]"
+                    className="no-print fixed inset-0 z-50 bg-brand-navy-solid/45"
                 />
                 <RadixDialog.Content
                     ref={setContentRef}
@@ -127,7 +127,7 @@ export function Modal({ open, onOpenChange, title, description, children, classN
                 >
                     <div className="no-print flex items-start justify-between gap-4">
                         <div>
-                            <RadixDialog.Title className="font-display text-lg font-semibold text-brand-navy">
+                            <RadixDialog.Title className="font-display text-lg font-medium text-brand-navy">
                                 {title}
                             </RadixDialog.Title>
                             {description && (

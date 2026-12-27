@@ -195,7 +195,7 @@ export function FlightScrollbar() {
         <div className="flight-scrollbar fixed top-[84px] right-1 bottom-5 z-30 w-6 select-none">
             <Cloud
                 className="flight-scrollbar-cloud mb-1 h-4 w-4 shrink-0 text-brand-blue/45"
-                strokeWidth={1.8}
+                strokeWidth={1.5}
                 aria-hidden="true"
             />
 
@@ -244,9 +244,9 @@ export function FlightScrollbar() {
                     style={{ top: `calc(${progress * 100}% - ${progress * THUMB_SIZE}px)` }}
                     className="pointer-events-none absolute left-1/2 h-8 w-8 -translate-x-1/2"
                 >
-                    <div className="flight-scrollbar-thumb flex h-full w-full items-center justify-center rounded-full border border-white/85 bg-gradient-to-br from-brand-blue-solid to-brand-navy-solid text-white shadow-[0_6px_18px_-6px_rgba(40,100,219,0.7)]">
+                    <div className="flight-scrollbar-thumb flex h-full w-full items-center justify-center rounded-full border border-white/85 bg-brand-blue-solid text-white">
                         <span className="flight-scrollbar-plane inline-flex">
-                            <Plane className="h-4 w-4" strokeWidth={1.9} />
+                            <Plane className="h-4 w-4" strokeWidth={1.5} />
                         </span>
                     </div>
                 </div>
