@@ -90,6 +90,42 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('language-hub-write', function (Request $request): Limit {
             return Limit::perMinute(20)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
         });
+
+        RateLimiter::for('public-passport', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('public-passport|'.$request->ip());
+        });
+
+        RateLimiter::for('public-attachment', function (Request $request): Limit {
+            return Limit::perMinute(60)->by('public-attachment|'.$request->ip());
+        });
+
+        RateLimiter::for('onboarding', function (Request $request): Limit {
+            return Limit::perMinute(20)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
+
+        RateLimiter::for('mission-write', function (Request $request): Limit {
+            return Limit::perMinute(30)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
+
+        RateLimiter::for('team-membership', function (Request $request): Limit {
+            return Limit::perMinute(20)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
+
+        RateLimiter::for('team-appreciation', function (Request $request): Limit {
+            return Limit::perMinute(20)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
+
+        RateLimiter::for('friends-search', function (Request $request): Limit {
+            return Limit::perMinute(60)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
+
+        RateLimiter::for('locale-write', function (Request $request): Limit {
+            return Limit::perMinute(30)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
+
+        RateLimiter::for('admin-write', function (Request $request): Limit {
+            return Limit::perMinute(60)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
     }
 
     private function emailThrottleKey(Request $request): string
