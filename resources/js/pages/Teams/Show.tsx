@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, Award, Globe2, HeartHandshake, LogOut, TrendingUp, Users } from 'lucide-react';
+import { ArrowLeft, Award, Building2, Globe2, HeartHandshake, LogOut, TrendingUp, Users } from 'lucide-react';
 import { type FormEvent, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -218,136 +218,268 @@ export default function TeamShow({ team }: TeamShowProps) {
                     </dl>
                 </section>
 
-                {/* Pillar Distribution + Individual Member Contributions */}
-                <div className="mt-6 grid gap-6 lg:grid-cols-12">
-                    <section
-                        data-reveal="right"
-                        data-reveal-delay="60"
-                        className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-4"
-                    >
-                        <h2 className="font-display text-base font-semibold text-brand-navy">
-                            {t.teams.pillarBreakdownTitle}
+                {/* Team Collaboration Profile */}
+                <section
+                    data-reveal="up"
+                    data-reveal-delay="40"
+                    aria-labelledby="team-collab-heading"
+                    className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6"
+                >
+                    <div>
+                        <h2
+                            id="team-collab-heading"
+                            className="font-display text-lg font-semibold text-brand-navy"
+                        >
+                            {t.teams.collaborationTitle}
                         </h2>
-                        <div className="mt-4 space-y-3">
-                            {(['technology', 'language', 'leadership'] as MissionCategory[]).map((cat) => {
-                                const count = team.category_breakdown[cat];
-                                const pct = totalBreakdown > 0 ? Math.round((count / totalBreakdown) * 100) : 0;
-                                const color =
-                                    cat === 'technology'
-                                        ? 'bg-brand-blue'
-                                        : cat === 'language'
-                                          ? 'bg-status-teal'
-                                          : 'bg-accent-amber';
-                                return (
-                                    <div key={cat}>
-                                        <div className="flex justify-between text-xs font-semibold">
-                                            <span className="text-brand-navy">{t.categories[cat]}</span>
-                                            <span className="font-mono text-ink-muted tabular-nums">
-                                                {count} {t.common.stamps}
+                        <p className="mt-1 max-w-3xl text-sm leading-6 text-ink-muted">
+                            {t.teams.collaborationSubtitle}
+                        </p>
+                    </div>
+
+                    <div className="mt-5 grid gap-5 lg:grid-cols-12">
+                        {/* School & Country Distribution */}
+                        <div className="rounded-xl border border-border-hairline bg-surface-bg p-5 lg:col-span-4">
+                            <div className="flex items-center gap-2">
+                                <Building2
+                                    className="h-4 w-4 shrink-0 text-ink-muted"
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                                <h3 className="font-display text-sm font-semibold text-brand-navy">
+                                    {t.teams.schoolDistributionTitle}
+                                </h3>
+                            </div>
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                                {team.country_distribution.map((country) => (
+                                    <span
+                                        key={country.country_code}
+                                        className="inline-flex items-center gap-1.5 rounded-md border border-border-hairline bg-surface-card px-2 py-1 text-xs font-medium text-brand-navy"
+                                    >
+                                        <Globe2
+                                            className="h-3.5 w-3.5 shrink-0 text-ink-muted"
+                                            strokeWidth={1.6}
+                                            aria-hidden="true"
+                                        />
+                                        {countryLabel(country.country_code, t.common.countryNames)}
+                                        <span className="font-mono text-ink-muted tabular-nums">
+                                            · {country.members_count}
+                                        </span>
+                                    </span>
+                                ))}
+                            </div>
+                            <ul className="mt-4 space-y-2.5">
+                                {team.school_distribution.map((school) => (
+                                    <li
+                                        key={`${school.school_name}-${school.country_code}`}
+                                        className="rounded-lg border border-border-hairline bg-surface-card px-3 py-2.5"
+                                    >
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div className="min-w-0">
+                                                <p className="truncate text-xs font-semibold text-brand-navy">
+                                                    {school.school_name}
+                                                </p>
+                                                <p className="mt-0.5 text-[11px] text-ink-muted">
+                                                    {countryLabel(school.country_code, t.common.countryNames)}
+                                                </p>
+                                            </div>
+                                            <span className="shrink-0 rounded-md bg-info-soft px-2 py-0.5 font-mono text-[11px] font-medium text-brand-blue tabular-nums">
+                                                {school.members_count} {t.teams.schoolMembersUnit}
                                             </span>
                                         </div>
-                                        <div
-                                            role="progressbar"
-                                            aria-label={t.categories[cat]}
-                                            aria-valuenow={pct}
-                                            aria-valuemin={0}
-                                            aria-valuemax={100}
-                                            className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"
-                                        >
-                                            <div
-                                                data-progress-fill
-                                                data-progress-value={pct}
-                                                className={`h-full w-full origin-left rounded-full ${color}`}
-                                            />
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                                        <p className="mt-1.5 font-mono text-[11px] text-ink-muted tabular-nums">
+                                            {school.stamps_count} {t.teams.schoolStampsUnit} · {school.total_points}{' '}
+                                            {t.common.points}
+                                        </p>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
-                    </section>
 
-                    <section
-                        data-reveal="left"
-                        data-reveal-delay="100"
-                        className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-8"
-                    >
-                        <h2 className="font-display text-base font-semibold text-brand-navy">
-                            {t.teams.membersContribTitle}
-                        </h2>
-
-                        {/* Mobile stacked member rows (< md) — zero column collision on 390px */}
-                        <ul className="mt-4 divide-y divide-border-hairline md:hidden">
-                            {(team.members ?? []).map((member) => (
-                                <li key={member.id} className="flex items-start justify-between gap-3 py-3.5">
-                                    <div className="min-w-0">
-                                        <div className="flex flex-wrap items-center gap-1.5">
-                                            <span className="font-semibold text-brand-navy">{member.name}</span>
-                                            {member.role === 'team_leader' && (
-                                                <Badge variant="amber">{t.roles.team_leader}</Badge>
-                                            )}
+                        {/* Pillar Composition */}
+                        <div className="rounded-xl border border-border-hairline bg-surface-bg p-5 lg:col-span-4">
+                            <h3 className="font-display text-sm font-semibold text-brand-navy">
+                                {t.teams.pillarBreakdownTitle}
+                            </h3>
+                            <div className="mt-4 space-y-3">
+                                {(['technology', 'language', 'leadership'] as MissionCategory[]).map((cat) => {
+                                    const count = team.category_breakdown[cat];
+                                    const pct = totalBreakdown > 0 ? Math.round((count / totalBreakdown) * 100) : 0;
+                                    const color =
+                                        cat === 'technology'
+                                            ? 'bg-brand-blue'
+                                            : cat === 'language'
+                                              ? 'bg-status-teal'
+                                              : 'bg-accent-amber';
+                                    return (
+                                        <div key={cat}>
+                                            <div className="flex justify-between text-xs font-semibold">
+                                                <span className="text-brand-navy">{t.categories[cat]}</span>
+                                                <span className="font-mono text-ink-muted tabular-nums">
+                                                    {count} {t.common.stamps}
+                                                </span>
+                                            </div>
+                                            <div
+                                                role="progressbar"
+                                                aria-label={t.categories[cat]}
+                                                aria-valuenow={pct}
+                                                aria-valuemin={0}
+                                                aria-valuemax={100}
+                                                className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"
+                                            >
+                                                <div
+                                                    data-progress-fill
+                                                    data-progress-value={pct}
+                                                    className={`h-full w-full origin-left rounded-full ${color}`}
+                                                />
+                                            </div>
                                         </div>
-                                        <p className="mt-0.5 text-xs text-ink-muted">
-                                            {member.school_name} · {countryLabel(member.country_code, t.common.countryNames)}
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Appreciation Highlight */}
+                        <div className="flex flex-col justify-between rounded-xl bg-brand-navy-solid p-5 text-white lg:col-span-4">
+                            <div>
+                                <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.08em] text-accent-amber uppercase">
+                                    <HeartHandshake
+                                        className="h-4 w-4 shrink-0"
+                                        strokeWidth={1.6}
+                                        aria-hidden="true"
+                                    />
+                                    {t.teams.appreciationHighlightTitle}
+                                </p>
+                                <div className="mt-4 flex items-baseline gap-2">
+                                    <span className="font-mono text-3xl font-medium text-accent-amber tabular-nums">
+                                        <CountUp value={team.appreciation_total ?? 0} />
+                                    </span>
+                                    <span className="text-xs text-flap-muted">
+                                        {t.teams.appreciationTotalLabel}
+                                    </span>
+                                </div>
+
+                                {team.top_appreciated_member ? (
+                                    <div className="mt-4 rounded-lg border border-white/15 bg-white/5 p-3">
+                                        <p className="text-[11px] text-flap-muted">
+                                            {t.teams.topAppreciatedLabel}
+                                        </p>
+                                        <p className="mt-0.5 font-display text-sm font-semibold text-white">
+                                            {team.top_appreciated_member.name}
+                                        </p>
+                                        <p className="mt-0.5 text-xs text-flap-muted">
+                                            {team.top_appreciated_member.school_name} ·{' '}
+                                            {team.top_appreciated_member.co_signs}{' '}
+                                            {t.teams.topAppreciatedCoSigns}
                                         </p>
                                     </div>
-                                    <div className="flex shrink-0 flex-col items-end gap-1 text-right">
-                                        <span className="font-mono text-sm font-bold text-brand-blue tabular-nums">
-                                            {member.total_points} {t.common.points}
-                                        </span>
-                                        <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-brand-navy tabular-nums">
-                                            <Award className="h-3.5 w-3.5 text-accent-amber-ink" aria-hidden="true" />
-                                            {member.stamps_count} {t.common.stamps}
-                                        </span>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
+                                ) : (
+                                    <p className="mt-4 text-xs leading-5 text-flap-muted">
+                                        {t.teams.noAppreciationHighlight}
+                                    </p>
+                                )}
 
-                        {/* Desktop table (>= md) with crisp cell padding */}
-                        <div className="mt-4 hidden overflow-x-auto md:block">
-                            <table className="w-full text-left text-sm">
-                                <thead>
-                                    <tr className="border-b border-border-hairline text-xs text-ink-muted">
-                                        <th className="pr-3 pb-2.5 font-semibold">{t.auth.name}</th>
-                                        <th className="px-3 pb-2.5 font-semibold">{t.auth.school}</th>
-                                        <th className="px-3 pb-2.5 text-right font-semibold whitespace-nowrap">
-                                            {t.common.stamps}
-                                        </th>
-                                        <th className="pl-3 pb-2.5 text-right font-semibold whitespace-nowrap">
-                                            {t.common.points}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-border-hairline">
-                                    {(team.members ?? []).map((member) => (
-                                        <tr key={member.id}>
-                                            <td className="py-3 pr-3 font-semibold text-brand-navy">
-                                                {member.name}
-                                                {member.role === 'team_leader' && (
-                                                    <Badge variant="amber" className="ml-2">
-                                                        {t.roles.team_leader}
-                                                    </Badge>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-3 text-xs text-ink-muted">
-                                                {member.school_name} · {countryLabel(member.country_code, t.common.countryNames)}
-                                            </td>
-                                            <td className="px-3 py-3 text-right font-mono text-xs font-semibold whitespace-nowrap text-brand-navy tabular-nums">
-                                                <span className="inline-flex items-center gap-1">
-                                                    <Award className="h-3.5 w-3.5 text-accent-amber-ink" aria-hidden="true" />
-                                                    {member.stamps_count}
-                                                </span>
-                                            </td>
-                                            <td className="py-3 pl-3 text-right font-mono font-bold whitespace-nowrap text-brand-blue tabular-nums">
-                                                {member.total_points}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                                {(team.appreciations ?? []).length > 0 && (
+                                    <div className="mt-4 border-t border-white/15 pt-3">
+                                        <p className="text-[11px] text-flap-muted">
+                                            {t.teams.latestAppreciationLabel}
+                                        </p>
+                                        <p className="mt-1 text-xs font-medium text-white">
+                                            {team.appreciations![0].sender_name} →{' '}
+                                            {team.appreciations![0].recipient_name}
+                                        </p>
+                                        <p className="mt-1 text-xs leading-5 text-flap-muted">
+                                            “{team.appreciations![0].message}”
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
                         </div>
-                    </section>
-                </div>
+                    </div>
+                </section>
+
+                {/* Individual Member Contributions */}
+                <section
+                    data-reveal="up"
+                    data-reveal-delay="60"
+                    className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6"
+                >
+                    <h2 className="font-display text-base font-semibold text-brand-navy">
+                        {t.teams.membersContribTitle}
+                    </h2>
+
+                    {/* Mobile stacked member rows (< md) — zero column collision on 390px */}
+                    <ul className="mt-4 divide-y divide-border-hairline md:hidden">
+                        {(team.members ?? []).map((member) => (
+                            <li key={member.id} className="flex items-start justify-between gap-3 py-3.5">
+                                <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        <span className="font-semibold text-brand-navy">{member.name}</span>
+                                        {member.role === 'team_leader' && (
+                                            <Badge variant="amber">{t.roles.team_leader}</Badge>
+                                        )}
+                                    </div>
+                                    <p className="mt-0.5 text-xs text-ink-muted">
+                                        {member.school_name} · {countryLabel(member.country_code, t.common.countryNames)}
+                                    </p>
+                                </div>
+                                <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+                                    <span className="font-mono text-sm font-bold text-brand-blue tabular-nums">
+                                        {member.total_points} {t.common.points}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-brand-navy tabular-nums">
+                                        <Award className="h-3.5 w-3.5 text-accent-amber-ink" aria-hidden="true" />
+                                        {member.stamps_count} {t.common.stamps}
+                                    </span>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+
+                    {/* Desktop table (>= md) with crisp cell padding */}
+                    <div className="mt-4 hidden overflow-x-auto md:block">
+                        <table className="w-full text-left text-sm">
+                            <thead>
+                                <tr className="border-b border-border-hairline text-xs text-ink-muted">
+                                    <th className="pr-3 pb-2.5 font-semibold">{t.auth.name}</th>
+                                    <th className="px-3 pb-2.5 font-semibold">{t.auth.school}</th>
+                                    <th className="px-3 pb-2.5 text-right font-semibold whitespace-nowrap">
+                                        {t.common.stamps}
+                                    </th>
+                                    <th className="pl-3 pb-2.5 text-right font-semibold whitespace-nowrap">
+                                        {t.common.points}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-border-hairline">
+                                {(team.members ?? []).map((member) => (
+                                    <tr key={member.id}>
+                                        <td className="py-3 pr-3 font-semibold text-brand-navy">
+                                            {member.name}
+                                            {member.role === 'team_leader' && (
+                                                <Badge variant="amber" className="ml-2">
+                                                    {t.roles.team_leader}
+                                                </Badge>
+                                            )}
+                                        </td>
+                                        <td className="px-3 py-3 text-xs text-ink-muted">
+                                            {member.school_name} · {countryLabel(member.country_code, t.common.countryNames)}
+                                        </td>
+                                        <td className="px-3 py-3 text-right font-mono text-xs font-semibold whitespace-nowrap text-brand-navy tabular-nums">
+                                            <span className="inline-flex items-center gap-1">
+                                                <Award className="h-3.5 w-3.5 text-accent-amber-ink" aria-hidden="true" />
+                                                {member.stamps_count}
+                                            </span>
+                                        </td>
+                                        <td className="py-3 pl-3 text-right font-mono font-bold whitespace-nowrap text-brand-blue tabular-nums">
+                                            {member.total_points}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
                 {/* Peer Appreciation / Co-Sign */}
                 <section

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\JoinOrCreateTeamAction;
 use App\Models\Team;
 use App\Models\TeamAppreciation;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -43,6 +44,25 @@ class TeamController extends Controller
                 ->pluck('recipient_id')
                 ->all()
             : [];
+
+        $appreciationCounts = TeamAppreciation::query()
+            ->where('team_id', $team->id)
+            ->selectRaw('recipient_id, COUNT(*) as co_signs')
+            ->groupBy('recipient_id')
+            ->orderByDesc('co_signs')
+            ->orderBy('recipient_id')
+            ->get();
+        $topAppreciation = $appreciationCounts->first();
+        $topMember = $topAppreciation ? User::find($topAppreciation->recipient_id) : null;
+
+        $payload['appreciation_total'] = (int) $appreciationCounts->sum('co_signs');
+        $payload['top_appreciated_member'] = $topMember ? [
+            'id' => $topMember->id,
+            'name' => $topMember->name,
+            'school_name' => $topMember->school_name,
+            'country_code' => $topMember->country_code,
+            'co_signs' => (int) $topAppreciation->co_signs,
+        ] : null;
 
         return Inertia::render('Teams/Show', [
             'team' => $payload,
@@ -102,6 +122,8 @@ class TeamController extends Controller
         $breakdown = ['technology' => 0, 'language' => 0, 'leadership' => 0];
         $schools = [];
         $countries = [];
+        $schoolMap = [];
+        $countryMap = [];
 
         foreach ($team->members as $member) {
             if ($member->school_name) {
@@ -116,7 +138,46 @@ class TeamController extends Controller
                     $breakdown[$cat]++;
                 }
             }
+
+            $schoolName = $member->school_name ?: '—';
+            $countryCode = $member->country_code ?: 'ID';
+            $schoolKey = $schoolName.'|'.$countryCode;
+
+            if (! isset($schoolMap[$schoolKey])) {
+                $schoolMap[$schoolKey] = [
+                    'school_name' => $schoolName,
+                    'country_code' => $countryCode,
+                    'members_count' => 0,
+                    'stamps_count' => 0,
+                    'total_points' => 0,
+                ];
+            }
+            $schoolMap[$schoolKey]['members_count']++;
+            $schoolMap[$schoolKey]['stamps_count'] += $member->stamps->count();
+            $schoolMap[$schoolKey]['total_points'] += (int) $member->total_points;
+
+            if (! isset($countryMap[$countryCode])) {
+                $countryMap[$countryCode] = [
+                    'country_code' => $countryCode,
+                    'members_count' => 0,
+                    'schools' => [],
+                ];
+            }
+            $countryMap[$countryCode]['members_count']++;
+            $countryMap[$countryCode]['schools'][$schoolName] = true;
         }
+
+        $schoolDistribution = array_values($schoolMap);
+        usort($schoolDistribution, fn (array $a, array $b): int => $b['members_count'] <=> $a['members_count']
+            ?: strcmp($a['school_name'], $b['school_name']));
+
+        $countryDistribution = array_values(array_map(fn (array $row): array => [
+            'country_code' => $row['country_code'],
+            'members_count' => $row['members_count'],
+            'schools_count' => count($row['schools']),
+        ], $countryMap));
+        usort($countryDistribution, fn (array $a, array $b): int => $b['members_count'] <=> $a['members_count']
+            ?: strcmp($a['country_code'], $b['country_code']));
 
         $payload = [
             'id' => $team->id,
@@ -130,6 +191,8 @@ class TeamController extends Controller
             'schools' => array_values(array_unique($schools)),
             'country_codes' => array_values(array_unique($countries)),
             'category_breakdown' => $breakdown,
+            'school_distribution' => $schoolDistribution,
+            'country_distribution' => $countryDistribution,
         ];
 
         if ($includeMembers) {

@@ -130,6 +130,28 @@ export interface TeamMemberSummary {
     stamps_count: number;
 }
 
+export interface TeamSchoolDistribution {
+    school_name: string;
+    country_code: string;
+    members_count: number;
+    stamps_count: number;
+    total_points: number;
+}
+
+export interface TeamCountryDistribution {
+    country_code: string;
+    members_count: number;
+    schools_count: number;
+}
+
+export interface TeamAppreciationHighlight {
+    id: number;
+    name: string;
+    school_name: string;
+    country_code: string;
+    co_signs: number;
+}
+
 export interface Team {
     id: number;
     name: string;
@@ -142,9 +164,13 @@ export interface Team {
     schools: string[];
     country_codes: string[];
     category_breakdown: Record<MissionCategory, number>;
+    school_distribution: TeamSchoolDistribution[];
+    country_distribution: TeamCountryDistribution[];
     members?: TeamMemberSummary[];
     appreciations?: TeamAppreciation[];
     appreciated_recipient_ids?: number[];
+    appreciation_total?: number;
+    top_appreciated_member?: TeamAppreciationHighlight | null;
 }
 
 export interface TeamAppreciation {
