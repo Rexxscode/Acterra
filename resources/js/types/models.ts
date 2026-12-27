@@ -121,6 +121,9 @@ export interface PhraseCard {
     user_id?: number | null;
     is_own?: boolean;
     source?: 'curated' | 'community';
+    author_name?: string | null;
+    author_school?: string | null;
+    author_country_code?: string | null;
 }
 
 export interface TeamMemberSummary {

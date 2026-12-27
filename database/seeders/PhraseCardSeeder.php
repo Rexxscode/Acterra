@@ -9,11 +9,11 @@ class PhraseCardSeeder extends Seeder
 {
     public function run(): void
     {
-        if (PhraseCard::count() >= 18) {
+        if (PhraseCard::where('source', PhraseCard::SOURCE_CURATED)->count() >= 18) {
             return;
         }
 
-        PhraseCard::query()->delete();
+        PhraseCard::where('source', PhraseCard::SOURCE_CURATED)->delete();
 
         $cards = [
             // ICE BREAKER (5)

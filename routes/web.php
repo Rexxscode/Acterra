@@ -78,6 +78,15 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/passport', [PassportController::class, 'show'])->name('passport.show');
 
+    Route::post('/language-hub', [LanguageHubController::class, 'store'])
+        ->middleware('throttle:language-hub-write')
+        ->name('language.store');
+    Route::patch('/language-hub/{phraseCard}', [LanguageHubController::class, 'update'])
+        ->middleware('throttle:language-hub-write')
+        ->name('language.update');
+    Route::delete('/language-hub/{phraseCard}', [LanguageHubController::class, 'destroy'])
+        ->middleware('throttle:language-hub-write')
+        ->name('language.destroy');
     Route::post('/language-hub/{phraseCard}/master', [LanguageHubController::class, 'toggleMaster'])
         ->name('language.master');
     Route::post('/language-hub/merge-mastery', [LanguageHubController::class, 'mergeMastery'])
