@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Mission;
 use App\Models\PassportStamp;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -36,7 +37,21 @@ class PassportController extends Controller
             ->where('status', 'published')
             ->orderBy('category')
             ->orderBy('id')
-            ->get(['id', 'slug', 'code', 'category', 'stamp_code', 'title_id', 'title_en', 'points', 'verification_mode']);
+            ->get([
+                'id',
+                'slug',
+                'code',
+                'category',
+                'difficulty',
+                'estimated_minutes',
+                'stamp_code',
+                'title_id',
+                'title_en',
+                'summary_id',
+                'summary_en',
+                'points',
+                'verification_mode',
+            ]);
 
         $categoryTotals = [
             'technology' => ['earned' => 0, 'total' => 0],
@@ -72,10 +87,27 @@ class PassportController extends Controller
                 'updated_at' => $p->updated_at?->toIso8601String(),
             ]);
 
+        $nextMission = $this->pickNextMission($allMissions, $categoryTotals, $earnedMissionIds);
+
         return Inertia::render('Passport/Show', [
             'stamps' => $stamps,
             'allSlots' => $allMissions,
             'categoryProgress' => $categoryTotals,
+            'nextMission' => $nextMission ? [
+                'id' => $nextMission->id,
+                'slug' => $nextMission->slug,
+                'code' => $nextMission->code,
+                'category' => $nextMission->category,
+                'difficulty' => $nextMission->difficulty,
+                'estimated_minutes' => $nextMission->estimated_minutes,
+                'points' => $nextMission->points,
+                'verification_mode' => $nextMission->verification_mode,
+                'stamp_code' => $nextMission->stamp_code,
+                'title_id' => $nextMission->title_id,
+                'title_en' => $nextMission->title_en,
+                'summary_id' => $nextMission->summary_id,
+                'summary_en' => $nextMission->summary_en,
+            ] : null,
             'timeline' => $timeline,
             'team' => $user->team ? [
                 'name' => $user->team->name,
@@ -83,5 +115,41 @@ class PassportController extends Controller
                 'total_points' => $user->team->total_points,
             ] : null,
         ]);
+    }
+
+    /**
+     * Recommend the lowest-difficulty unearned mission from the least-balanced pillar.
+     *
+     * @param  Collection<int, Mission>  $allMissions
+     * @param  array<string, array{earned: int, total: int}>  $categoryTotals
+     * @param  array<int, int>  $earnedMissionIds
+     */
+    private function pickNextMission($allMissions, array $categoryTotals, array $earnedMissionIds): ?Mission
+    {
+        $pillarOrder = ['technology', 'language', 'leadership'];
+        $difficultyRank = ['beginner' => 0, 'intermediate' => 1, 'advanced' => 2];
+
+        usort($pillarOrder, function (string $a, string $b) use ($categoryTotals): int {
+            $ratioA = $categoryTotals[$a]['total'] > 0 ? $categoryTotals[$a]['earned'] / $categoryTotals[$a]['total'] : 1;
+            $ratioB = $categoryTotals[$b]['total'] > 0 ? $categoryTotals[$b]['earned'] / $categoryTotals[$b]['total'] : 1;
+
+            return $ratioA <=> $ratioB
+                ?: $categoryTotals[$a]['earned'] <=> $categoryTotals[$b]['earned']
+                ?: array_search($a, ['technology', 'language', 'leadership'], true) <=> array_search($b, ['technology', 'language', 'leadership'], true);
+        });
+
+        foreach ($pillarOrder as $pillar) {
+            $candidates = $allMissions
+                ->where('category', $pillar)
+                ->reject(fn (Mission $mission) => in_array($mission->id, $earnedMissionIds, true))
+                ->sortBy(fn (Mission $mission) => (($difficultyRank[$mission->difficulty] ?? 9) * 100000) + $mission->id)
+                ->values();
+
+            if ($candidates->isNotEmpty()) {
+                return $candidates->first();
+            }
+        }
+
+        return null;
     }
 }

@@ -1,5 +1,19 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Award, Check, CheckCircle2, Link2, Printer, Share2, ShieldCheck, Users } from 'lucide-react';
+import {
+    ArrowRight,
+    Award,
+    Check,
+    CheckCircle2,
+    Clock,
+    Compass,
+    Cpu,
+    Languages,
+    Link2,
+    Printer,
+    Share2,
+    ShieldCheck,
+    Users,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import QRCode from 'react-qr-code';
 import { BrandSymbol } from '@/components/brand/Logo';
@@ -14,7 +28,13 @@ import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
 import { GSAP_EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
-import type { MissionCategory, PassportStamp, SharedProps } from '@/types/models';
+import type {
+    MissionCategory,
+    MissionDifficulty,
+    PassportStamp,
+    SharedProps,
+    VerificationMode,
+} from '@/types/models';
 
 interface SlotMission {
     id: number;
@@ -41,10 +61,27 @@ interface TimelineItem {
     updated_at: string;
 }
 
+interface NextMission {
+    id: number;
+    slug: string;
+    code: string;
+    category: MissionCategory;
+    difficulty: MissionDifficulty;
+    estimated_minutes: number;
+    points: number;
+    verification_mode: VerificationMode;
+    stamp_code: string;
+    title_id: string;
+    title_en: string;
+    summary_id: string;
+    summary_en: string;
+}
+
 interface PassportShowProps {
     stamps: PassportStamp[];
     allSlots: SlotMission[];
     categoryProgress: Record<MissionCategory, { earned: number; total: number }>;
+    nextMission: NextMission | null;
     timeline: TimelineItem[];
     team: { name: string; slug: string; total_points: number } | null;
 }
@@ -72,6 +109,7 @@ export default function PassportShow({
     stamps,
     allSlots,
     categoryProgress,
+    nextMission,
     timeline,
     team,
 }: PassportShowProps) {
@@ -542,6 +580,170 @@ export default function PassportShow({
                                 );
                             })}
                         </div>
+                    </div>
+                </section>
+
+                {/* Pillar Balance Map & Next Mission Recommendation */}
+                <section
+                    data-reveal="up"
+                    aria-labelledby="pillar-map-heading"
+                    className="mt-8 grid gap-4 lg:grid-cols-12"
+                >
+                    <div className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-7">
+                        <h2
+                            id="pillar-map-heading"
+                            className="font-display text-lg font-semibold text-brand-navy"
+                        >
+                            {t.passport.pillarMapTitle}
+                        </h2>
+                        <p className="mt-1 text-sm leading-6 text-ink-muted">{t.passport.pillarMapSubtitle}</p>
+
+                        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                            {(
+                                [
+                                    { key: 'technology', icon: Cpu, bar: 'bg-brand-blue' },
+                                    { key: 'language', icon: Languages, bar: 'bg-status-teal' },
+                                    { key: 'leadership', icon: Compass, bar: 'bg-accent-amber' },
+                                ] as const
+                            ).map(({ key, icon: Icon, bar }) => {
+                                const stat = categoryProgress[key];
+                                const pct = stat.total > 0 ? Math.round((stat.earned / stat.total) * 100) : 0;
+                                const isFocus = nextMission?.category === key;
+
+                                return (
+                                    <div
+                                        key={key}
+                                        className={cn(
+                                            'rounded-xl border p-4',
+                                            isFocus
+                                                ? 'border-accent-amber/60 bg-accent-amber-soft/60'
+                                                : 'border-border-hairline bg-surface-bg',
+                                        )}
+                                    >
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="inline-flex items-center gap-2 text-sm font-medium text-brand-navy">
+                                                <Icon
+                                                    className="h-4 w-4 shrink-0 text-ink-muted"
+                                                    strokeWidth={1.6}
+                                                    aria-hidden="true"
+                                                />
+                                                {t.categories[key]}
+                                            </span>
+                                            <span className="font-mono text-xs font-medium text-brand-navy tabular-nums">
+                                                {pct}%
+                                            </span>
+                                        </div>
+                                        <div
+                                            role="progressbar"
+                                            aria-label={t.categories[key]}
+                                            aria-valuenow={pct}
+                                            aria-valuemin={0}
+                                            aria-valuemax={100}
+                                            className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
+                                        >
+                                            <div
+                                                data-progress-fill
+                                                data-progress-value={pct}
+                                                className={`h-full w-full origin-left rounded-full ${bar}`}
+                                            />
+                                        </div>
+                                        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-ink-muted">
+                                            <span className="font-mono tabular-nums">
+                                                {stat.earned}/{stat.total} {t.passport.pillarStampsUnit}
+                                            </span>
+                                            {isFocus && (
+                                                <span className="font-medium text-accent-amber-ink">
+                                                    {t.passport.pillarFocusBadge}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    <div className="lg:col-span-5">
+                        {nextMission ? (
+                            <div className="flex h-full flex-col justify-between rounded-xl bg-brand-navy-solid p-6 text-white">
+                                <div>
+                                    <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.12em] text-accent-amber uppercase">
+                                        <BrandSymbol className="h-4 w-4" />
+                                        {t.passport.nextMissionEyebrow}
+                                    </p>
+                                    <p className="mt-2 text-sm leading-6 text-flap-muted">
+                                        {t.passport.nextMissionReason.replace(
+                                            '{pillar}',
+                                            t.categories[nextMission.category],
+                                        )}
+                                    </p>
+
+                                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                                        <span className="inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-xs font-medium text-white">
+                                            <span
+                                                className={cn(
+                                                    'h-1.5 w-1.5 rounded-full',
+                                                    nextMission.category === 'technology'
+                                                        ? 'bg-[#8FBEFF]'
+                                                        : nextMission.category === 'language'
+                                                          ? 'bg-[#6FD3C9]'
+                                                          : 'bg-accent-amber',
+                                                )}
+                                                aria-hidden="true"
+                                            />
+                                            {t.categories[nextMission.category]}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-xs font-medium text-white">
+                                            <Clock className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                                            {nextMission.estimated_minutes} {t.common.minutes}
+                                        </span>
+                                        <span className="inline-flex items-center rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-xs font-medium text-white">
+                                            {t.difficulties[nextMission.difficulty]}
+                                        </span>
+                                    </div>
+
+                                    <p className="mt-4 font-mono text-xs text-accent-amber">
+                                        {nextMission.code} · +{nextMission.points} {t.common.points} ·{' '}
+                                        {nextMission.verification_mode === 'instant'
+                                            ? t.common.instantMode
+                                            : t.common.reviewMode}
+                                    </p>
+                                    <h3 className="mt-1 font-display text-xl leading-snug font-semibold text-white">
+                                        {pick(nextMission.title_id, nextMission.title_en)}
+                                    </h3>
+                                    <p className="mt-2 text-sm leading-6 text-flap-muted">
+                                        {pick(nextMission.summary_id, nextMission.summary_en)}
+                                    </p>
+                                </div>
+
+                                <div className="mt-5">
+                                    <Button asChild variant="amber" size="sm" className="w-full sm:w-auto">
+                                        <Link href={`/missions/${nextMission.slug}`}>
+                                            {t.passport.nextMissionCta}
+                                            <ArrowRight
+                                                className="h-4 w-4"
+                                                strokeWidth={1.5}
+                                                aria-hidden="true"
+                                            />
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex h-full flex-col justify-center rounded-xl border border-status-success-border bg-status-success-soft p-6">
+                                <CheckCircle2
+                                    className="h-6 w-6 text-status-success-text"
+                                    strokeWidth={1.6}
+                                    aria-hidden="true"
+                                />
+                                <h3 className="mt-3 font-display text-lg font-semibold text-brand-navy">
+                                    {t.passport.allPillarsBalancedTitle}
+                                </h3>
+                                <p className="mt-1 text-sm leading-6 text-ink-muted">
+                                    {t.passport.allPillarsBalancedDesc}
+                                </p>
+                            </div>
+                        )}
                     </div>
                 </section>
 
