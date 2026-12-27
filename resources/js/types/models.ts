@@ -32,6 +32,7 @@ export interface UserSummary {
     country_code: string;
     explorer_code: string;
     avatar_url: string | null;
+    passport_is_public: boolean;
     locale: Locale;
     interests: MissionCategory[];
     team_id: number | null;

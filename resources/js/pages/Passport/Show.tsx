@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Award, CheckCircle2, Printer, Share2, Users } from 'lucide-react';
+import { ArrowRight, Award, Check, CheckCircle2, Link2, Printer, Share2, ShieldCheck, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
 import QRCode from 'react-qr-code';
 import { BrandSymbol } from '@/components/brand/Logo';
@@ -83,6 +83,7 @@ export default function PassportShow({
     const [activeCategory, setActiveCategory] = useState<'all' | MissionCategory>('all');
     const [selectedStamp, setSelectedStamp] = useState<PassportStamp | null>(null);
     const [summaryOpen, setSummaryOpen] = useState(false);
+    const [linkCopied, setLinkCopied] = useState(false);
     const pageRef = useRef<HTMLDivElement>(null);
     const firstStampRender = useRef(true);
 
@@ -201,7 +202,19 @@ export default function PassportShow({
               .toUpperCase()
         : '';
     const tierProgress = nextTier ? Math.min(100, Math.round((user.total_points / nextTier.minPoints) * 100)) : 100;
-    const passportQrValue = `${typeof window !== 'undefined' ? window.location.origin : ''}/passport?explorer=${encodeURIComponent(user.explorer_code)}`;
+    const passportIsPublic = Boolean(user.passport_is_public);
+    const passportQrPath = `/p/${encodeURIComponent(user.explorer_code)}`;
+    const passportQrValue = `${typeof window !== 'undefined' ? window.location.origin : ''}${passportQrPath}`;
+
+    const copyPublicPassportLink = async () => {
+        try {
+            await navigator.clipboard.writeText(passportQrValue);
+            setLinkCopied(true);
+            window.setTimeout(() => setLinkCopied(false), 2200);
+        } catch {
+            setLinkCopied(false);
+        }
+    };
 
     return (
         <AppLayout>
@@ -808,9 +821,50 @@ export default function PassportShow({
                                 <div>{mrzLine2}</div>
                             </div>
                         </div>
+
+                        <div className="no-print mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+                            {passportIsPublic ? (
+                                <>
+                                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-status-live">
+                                        <ShieldCheck
+                                            className="h-3.5 w-3.5 shrink-0"
+                                            strokeWidth={1.6}
+                                            aria-hidden="true"
+                                        />
+                                        {t.passport.publicPassportActive}
+                                    </span>
+                                    <span className="font-mono text-[10px] break-all text-flap-muted">
+                                        {passportQrPath}
+                                    </span>
+                                </>
+                            ) : (
+                                <>
+                                    <span className="text-[11px] leading-snug text-flap-muted">
+                                        {t.passport.publicPassportOffHint}
+                                    </span>
+                                    <Link
+                                        href="/profile"
+                                        onClick={() => setSummaryOpen(false)}
+                                        className="text-[11px] font-medium text-accent-amber hover:underline"
+                                    >
+                                        {t.passport.openPrivacySettings}
+                                    </Link>
+                                </>
+                            )}
+                        </div>
                     </div>
                 </div>
-                <div className="no-print mt-4 flex justify-end gap-2">
+                <div className="no-print mt-4 flex flex-wrap justify-end gap-2">
+                    {passportIsPublic && (
+                        <Button type="button" variant="outline" size="sm" onClick={copyPublicPassportLink}>
+                            {linkCopied ? (
+                                <Check className="h-4 w-4 text-status-success-text" strokeWidth={1.6} aria-hidden="true" />
+                            ) : (
+                                <Link2 className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                            )}
+                            {linkCopied ? t.passport.copyLinkCopied : t.passport.copyPublicLink}
+                        </Button>
+                    )}
                     <Button type="button" variant="primary" size="sm" onClick={() => window.print()}>
                         <Printer className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         {t.passport.printCardBtn}

@@ -51,6 +51,7 @@ class HandleInertiaRequests extends Middleware
                     'country_code' => $user->country_code ?? 'ID',
                     'explorer_code' => $user->explorer_code ?? 'ACT-2026-0001',
                     'avatar_url' => $user->avatar_path ? '/storage/'.ltrim($user->avatar_path, '/') : null,
+                    'passport_is_public' => (bool) ($user->passport_is_public ?? false),
                     'locale' => $user->locale ?? $locale,
                     'interests' => $user->interests_json ?? [],
                     'team_id' => $user->team_id ?? null,

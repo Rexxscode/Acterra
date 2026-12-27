@@ -13,6 +13,7 @@ use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ParticipationController;
 use App\Http\Controllers\PassportController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicPassportController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\TeamAppreciationController;
 use App\Http\Controllers\TeamController;
@@ -32,6 +33,8 @@ Route::get('/language-hub', [LanguageHubController::class, 'index'])->name('lang
 
 Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
 Route::get('/teams/{team:slug}', [TeamController::class, 'show'])->name('teams.show');
+
+Route::get('/p/{explorerCode}', [PublicPassportController::class, 'show'])->name('passport.public');
 
 Route::get('/submissions/{submission}/attachment', [SubmissionController::class, 'attachment'])
     ->name('submissions.attachment');

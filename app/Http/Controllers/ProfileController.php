@@ -26,6 +26,7 @@ class ProfileController extends Controller
             'locale' => ['required', 'in:id,en'],
             'interests' => ['required', 'array', 'min:1', 'max:3'],
             'interests.*' => ['in:technology,language,leadership'],
+            'passport_is_public' => ['sometimes', 'boolean'],
             'current_password' => ['nullable', 'required_with:password', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
@@ -41,6 +42,10 @@ class ProfileController extends Controller
             'locale' => $validated['locale'],
             'interests_json' => array_values(array_unique($validated['interests'])),
         ];
+
+        if (array_key_exists('passport_is_public', $validated)) {
+            $updates['passport_is_public'] = (bool) $validated['passport_is_public'];
+        }
 
         if ($passwordChanged) {
             $updates['password'] = $validated['password'];

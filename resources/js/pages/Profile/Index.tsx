@@ -1,5 +1,5 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Camera, Check, Compass, Cpu, Languages, Lock, Trash2, UserRound } from 'lucide-react';
+import { Camera, Check, Compass, Cpu, ExternalLink, Globe2, Languages, Lock, Trash2, UserRound } from 'lucide-react';
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { UserAvatar } from '@/components/ui/UserAvatar';
@@ -23,6 +23,7 @@ export default function ProfileIndex() {
         country_code: string;
         locale: 'id' | 'en';
         interests: MissionCategory[];
+        passport_is_public: boolean;
         current_password: string;
         password: string;
         password_confirmation: string;
@@ -33,6 +34,7 @@ export default function ProfileIndex() {
         country_code: user?.country_code ?? 'ID',
         locale: user?.locale ?? 'id',
         interests: user?.interests?.length ? user.interests : ['technology', 'language'],
+        passport_is_public: user?.passport_is_public ?? false,
         current_password: '',
         password: '',
         password_confirmation: '',
@@ -133,6 +135,9 @@ export default function ProfileIndex() {
 
     const avatarSrc = avatarPreview ?? user?.avatar_url ?? null;
     const avatarProcessing = avatarBusy !== null;
+    const publicPassportPath = `/p/${user?.explorer_code ?? ''}`;
+    const publicPassportUrl =
+        typeof window !== 'undefined' ? `${window.location.origin}${publicPassportPath}` : publicPassportPath;
 
     const pillarOptions: Array<{ key: MissionCategory; label: string; icon: typeof Cpu }> = [
         { key: 'technology', label: t.categories.technology, icon: Cpu },
@@ -372,6 +377,88 @@ export default function ProfileIndex() {
                                     </p>
                                 )}
                             </div>
+                        </fieldset>
+
+                        <fieldset data-reveal="up" data-reveal-delay="40" className="space-y-3 border-t border-border-hairline pt-5">
+                            <legend className="font-display text-sm font-medium text-brand-navy">
+                                {t.profile.publicPassportTitle}
+                            </legend>
+                            <div className="flex flex-col gap-4 rounded-xl border border-border-hairline bg-surface-bg p-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="flex min-w-0 items-start gap-3">
+                                    <span
+                                        aria-hidden="true"
+                                        className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-info-soft text-brand-blue"
+                                    >
+                                        <Globe2 className="h-4 w-4" strokeWidth={1.6} />
+                                    </span>
+                                    <div className="min-w-0">
+                                        <p
+                                            id="profile_public_passport_label"
+                                            className="text-sm font-semibold text-brand-navy"
+                                        >
+                                            {form.data.passport_is_public
+                                                ? t.profile.publicPassportOn
+                                                : t.profile.publicPassportOff}
+                                        </p>
+                                        <p
+                                            id="profile_public_passport_hint"
+                                            className="mt-1 text-xs leading-5 text-ink-muted"
+                                        >
+                                            {t.profile.publicPassportHint}
+                                        </p>
+                                        {form.data.passport_is_public && (
+                                            <a
+                                                href={publicPassportPath}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                aria-label={`${t.profile.publicPassportView}: ${publicPassportUrl}`}
+                                                className="mt-2 inline-flex min-h-9 max-w-full items-center gap-1.5 break-all font-mono text-xs text-brand-blue hover:underline"
+                                            >
+                                                <span className="sr-only">{t.profile.publicPassportUrlLabel}: </span>
+                                                {publicPassportUrl}
+                                                <ExternalLink
+                                                    className="h-3.5 w-3.5 shrink-0"
+                                                    strokeWidth={1.6}
+                                                    aria-hidden="true"
+                                                />
+                                            </a>
+                                        )}
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={form.data.passport_is_public}
+                                    aria-describedby="profile_public_passport_hint"
+                                    aria-label={t.profile.publicPassportToggle}
+                                    onClick={() =>
+                                        form.setData('passport_is_public', !form.data.passport_is_public)
+                                    }
+                                    className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue sm:self-center"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className={cn(
+                                            'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150',
+                                            form.data.passport_is_public
+                                                ? 'border-brand-blue bg-brand-blue-solid'
+                                                : 'border-border-hairline bg-muted',
+                                        )}
+                                    >
+                                        <span
+                                            className={cn(
+                                                'inline-block h-5 w-5 rounded-full bg-white shadow-[0_1px_3px_rgba(16,38,76,0.25)] transition-transform duration-150',
+                                                form.data.passport_is_public ? 'translate-x-[22px]' : 'translate-x-0.5',
+                                            )}
+                                        />
+                                    </span>
+                                </button>
+                            </div>
+                            {form.errors.passport_is_public && (
+                                <p role="alert" className="text-xs font-medium text-destructive">
+                                    {form.errors.passport_is_public}
+                                </p>
+                            )}
                         </fieldset>
 
                         <fieldset data-reveal="up" data-reveal-delay="80" className="space-y-4 border-t border-border-hairline pt-5">

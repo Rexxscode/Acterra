@@ -21,6 +21,7 @@ use Illuminate\Notifications\Notifiable;
     'country_code',
     'explorer_code',
     'avatar_path',
+    'passport_is_public',
     'locale',
     'interests_json',
     'team_id',
@@ -43,6 +44,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'interests_json' => 'array',
             'total_points' => 'integer',
+            'passport_is_public' => 'boolean',
             'onboarding_completed_at' => 'datetime',
         ];
     }
