@@ -11,6 +11,7 @@ import {
     Lightbulb,
     ShieldCheck,
     TrendingUp,
+    Users,
     Volume2,
     WifiOff,
 } from 'lucide-react';
@@ -168,6 +169,12 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
         { code: '03', icon: TrendingUp, title: t.about.p3Title, desc: t.about.p3Desc },
         { code: '04', icon: Globe2, title: t.about.p4Title, desc: t.about.p4Desc },
         { code: '05', icon: WifiOff, title: t.about.p5Title, desc: t.about.p5Desc },
+    ];
+
+    const yenPoints = [
+        { icon: Languages, title: t.about.yenPoint1Title, desc: t.about.yenPoint1Desc },
+        { icon: Users, title: t.about.yenPoint2Title, desc: t.about.yenPoint2Desc },
+        { icon: ShieldCheck, title: t.about.yenPoint3Title, desc: t.about.yenPoint3Desc },
     ];
 
     const handleQuickDemo = () => {
@@ -532,6 +539,51 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                                 <span>{t.about.ruleAdvanced}</span>
                             </li>
                         </ul>
+                    </div>
+
+                    <div
+                        id="tentang-yen"
+                        data-reveal="up"
+                        className="mt-8 scroll-mt-24 border-t border-border-hairline pt-8"
+                    >
+                        <p className="font-mono text-[11px] tracking-[0.12em] text-ink-muted uppercase">
+                            {t.about.yenEyebrow}
+                        </p>
+                        <h3 className="mt-2 font-display text-xl font-medium text-brand-navy">
+                            {t.about.yenTitle}
+                        </h3>
+                        <div className="mt-4 grid gap-6 lg:grid-cols-12">
+                            <div className="space-y-3 text-sm leading-7 text-ink-body lg:col-span-6">
+                                <p>{t.about.yenIntro}</p>
+                                <p>{t.about.yenRole}</p>
+                            </div>
+                            <ul className="space-y-3 lg:col-span-6">
+                                {yenPoints.map((point) => {
+                                    const Icon = point.icon;
+                                    return (
+                                        <li
+                                            key={point.title}
+                                            className="flex items-start gap-3 rounded-lg border border-border-hairline bg-surface-bg p-3.5"
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface-card text-brand-navy"
+                                            >
+                                                <Icon className="h-4 w-4" strokeWidth={1.5} />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-semibold text-brand-navy">
+                                                    {point.title}
+                                                </p>
+                                                <p className="mt-0.5 text-xs leading-5 text-ink-muted">
+                                                    {point.desc}
+                                                </p>
+                                            </div>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </div>
                     </div>
 
                     <div

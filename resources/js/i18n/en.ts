@@ -156,7 +156,22 @@ export const en: TranslationSchema = {
         rulesTitle: 'Transparent Scoring & Stamp Rules',
         ruleBeginner: 'Beginner (Instant Stamp): 100 pts + Standard Stamp after completing all steps and writing a reflection.',
         ruleIntermediate: 'Intermediate (Mentor Review): 200–250 pts + Verified Gold Stamp after mentor approval.',
-        ruleAdvanced: 'Advanced (Mentor Review): 250–300 pts + Verified Gold Stamp + full contribution to team growth.',
+        ruleAdvanced: 'Advanced (Mentor Review): 250-300 pts + Verified Gold Stamp + full contribution to team growth.',
+        yenEyebrow: 'The YEN Community',
+        yenTitle: 'About YEN',
+        yenIntro:
+            'Young Explorers Network (YEN) is a network of secondary-school students across Indonesian cities and several countries who run language exchanges, inter-school collaborations, and social actions in their own communities.',
+        yenRole:
+            'Within this network, ACTERRA works as an expedition workspace: members find relevant projects, document their process and evidence, then collect impact stamps that teachers and community coordinators can verify.',
+        yenPoint1Title: 'Cross-cultural learning',
+        yenPoint1Desc:
+            'Phrase cards and Culture Tips help members start conversations with peers from other schools or countries.',
+        yenPoint2Title: 'Inter-school collaboration',
+        yenPoint2Desc:
+            'Teams can span multiple schools and countries while each member’s contribution stays clearly visible.',
+        yenPoint3Title: 'Trustworthy track record',
+        yenPoint3Desc:
+            'Stamps and the public passport let members show their achievements again to schools, mentors, or partners.',
     },
     auth: {
         loginTitle: 'Sign In to ACTERRA',

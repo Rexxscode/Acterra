@@ -154,7 +154,22 @@ export const id = {
         rulesTitle: 'Aturan Transparan Poin & Stempel',
         ruleBeginner: 'Misi Pemula (Stempel Langsung): 100 poin + Stempel Standar setelah semua langkah dicentang dan refleksi diisi.',
         ruleIntermediate: 'Misi Menengah (Verifikasi Mentor): 200–250 poin + Stempel Emas setelah bukti disetujui mentor.',
-        ruleAdvanced: 'Misi Lanjutan (Verifikasi Mentor): 250–300 poin + Stempel Emas + kontribusi penuh ke skor pertumbuhan tim.',
+        ruleAdvanced: 'Misi Lanjutan (Verifikasi Mentor): 250-300 poin + Stempel Emas + kontribusi penuh ke skor pertumbuhan tim.',
+        yenEyebrow: 'Ekosistem YEN',
+        yenTitle: 'Tentang YEN',
+        yenIntro:
+            'Young Explorers Network (YEN) adalah jaringan pelajar tingkat menengah yang tersebar di sejumlah kota Indonesia dan mancanegara. Anggota YEN rutin menggelar pertukaran bahasa, kolaborasi antarsekolah, serta aksi sosial di komunitas masing-masing.',
+        yenRole:
+            'Dalam ekosistem ini, ACTERRA berperan sebagai ruang kerja ekspedisi: anggota menemukan proyek yang relevan, mendokumentasikan proses dan bukti, lalu mengumpulkan cap dampak yang dapat diperiksa guru pendamping maupun pengurus komunitas.',
+        yenPoint1Title: 'Belajar lintas budaya',
+        yenPoint1Desc:
+            'Kartu ungkapan dan Culture Tip membantu anggota membuka percakapan dengan lawan bicara lintas sekolah maupun lintas negara.',
+        yenPoint2Title: 'Kolaborasi lintas sekolah',
+        yenPoint2Desc:
+            'Tim bisa tersebar di beberapa sekolah dan negara, sementara kontribusi tiap anggota tetap terbaca jelas.',
+        yenPoint3Title: 'Rekam jejak tepercaya',
+        yenPoint3Desc:
+            'Stempel dan paspor publik membuat capaian anggota dapat ditunjukkan kembali ke sekolah, mentor, atau mitra.',
     },
     auth: {
         loginTitle: 'Masuk ke ACTERRA',
