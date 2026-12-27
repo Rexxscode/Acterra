@@ -6,10 +6,17 @@ import { createRoot } from 'react-dom/client';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Acterra';
 
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => undefined);
-    });
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+    if (import.meta.env.PROD) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+        });
+    } else {
+        navigator.serviceWorker
+            .getRegistrations()
+            .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+            .catch(() => undefined);
+    }
 }
 
 const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx');
