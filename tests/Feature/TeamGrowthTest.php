@@ -35,6 +35,7 @@ class TeamGrowthTest extends TestCase
 
         PassportStamp::create([
             'user_id' => $nadia->id,
+            'team_id' => $team->id,
             'mission_id' => $safetyMission->id,
             'stamp_code' => $safetyMission->stamp_code,
             'verification_badge' => 'standard',
@@ -46,6 +47,7 @@ class TeamGrowthTest extends TestCase
 
         PassportStamp::create([
             'user_id' => $lina->id,
+            'team_id' => $team->id,
             'mission_id' => $microMap->id,
             'stamp_code' => $microMap->stamp_code,
             'verification_badge' => 'verified_gold',
@@ -63,7 +65,8 @@ class TeamGrowthTest extends TestCase
 
         $this->assertSame('meridian-civic-lab', $fastest->slug);
         $this->assertSame(750, $fastest->pointsLast7Days());
-        $this->assertSame('nusantara-bridges', $top->slug);
+        $this->assertSame('meridian-civic-lab', $top->slug);
+        $this->assertSame(750, $top->total_points);
     }
 
     public function test_teams_board_and_admin_dashboard_expose_computed_growth(): void
@@ -75,10 +78,10 @@ class TeamGrowthTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Teams/Index')
                 ->has('teams', 6)
-                ->where('teams.0.slug', 'nusantara-bridges')
-                ->where('teams.0.points_last_7d', 650)
-                ->where('teams.3.slug', 'meridian-civic-lab')
-                ->where('teams.3.points_last_7d', 750));
+                ->where('teams.0.slug', 'meridian-civic-lab')
+                ->where('teams.0.points_last_7d', 750)
+                ->where('teams.1.slug', 'nusantara-bridges')
+                ->where('teams.1.points_last_7d', 650));
 
         $topMission = Mission::query()
             ->withCount('participations')

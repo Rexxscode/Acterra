@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 #[Fillable([
     'name',
@@ -17,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
     'description_id',
     'description_en',
     'leader_id',
+    'disbanded_at',
     'total_points',
 ])]
 class Team extends Model
@@ -28,7 +28,18 @@ class Team extends Model
     {
         return [
             'total_points' => 'integer',
+            'disbanded_at' => 'datetime',
         ];
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereNull('disbanded_at');
+    }
+
+    public function isDisbanded(): bool
+    {
+        return $this->disbanded_at !== null;
     }
 
     public function leader(): BelongsTo
@@ -46,13 +57,18 @@ class Team extends Model
         return $this->hasMany(TeamAppreciation::class);
     }
 
-    public function stamps(): HasManyThrough
+    public function stamps(): HasMany
     {
-        return $this->hasManyThrough(PassportStamp::class, User::class, 'team_id', 'user_id');
+        return $this->hasMany(PassportStamp::class, 'team_id');
+    }
+
+    public function joinRequests(): HasMany
+    {
+        return $this->hasMany(TeamJoinRequest::class);
     }
 
     /**
-     * Attach the 7-day point window computed from stamped award timestamps.
+     * Attach the 7-day point window computed from stamps owned by this team.
      */
     public function scopeWithGrowth(Builder $query): Builder
     {

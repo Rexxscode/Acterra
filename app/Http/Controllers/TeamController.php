@@ -6,6 +6,7 @@ use App\Actions\JoinOrCreateTeamAction;
 use App\Models\ActivityLog;
 use App\Models\Team;
 use App\Models\TeamAppreciation;
+use App\Models\TeamJoinRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,8 +20,15 @@ class TeamController extends Controller
     public function index(): Response
     {
         $teams = Team::query()
+            ->active()
             ->withGrowth()
-            ->with(['members' => fn ($q) => $q->with(['stamps.mission:id,category'])])
+            ->with([
+                'members' => fn ($q) => $q->select('id', 'team_id', 'school_name', 'country_code'),
+                'stamps' => fn ($q) => $q
+                    ->with(['mission:id,category', 'user:id,school_name,country_code']),
+            ])
+            ->orderByDesc('total_points')
+            ->orderBy('id')
             ->get()
             ->map(fn (Team $team) => $this->serializeTeam($team, false))
             ->values();
@@ -32,22 +40,75 @@ class TeamController extends Controller
 
     public function show(Request $request, Team $team): Response
     {
+        abort_if($team->isDisbanded(), 404);
+
         $team = Team::query()
+            ->active()
             ->withGrowth()
             ->with([
                 'leader:id,name',
-                'members' => fn ($q) => $q->with(['stamps.mission:id,category'])->orderByDesc('total_points'),
+                'members' => fn ($q) => $q
+                    ->withCount('stamps as stamps_count')
+                    ->orderByDesc('total_points')
+                    ->orderBy('id'),
                 'appreciations' => fn ($q) => $q->with(['sender:id,name', 'recipient:id,name'])->latest()->take(12),
+                'stamps' => fn ($q) => $q
+                    ->with(['mission:id,category', 'user:id,school_name,country_code']),
             ])
             ->findOrFail($team->id);
 
+        $viewer = $request->user();
         $payload = $this->serializeTeam($team, true);
-        $payload['appreciated_recipient_ids'] = $request->user()
+        $payload['appreciated_recipient_ids'] = $viewer
             ? TeamAppreciation::where('team_id', $team->id)
-                ->where('sender_id', $request->user()->id)
+                ->where('sender_id', $viewer->id)
                 ->pluck('recipient_id')
                 ->all()
             : [];
+
+        $payload['my_join_request'] = null;
+        if ($viewer) {
+            $mine = TeamJoinRequest::query()
+                ->where('team_id', $team->id)
+                ->where('user_id', $viewer->id)
+                ->where('status', TeamJoinRequest::STATUS_PENDING)
+                ->latest('id')
+                ->first();
+
+            if ($mine) {
+                $payload['my_join_request'] = [
+                    'id' => $mine->id,
+                    'message' => $mine->message,
+                    'created_at' => $mine->created_at?->toIso8601String(),
+                ];
+            }
+        }
+
+        $payload['join_requests'] = [];
+        if ($viewer && (int) $viewer->id === (int) $team->leader_id) {
+            $payload['join_requests'] = TeamJoinRequest::query()
+                ->where('team_id', $team->id)
+                ->where('status', TeamJoinRequest::STATUS_PENDING)
+                ->with(['user' => fn ($q) => $q->withCount('stamps as stamps_count')])
+                ->latest('id')
+                ->get()
+                ->filter(fn (TeamJoinRequest $jr) => $jr->user !== null)
+                ->map(fn (TeamJoinRequest $jr) => [
+                    'id' => $jr->id,
+                    'message' => $jr->message,
+                    'created_at' => $jr->created_at?->toIso8601String(),
+                    'user' => [
+                        'id' => $jr->user->id,
+                        'name' => $jr->user->name,
+                        'school_name' => $jr->user->school_name,
+                        'country_code' => $jr->user->country_code,
+                        'total_points' => (int) $jr->user->total_points,
+                        'stamps_count' => (int) ($jr->user->stamps_count ?? 0),
+                    ],
+                ])
+                ->values()
+                ->all();
+        }
 
         $appreciationCounts = TeamAppreciation::query()
             ->where('team_id', $team->id)
@@ -180,7 +241,11 @@ class TeamController extends Controller
 
     public function join(Request $request, Team $team, JoinOrCreateTeamAction $action): RedirectResponse
     {
-        $action->join($request->user(), $team);
+        $validated = $request->validate([
+            'invite_code' => ['required', 'string', 'max:16'],
+        ]);
+
+        $action->joinViaInvite($request->user(), $team, $validated['invite_code']);
         $isEn = $request->session()->get('locale') === 'en';
 
         return back()->with(
@@ -189,14 +254,110 @@ class TeamController extends Controller
         );
     }
 
-    public function leave(Request $request, JoinOrCreateTeamAction $action): RedirectResponse
+    public function requestJoin(Request $request, Team $team, JoinOrCreateTeamAction $action): RedirectResponse
     {
-        $action->leave($request->user());
+        $validated = $request->validate([
+            'message' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        $action->requestJoin($request->user(), $team, $validated['message'] ?? null);
         $isEn = $request->session()->get('locale') === 'en';
 
         return back()->with(
             'success',
-            $isEn ? 'You left your previous team' : 'Kamu telah keluar dari tim sebelumnya',
+            $isEn
+                ? 'Join request sent to the team leader.'
+                : 'Permintaan bergabung dikirim ke ketua tim.',
+        );
+    }
+
+    public function cancelRequest(Request $request, JoinOrCreateTeamAction $action): RedirectResponse
+    {
+        $action->cancelPendingRequests($request->user());
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with(
+            'success',
+            $isEn ? 'Join request cancelled.' : 'Permintaan bergabung dibatalkan.',
+        );
+    }
+
+    public function approveRequest(Request $request, Team $team, TeamJoinRequest $joinRequest, JoinOrCreateTeamAction $action): RedirectResponse
+    {
+        abort_unless((int) $joinRequest->team_id === (int) $team->id, 404);
+
+        $result = $action->approveJoinRequest($request->user(), $team, $joinRequest);
+        $isEn = $request->session()->get('locale') === 'en';
+
+        if ($result->status === TeamJoinRequest::STATUS_ACCEPTED) {
+            return back()->with(
+                'success',
+                $isEn ? 'Join request approved.' : 'Permintaan bergabung disetujui.',
+            );
+        }
+
+        return back()->with(
+            'error',
+            $isEn
+                ? 'This explorer already joined another team, so the request was closed.'
+                : 'Penjelajah ini sudah bergabung dengan tim lain, jadi permintaan ditutup.',
+        );
+    }
+
+    public function declineRequest(Request $request, Team $team, TeamJoinRequest $joinRequest, JoinOrCreateTeamAction $action): RedirectResponse
+    {
+        abort_unless((int) $joinRequest->team_id === (int) $team->id, 404);
+
+        $action->declineJoinRequest($request->user(), $team, $joinRequest);
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with(
+            'success',
+            $isEn ? 'Join request declined.' : 'Permintaan bergabung ditolak.',
+        );
+    }
+
+    public function leave(Request $request, JoinOrCreateTeamAction $action): RedirectResponse
+    {
+        $disbanded = $action->leave($request->user());
+        $isEn = $request->session()->get('locale') === 'en';
+
+        if ($disbanded) {
+            return redirect('/teams')->with(
+                'success',
+                $isEn
+                    ? 'Your team was disbanded and archived.'
+                    : 'Tim kamu telah dibubarkan dan diarsipkan.',
+            );
+        }
+
+        return back()->with(
+            'success',
+            $isEn ? 'You left your team.' : 'Kamu telah keluar dari tim.',
+        );
+    }
+
+    public function disband(Request $request, Team $team, JoinOrCreateTeamAction $action): RedirectResponse
+    {
+        $action->disband($request->user(), $team);
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return redirect('/teams')->with(
+            'success',
+            $isEn
+                ? "Team \"{$team->name}\" was disbanded and archived."
+                : "Tim \"{$team->name}\" telah dibubarkan dan diarsipkan.",
+        );
+    }
+
+    public function kickMember(Request $request, Team $team, User $member, JoinOrCreateTeamAction $action): RedirectResponse
+    {
+        $action->kickMember($request->user(), $team, $member);
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with(
+            'success',
+            $isEn ? "{$member->name} was removed from the team." : "{$member->name} dikeluarkan dari tim.",
         );
     }
 
@@ -239,6 +400,7 @@ class TeamController extends Controller
 
     private function ensureLeader(Request $request, Team $team): void
     {
+        abort_if($team->isDisbanded(), 404);
         abort_unless($request->user() && (int) $request->user()->id === (int) $team->leader_id, 403);
     }
 
@@ -249,7 +411,6 @@ class TeamController extends Controller
      */
     private function teamActivityFeed(Team $team): array
     {
-        $memberIds = $team->members->pluck('id')->all();
         $memberNames = $team->members->pluck('name')->all();
 
         $logs = ActivityLog::query()
@@ -272,7 +433,15 @@ class TeamController extends Controller
         $entries = [];
 
         foreach ($logs as $log) {
-            if (! in_array($log->action, ['team.created', 'team.joined', 'team.left', 'team.leader_transferred', 'team.cosigned'], true)) {
+            if (! in_array($log->action, [
+                'team.created',
+                'team.joined',
+                'team.left',
+                'team.kicked',
+                'team.disbanded',
+                'team.leader_transferred',
+                'team.cosigned',
+            ], true)) {
                 continue;
             }
 
@@ -317,12 +486,6 @@ class TeamController extends Controller
             if ($member->country_code) {
                 $countries[] = $member->country_code;
             }
-            foreach ($member->stamps as $stamp) {
-                $cat = $stamp->mission?->category;
-                if ($cat && isset($breakdown[$cat])) {
-                    $breakdown[$cat]++;
-                }
-            }
 
             $schoolName = $member->school_name ?: '-';
             $countryCode = $member->country_code ?: 'ID';
@@ -338,8 +501,6 @@ class TeamController extends Controller
                 ];
             }
             $schoolMap[$schoolKey]['members_count']++;
-            $schoolMap[$schoolKey]['stamps_count'] += $member->stamps->count();
-            $schoolMap[$schoolKey]['total_points'] += (int) $member->total_points;
 
             if (! isset($countryMap[$countryCode])) {
                 $countryMap[$countryCode] = [
@@ -350,6 +511,31 @@ class TeamController extends Controller
             }
             $countryMap[$countryCode]['members_count']++;
             $countryMap[$countryCode]['schools'][$schoolName] = true;
+        }
+
+        // Team points only come from stamps awarded while the explorer was in this team.
+        foreach ($team->stamps as $stamp) {
+            $category = $stamp->mission?->category;
+            if ($category && isset($breakdown[$category])) {
+                $breakdown[$category]++;
+            }
+
+            $owner = $stamp->user;
+            $schoolName = $owner?->school_name ?: '-';
+            $countryCode = $owner?->country_code ?: 'ID';
+            $schoolKey = $schoolName.'|'.$countryCode;
+
+            if (! isset($schoolMap[$schoolKey])) {
+                $schoolMap[$schoolKey] = [
+                    'school_name' => $schoolName,
+                    'country_code' => $countryCode,
+                    'members_count' => 0,
+                    'stamps_count' => 0,
+                    'total_points' => 0,
+                ];
+            }
+            $schoolMap[$schoolKey]['stamps_count']++;
+            $schoolMap[$schoolKey]['total_points'] += (int) $stamp->points_awarded;
         }
 
         $schoolDistribution = array_values($schoolMap);
@@ -375,7 +561,7 @@ class TeamController extends Controller
             'logo_url' => $team->logo_path ? '/storage/'.ltrim($team->logo_path, '/') : null,
             'description_id' => $team->description_id,
             'description_en' => $team->description_en,
-            'total_points' => $team->total_points,
+            'total_points' => (int) $team->total_points,
             'points_last_7d' => $team->pointsLast7Days(),
             'members_count' => $team->members->count(),
             'schools' => array_values(array_unique($schools)),
@@ -388,7 +574,9 @@ class TeamController extends Controller
 
         if ($includeMembers) {
             $payload['invite_code'] = $team->invite_code;
-            $payload['invite_url'] = url("/teams/{$team->slug}?invite={$team->invite_code}");
+            $payload['invite_url'] = $team->invite_code
+                ? url("/teams/{$team->slug}?invite={$team->invite_code}")
+                : null;
 
             $payload['members'] = $team->members->map(fn ($m) => [
                 'id' => $m->id,
@@ -397,7 +585,7 @@ class TeamController extends Controller
                 'country_code' => $m->country_code,
                 'role' => $m->role,
                 'total_points' => $m->total_points,
-                'stamps_count' => $m->stamps->count(),
+                'stamps_count' => (int) ($m->stamps_count ?? 0),
             ])->all();
 
             $payload['appreciations'] = $team->appreciations->map(fn ($a) => [

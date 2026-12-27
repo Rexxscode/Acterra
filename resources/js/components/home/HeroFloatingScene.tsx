@@ -1,4 +1,3 @@
-import { Plane } from 'lucide-react';
 import { InkStamp } from '@/components/passport/InkStamp';
 import { useT } from '@/i18n/useT';
 import { cn } from '@/lib/utils';
@@ -205,8 +204,8 @@ export function HeroFloatingScene() {
 
             {/* Paper plane badge */}
             <div className="absolute right-1 bottom-5 z-40 -rotate-[10deg]">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border-hairline bg-surface-card text-brand-blue shadow-[0_4px_12px_rgba(16,38,76,0.10)]">
-                    <Plane className="h-4 w-4" strokeWidth={1.5} />
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border-hairline bg-surface-card shadow-[0_4px_12px_rgba(16,38,76,0.10)]">
+                    <img src="/images/plane.png" alt="" draggable={false} className="h-4 w-auto object-contain" />
                 </span>
             </div>
         </div>

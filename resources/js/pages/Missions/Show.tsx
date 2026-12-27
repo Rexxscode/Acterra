@@ -15,7 +15,7 @@ import {
     Zap,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { CategoryBadge } from '@/components/ui/CategoryBadge';
@@ -24,7 +24,12 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
 import { GSAP_EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
-import { consumeMissionTicketArrival } from '@/lib/missionTransition';
+import {
+    abortMissionTransition,
+    bindMissionHeader,
+    consumeMissionTicketArrival,
+    MISSION_TRANSITION,
+} from '@/lib/missionTransition';
 import { cn } from '@/lib/utils';
 import type { Mission, Participation, SharedProps } from '@/types/models';
 
@@ -39,10 +44,29 @@ export default function MissionShow({ mission, participation }: MissionShowProps
     const { auth } = usePage<SharedProps>().props;
     const { t, pick, locale } = useT();
     const isOnline = useOnlineStatus();
-    const [ticketArrival] = useState(() => {
-        const arrivedFromTicket = consumeMissionTicketArrival();
-        return arrivedFromTicket && typeof document !== 'undefined' && 'startViewTransition' in document;
+    const [arrivalElapsed, setArrivalElapsed] = useState<number | null>(() => {
+        const arrival = consumeMissionTicketArrival();
+        return arrival ? arrival.elapsed : null;
     });
+    const transitioning = arrivalElapsed !== null;
+    const headerRef = useRef<HTMLElement | null>(null);
+
+    useLayoutEffect(() => {
+        if (arrivalElapsed === null) return;
+        const header = headerRef.current;
+        if (header) {
+            bindMissionHeader(header);
+        }
+        const remaining = Math.max(0, MISSION_TRANSITION.totalDuration - arrivalElapsed);
+        const timer = window.setTimeout(() => setArrivalElapsed(null), remaining);
+        return () => {
+            window.clearTimeout(timer);
+            abortMissionTransition();
+        };
+    }, []);
+
+    const revealDelay = (baseMs: number): string | undefined =>
+        arrivalElapsed === null ? undefined : `${Math.round(baseMs - arrivalElapsed)}ms`;
 
     const userId = auth.user?.id ?? 'guest';
     const steps = mission.steps ?? [];
@@ -314,7 +338,10 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                 {
                     scaleX: progressPct / 100,
                     duration: previousPct === progressPct ? 0 : 0.55,
-                    delay: previousPct === 0 && ticketArrival ? 0.55 : 0,
+                    delay:
+                        previousPct === 0 && transitioning
+                            ? Math.max(0, (MISSION_TRANSITION.pointsDelay - (arrivalElapsed ?? 0)) / 1000)
+                            : 0,
                     ease: GSAP_EASE.out,
                     overwrite: true,
                 },
@@ -327,10 +354,16 @@ export default function MissionShow({ mission, participation }: MissionShowProps
         <AppLayout>
             <Head title={pick(mission.title_id, mission.title_en)} />
 
-            <div className={cn('mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10', ticketArrival && 'mission-transition')}>
+            <div
+                className={cn(
+                    'mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10',
+                    transitioning && 'mission-transition',
+                )}
+            >
                 <Link
                     href="/missions"
-                    className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-muted hover:text-brand-navy"
+                    className="mission-back-link inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-muted hover:text-brand-navy"
+                    style={{ animationDelay: revealDelay(MISSION_TRANSITION.backLinkDelay) }}
                 >
                     <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     {t.common.back} · {t.missions.title}
@@ -338,9 +371,9 @@ export default function MissionShow({ mission, participation }: MissionShowProps
 
                 {/* Mission Header Ticket */}
                 <section
+                    ref={headerRef}
                     data-reveal="up"
-                    style={{ viewTransitionName: 'mission-ticket-body' }}
-                    className="mt-2 rounded-xl border border-border-hairline bg-surface-card"
+                    className="mission-header mt-2 rounded-xl border border-border-hairline bg-surface-card"
                 >
                     <div className="p-6 sm:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -349,26 +382,26 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                 <span className="font-mono text-xs text-ink-muted">{mission.code}</span>
                                 <Badge variant="neutral">{t.difficulties[mission.difficulty]}</Badge>
                             </div>
-                            <div className="mission-reveal-points font-mono text-xl font-medium text-brand-navy tabular-nums">
+                            <div
+                                className="mission-reveal-points font-mono text-xl font-medium text-brand-navy tabular-nums"
+                                style={{ animationDelay: revealDelay(MISSION_TRANSITION.pointsDelay) }}
+                            >
                                 +{mission.points}{' '}
                                 <span className="font-sans text-xs text-ink-muted">{t.common.points}</span>
                             </div>
                         </div>
 
-                        <h1
-                            style={{ viewTransitionName: 'mission-title-morph' }}
-                            className="mt-4 font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl"
-                        >
+                        <h1 className="mt-4 font-display text-2xl font-medium tracking-[-0.015em] text-brand-navy sm:text-3xl">
                             {pick(mission.title_id, mission.title_en)}
                         </h1>
-                        <p
-                            style={{ viewTransitionName: 'mission-summary-morph' }}
-                            className="mt-2 text-sm leading-6 text-ink-body sm:text-base"
-                        >
+                        <p className="mt-2 text-sm leading-6 text-ink-body sm:text-base">
                             {pick(mission.summary_id, mission.summary_en)}
                         </p>
 
-                        <div className="mission-reveal-meta mt-5 flex flex-wrap items-center gap-4 text-xs text-ink-muted">
+                        <div
+                            className="mission-reveal-meta mt-5 flex flex-wrap items-center gap-4 text-xs text-ink-muted"
+                            style={{ animationDelay: revealDelay(MISSION_TRANSITION.metaDelay) }}
+                        >
                             <span className="inline-flex items-center gap-2">
                                 <Clock className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
                                 <span className="font-mono tabular-nums">{mission.estimated_minutes}</span>{' '}
@@ -402,7 +435,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                 {/* Mission Objective */}
                 <section
                     className="mission-reveal mt-6 rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8"
-                    style={{ animationDelay: '500ms' }}
+                    style={{ animationDelay: revealDelay(MISSION_TRANSITION.objectiveDelay) }}
                 >
                     <h2 className="font-display text-xl font-medium text-brand-navy">{t.missions.objectiveTitle}</h2>
                     <p className="mt-2 text-sm leading-6 text-ink-body sm:text-base">
@@ -415,7 +448,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                     <div
                         role="status"
                         className="mission-reveal mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-success-border bg-status-success-soft px-5 py-4 text-sm font-medium text-status-success-text"
-                        style={{ animationDelay: '560ms' }}
+                        style={{ animationDelay: revealDelay(MISSION_TRANSITION.statusDelay) }}
                     >
                         <span className="inline-flex items-center gap-2">
                             <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
@@ -431,7 +464,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                     <div
                         role="status"
                         className="mission-reveal mt-5 rounded-xl border border-accent-amber/50 bg-accent-amber-soft px-5 py-4 text-sm text-accent-amber-ink"
-                        style={{ animationDelay: '560ms' }}
+                        style={{ animationDelay: revealDelay(MISSION_TRANSITION.statusDelay) }}
                     >
                         <p className="flex items-start gap-2 font-medium">
                             <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
@@ -448,7 +481,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                     <div
                         role="alert"
                         className="mission-reveal mt-5 rounded-xl border border-status-danger-border bg-status-danger-soft px-5 py-4 text-sm text-destructive"
-                        style={{ animationDelay: '560ms' }}
+                        style={{ animationDelay: revealDelay(MISSION_TRANSITION.statusDelay) }}
                     >
                         <p className="flex items-center gap-2 font-medium">
                             <AlertCircle className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -461,7 +494,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                 {/* Action Steps Checklist */}
                 <section
                     className="mission-reveal mt-6 rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8"
-                    style={{ animationDelay: '570ms' }}
+                    style={{ animationDelay: revealDelay(MISSION_TRANSITION.stepsDelay) }}
                 >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <h2 className="font-display text-xl font-medium text-brand-navy">{t.missions.stepsTitle}</h2>
@@ -583,7 +616,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                 {canSubmit && (
                     <section
                         className="mission-reveal mt-6 rounded-xl border border-border-hairline bg-surface-card p-6 sm:p-8"
-                        style={{ animationDelay: '640ms' }}
+                        style={{ animationDelay: revealDelay(MISSION_TRANSITION.formDelay) }}
                     >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="font-display text-xl font-medium text-brand-navy">
@@ -748,7 +781,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                 {participation?.latest_submission && (isApproved || isUnderReview) && (
                     <section
                         className="mission-reveal mt-6 rounded-xl border border-border-hairline bg-surface-card p-6"
-                        style={{ animationDelay: '640ms' }}
+                        style={{ animationDelay: revealDelay(MISSION_TRANSITION.submissionDelay) }}
                     >
                         <h2 className="font-display text-base font-medium text-brand-navy">
                             {t.missions.evidenceTitle}
@@ -795,7 +828,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                 {submissionHistory.length > 1 && (
                     <section
                         className="mission-reveal mt-6 rounded-xl border border-border-hairline bg-surface-card p-6"
-                        style={{ animationDelay: '700ms' }}
+                        style={{ animationDelay: revealDelay(MISSION_TRANSITION.historyDelay) }}
                     >
                         <h2 className="font-display text-base font-medium text-brand-navy">
                             {t.missions.submissionHistoryTitle}

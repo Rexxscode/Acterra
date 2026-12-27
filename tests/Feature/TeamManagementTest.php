@@ -181,15 +181,15 @@ class TeamManagementTest extends TestCase
         $response->assertSee('name="twitter:title" content="'.$team->name.' · Acterra"', false);
     }
 
-    public function test_empty_team_is_deleted_automatically_when_last_member_leaves(): void
+    public function test_solo_leader_leaving_archives_team_instead_of_deleting(): void
     {
         $rendra = User::where('email', 'rendra@acterra.demo')->firstOrFail();
 
         $this->actingAs($rendra)
             ->post('/teams', [
                 'name' => 'Solo Studio',
-                'description_id' => 'Tim sementara untuk menguji penghapusan otomatis.',
-                'description_en' => 'Temporary team used to verify automatic cleanup.',
+                'description_id' => 'Tim sementara untuk menguji pengarsipan otomatis.',
+                'description_en' => 'Temporary team used to verify automatic archiving.',
             ])
             ->assertRedirect('/teams/solo-studio');
 
@@ -197,24 +197,32 @@ class TeamManagementTest extends TestCase
 
         $this->actingAs($rendra)
             ->delete('/teams/leave')
-            ->assertRedirect()
+            ->assertRedirect('/teams')
             ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseMissing('teams', ['id' => $team->id]);
+        $team->refresh();
+        $this->assertNotNull($team->disbanded_at);
+        $this->assertNull($team->invite_code);
         $this->assertSame('explorer', $rendra->fresh()->role);
         $this->assertNull($rendra->fresh()->team_id);
+        $this->get('/teams/solo-studio')->assertNotFound();
     }
 
-    public function test_auto_succession_notifies_promoted_leader(): void
+    public function test_leader_cannot_leave_while_members_remain_and_no_auto_succession_occurs(): void
     {
         $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
         $farhan = User::where('email', 'farhan@acterra.demo')->firstOrFail();
+        $team = Team::where('slug', 'nusantara-bridges')->firstOrFail();
 
         $this->actingAs($raka)
             ->delete('/teams/leave')
-            ->assertRedirect();
+            ->assertSessionHasErrors('leader');
 
-        $this->assertTrue(
+        $team->refresh();
+        $this->assertSame($raka->id, $team->leader_id);
+        $this->assertNull($team->disbanded_at);
+        $this->assertSame('team_leader', $raka->fresh()->role);
+        $this->assertFalse(
             $farhan->notifications()->where('type', 'leader_promoted')->exists(),
         );
     }

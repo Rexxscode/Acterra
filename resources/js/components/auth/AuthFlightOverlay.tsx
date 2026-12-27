@@ -54,8 +54,6 @@ const SPEED_DASHES: Array<[number, number, number]> = [
     [860, 360, 22],
 ];
 
-const PLANE_WINDOWS = [92, 112, 132, 152, 172];
-
 const TRAIL_DOTS = Array.from({ length: 16 }, (_, index) => {
     const p = index / 15;
     return {
@@ -133,17 +131,12 @@ export function AuthFlightOverlay() {
 
             <div className="auth-flight-layer auth-flight-plane">
                 <div className="auth-flight-plane-inner">
-                    <svg viewBox="0 0 280 110" className="auth-flight-plane-svg">
-                        <polygon points="196,36 240,2 262,2 232,36" fill="#12264F" />
-                        <polygon points="196,74 240,108 262,108 232,74" fill="#12264F" />
-                        <polygon points="244,36 266,18 276,18 258,36" fill="#12264F" />
-                        <polygon points="244,74 266,92 276,92 258,74" fill="#12264F" />
-                        <rect x="8" y="32" width="238" height="46" rx="23" fill="#2457D6" />
-                        <rect x="20" y="40" width="34" height="18" rx="9" fill="#BFD3FF" />
-                        {PLANE_WINDOWS.map((cx) => (
-                            <circle key={cx} cx={cx} cy="55" r="5.5" fill="#FFFFFF" />
-                        ))}
-                    </svg>
+                    <img
+                        src="/images/plane.png"
+                        alt=""
+                        draggable={false}
+                        className="auth-flight-plane-img"
+                    />
                 </div>
             </div>
         </div>

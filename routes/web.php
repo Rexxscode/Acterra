@@ -23,7 +23,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::redirect('/about', '/#tentang')->name('about');
-Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
+Route::post('/locale', [LocaleController::class, 'update'])
+    ->middleware('throttle:locale-write')
+    ->name('locale.update');
 Route::post('/demo-login/{key}', [DemoAuthController::class, 'switch'])
     ->middleware('throttle:demo-login')
     ->name('demo.switch');
@@ -36,9 +38,12 @@ Route::get('/language-hub', [LanguageHubController::class, 'index'])->name('lang
 Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
 Route::get('/teams/{team:slug}', [TeamController::class, 'show'])->name('teams.show');
 
-Route::get('/p/{explorerCode}', [PublicPassportController::class, 'show'])->name('passport.public');
+Route::get('/p/{explorerCode}', [PublicPassportController::class, 'show'])
+    ->middleware('throttle:public-passport')
+    ->name('passport.public');
 
 Route::get('/submissions/{submission}/attachment', [SubmissionController::class, 'attachment'])
+    ->middleware('throttle:public-attachment')
     ->name('submissions.attachment');
 
 Route::middleware('guest')->group(function (): void {
@@ -70,11 +75,19 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('throttle:profile-update')
         ->name('profile.avatar.destroy');
     Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
-    Route::post('/onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
+    Route::post('/onboarding', [OnboardingController::class, 'store'])
+        ->middleware('throttle:onboarding')
+        ->name('onboarding.store');
 
-    Route::post('/missions/{mission:slug}/start', [ParticipationController::class, 'start'])->name('missions.start');
-    Route::patch('/missions/{mission:slug}/steps', [ParticipationController::class, 'toggleStep'])->name('missions.steps');
-    Route::post('/missions/{mission:slug}/submit', [SubmissionController::class, 'store'])->name('missions.submit');
+    Route::post('/missions/{mission:slug}/start', [ParticipationController::class, 'start'])
+        ->middleware('throttle:mission-write')
+        ->name('missions.start');
+    Route::patch('/missions/{mission:slug}/steps', [ParticipationController::class, 'toggleStep'])
+        ->middleware('throttle:mission-write')
+        ->name('missions.steps');
+    Route::post('/missions/{mission:slug}/submit', [SubmissionController::class, 'store'])
+        ->middleware('throttle:mission-write')
+        ->name('missions.submit');
 
     Route::get('/passport', [PassportController::class, 'show'])->name('passport.show');
 
@@ -98,6 +111,22 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
     Route::post('/teams/{team:slug}/join', [TeamController::class, 'join'])->name('teams.join');
     Route::delete('/teams/leave', [TeamController::class, 'leave'])->name('teams.leave');
+    Route::delete('/teams/join-requests', [TeamController::class, 'cancelRequest'])->name('teams.join-requests.cancel');
+    Route::post('/teams/{team:slug}/join-requests', [TeamController::class, 'requestJoin'])
+        ->middleware('throttle:team-write')
+        ->name('teams.join-requests.store');
+    Route::post('/teams/{team:slug}/join-requests/{joinRequest}/approve', [TeamController::class, 'approveRequest'])
+        ->middleware('throttle:team-write')
+        ->name('teams.join-requests.approve');
+    Route::post('/teams/{team:slug}/join-requests/{joinRequest}/decline', [TeamController::class, 'declineRequest'])
+        ->middleware('throttle:team-write')
+        ->name('teams.join-requests.decline');
+    Route::post('/teams/{team:slug}/disband', [TeamController::class, 'disband'])
+        ->middleware('throttle:team-write')
+        ->name('teams.disband');
+    Route::delete('/teams/{team:slug}/members/{member}', [TeamController::class, 'kickMember'])
+        ->middleware('throttle:team-write')
+        ->name('teams.members.kick');
     Route::patch('/teams/{team:slug}', [TeamController::class, 'update'])
         ->middleware('throttle:team-write')
         ->name('teams.update');

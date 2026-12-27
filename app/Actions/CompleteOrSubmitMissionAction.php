@@ -160,6 +160,7 @@ class CompleteOrSubmitMissionAction
                     $stamp = PassportStamp::firstOrCreate(
                         ['user_id' => $lockedUser->id, 'mission_id' => $mission->id],
                         [
+                            'team_id' => $lockedUser->team_id,
                             'stamp_code' => $mission->stamp_code,
                             'verification_badge' => 'standard',
                             'points_awarded' => $mission->points,

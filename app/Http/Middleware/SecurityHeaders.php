@@ -23,11 +23,14 @@ class SecurityHeaders
         $headers->set('X-Frame-Options', 'DENY');
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        $headers->set('Cross-Origin-Resource-Policy', 'same-origin');
+        $headers->set('X-Permitted-Cross-Domain-Policies', 'none');
         $headers->set(
             'Permissions-Policy',
             'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()',
         );
-        $headers->set('Content-Security-Policy', $this->contentSecurityPolicy($nonce));
+        $headers->set('Content-Security-Policy', $this->contentSecurityPolicy($nonce, $request->isSecure()));
         $headers->remove('X-Powered-By');
 
         if ($request->isSecure()) {
@@ -41,7 +44,7 @@ class SecurityHeaders
         return $response;
     }
 
-    private function contentSecurityPolicy(string $nonce): string
+    private function contentSecurityPolicy(string $nonce, bool $secure = false): string
     {
         [$httpOrigin, $wsOrigin] = $this->developmentOrigins();
 
@@ -63,20 +66,29 @@ class SecurityHeaders
             $connectSrc .= ' '.$wsOrigin;
         }
 
-        return implode('; ', [
+        $directives = [
             "default-src 'self'",
             "script-src {$scriptSrc}",
+            "script-src-attr 'none'",
             "style-src {$styleSrc}",
             "img-src {$imgSrc}",
             "font-src {$fontSrc}",
             "connect-src {$connectSrc}",
+            "media-src 'self'",
             "worker-src 'self'",
             "manifest-src 'self'",
+            "frame-src 'none'",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
             "frame-ancestors 'none'",
-        ]);
+        ];
+
+        if ($secure) {
+            $directives[] = 'upgrade-insecure-requests';
+        }
+
+        return implode('; ', $directives);
     }
 
     /**

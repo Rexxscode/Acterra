@@ -68,6 +68,7 @@ class ReviewSubmissionAction
                     $stamp = PassportStamp::firstOrCreate(
                         ['user_id' => $lockedExplorer->id, 'mission_id' => $mission->id],
                         [
+                            'team_id' => $lockedExplorer->team_id,
                             'stamp_code' => $mission->stamp_code,
                             'verification_badge' => 'verified_gold',
                             'points_awarded' => $mission->points,

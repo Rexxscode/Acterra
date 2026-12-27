@@ -90,6 +90,7 @@ class ActerraFlowTest extends TestCase
         $this->assertEquals($initialTeamPoints + $mission->points, $explorer->team->total_points);
         $this->assertTrue(
             PassportStamp::where('user_id', $explorer->id)
+                ->where('team_id', $explorer->team_id)
                 ->where('mission_id', $mission->id)
                 ->where('verification_badge', 'standard')
                 ->exists(),
@@ -125,19 +126,22 @@ class ActerraFlowTest extends TestCase
 
     public function test_explorer_can_join_cross_school_team_and_master_phrase_cards(): void
     {
+        $rendra = User::where('email', 'rendra@acterra.demo')->firstOrFail();
         $explorer = User::where('email', 'raka@acterra.demo')->firstOrFail();
         $targetTeam = Team::where('slug', 'meridian-civic-lab')->firstOrFail();
         $card = PhraseCard::orderByDesc('id')->firstOrFail();
 
-        $this->actingAs($explorer)
-            ->post("/teams/{$targetTeam->slug}/join")
-            ->assertRedirect();
-        $this->assertEquals($targetTeam->id, $explorer->fresh()->team_id);
+        $this->actingAs($rendra)
+            ->post("/teams/{$targetTeam->slug}/join", ['invite_code' => $targetTeam->invite_code])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->assertEquals($targetTeam->id, $rendra->fresh()->team_id);
 
-        $this->actingAs($explorer)
+        $this->actingAs($rendra)
             ->delete('/teams/leave')
-            ->assertRedirect();
-        $this->assertNull($explorer->fresh()->team_id);
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->assertNull($rendra->fresh()->team_id);
 
         $this->get('/missions?max_time=20')->assertStatus(200);
 

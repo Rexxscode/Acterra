@@ -17,8 +17,10 @@ import {
     Sparkles,
     Trash2,
     TrendingUp,
+    UserMinus,
     UserPlus,
     Users,
+    X,
 } from 'lucide-react';
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
@@ -42,6 +44,7 @@ const TEAM_LOGO_MAX_BYTES = 2 * 1024 * 1024;
 export default function TeamShow({ team }: TeamShowProps) {
     const page = usePage<SharedProps>();
     const { auth } = page.props;
+    const pageErrors = (page.props as { errors?: Record<string, string> }).errors ?? {};
     const { t, pick, locale } = useT();
     const isMyTeam = auth.user?.team_id === team.id;
     const isLeader = auth.user?.id === team.leader_id;
@@ -51,12 +54,19 @@ export default function TeamShow({ team }: TeamShowProps) {
 
     const queryString = page.url.includes('?') ? page.url.slice(page.url.indexOf('?') + 1) : '';
     const inviteParam = queryString ? new URLSearchParams(queryString).get('invite') : null;
-    const showInviteBanner = Boolean(inviteParam) && !isMyTeam;
     const inviteMatches = Boolean(inviteParam && team.invite_code && inviteParam === team.invite_code);
+    const showInviteBanner = Boolean(inviteParam) && !isMyTeam;
+    const myRequest = team.my_join_request ?? null;
+    const joinRequests = team.join_requests ?? [];
+    const actionError = pageErrors.team || pageErrors.invite_code || pageErrors.leader || pageErrors.message || null;
 
-    const [confirmAction, setConfirmAction] = useState<'switch' | 'leave' | null>(null);
+    const [confirmAction, setConfirmAction] = useState<'leave' | 'disband' | null>(null);
+    const [kickTarget, setKickTarget] = useState<TeamMemberSummary | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    const [requestOpen, setRequestOpen] = useState(false);
+    const [requestActionId, setRequestActionId] = useState<number | null>(null);
     const [appreciateTarget, setAppreciateTarget] = useState<TeamMemberSummary | null>(null);
+    const requestForm = useForm<{ message: string }>({ message: '' });
     const appreciationForm = useForm({ recipient_id: 0, message: '' });
     const pageRef = useRef<HTMLDivElement>(null);
     const logoInputRef = useRef<HTMLInputElement>(null);
@@ -314,6 +324,10 @@ export default function TeamShow({ team }: TeamShowProps) {
                     .replace('{target}', target);
             case 'team.cosigned':
                 return t.teams.activityCosigned.replace('{actor}', actor).replace('{target}', target);
+            case 'team.disbanded':
+                return t.teams.activityDisbanded.replace('{actor}', actor);
+            case 'team.kicked':
+                return t.teams.activityKicked.replace('{actor}', actor);
             default:
                 return t.teams.activityEmpty;
         }
@@ -334,16 +348,52 @@ export default function TeamShow({ team }: TeamShowProps) {
     const totalBreakdown =
         team.category_breakdown.technology + team.category_breakdown.language + team.category_breakdown.leadership;
 
-    const executeJoin = () => {
+    const submitInviteJoin = () => {
+        if (!inviteParam) return;
         setSubmitting(true);
         router.post(
             `/teams/${team.slug}/join`,
+            { invite_code: inviteParam },
+            {
+                preserveScroll: true,
+                onFinish: () => setSubmitting(false),
+            },
+        );
+    };
+
+    const openRequestModal = () => {
+        requestForm.reset();
+        requestForm.clearErrors();
+        setRequestOpen(true);
+    };
+
+    const submitJoinRequest = (e: FormEvent) => {
+        e.preventDefault();
+        requestForm.post(`/teams/${team.slug}/join-requests`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setRequestOpen(false);
+                requestForm.reset();
+            },
+        });
+    };
+
+    const cancelJoinRequest = () => {
+        setSubmitting(true);
+        router.delete('/teams/join-requests', {
+            preserveScroll: true,
+            onFinish: () => setSubmitting(false),
+        });
+    };
+
+    const reviewJoinRequest = (requestId: number, decision: 'approve' | 'decline') => {
+        setRequestActionId(requestId);
+        router.post(
+            `/teams/${team.slug}/join-requests/${requestId}/${decision}`,
             {},
             {
-                onFinish: () => {
-                    setSubmitting(false);
-                    setConfirmAction(null);
-                },
+                preserveScroll: true,
+                onFinish: () => setRequestActionId(null),
             },
         );
     };
@@ -358,12 +408,30 @@ export default function TeamShow({ team }: TeamShowProps) {
         });
     };
 
-    const handleJoinClick = () => {
-        if (auth.user?.team_id && auth.user.team_id !== team.id) {
-            setConfirmAction('switch');
-            return;
-        }
-        executeJoin();
+    const executeDisband = () => {
+        setSubmitting(true);
+        router.post(
+            `/teams/${team.slug}/disband`,
+            {},
+            {
+                onFinish: () => {
+                    setSubmitting(false);
+                    setConfirmAction(null);
+                },
+            },
+        );
+    };
+
+    const executeKick = () => {
+        if (!kickTarget) return;
+        setSubmitting(true);
+        router.delete(`/teams/${team.slug}/members/${kickTarget.id}`, {
+            preserveScroll: true,
+            onFinish: () => {
+                setSubmitting(false);
+                setKickTarget(null);
+            },
+        });
     };
 
     return (
@@ -392,34 +460,44 @@ export default function TeamShow({ team }: TeamShowProps) {
                             />
                             <div>
                                 <p className="font-display text-sm font-medium text-brand-navy">
-                                    {team.name
+                                    {inviteMatches
                                         ? t.teams.inviteBannerTitle.replace('{team}', team.name)
                                         : t.teams.edgeInviteBannerTitle}
                                 </p>
                                 <p className="mt-0.5 text-xs text-ink-muted">
-                                    {team.invite_code && inviteMatches
+                                    {inviteMatches && team.invite_code
                                         ? t.teams.inviteBannerDesc.replace('{code}', team.invite_code)
-                                        : t.teams.edgeInviteBannerDesc.replace('{code}', inviteParam ?? '')}
+                                        : t.teams.inviteBannerInvalid.replace('{code}', inviteParam ?? '')}
                                 </p>
                             </div>
                         </div>
-                        {auth.user ? (
+                        {inviteMatches && auth.user && (
                             <Button
                                 type="button"
                                 variant="amber"
                                 size="sm"
                                 disabled={submitting}
-                                onClick={handleJoinClick}
+                                onClick={submitInviteJoin}
                             >
                                 <UserPlus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                 {t.teams.inviteBannerCta}
                             </Button>
-                        ) : (
+                        )}
+                        {inviteMatches && !auth.user && (
                             <Button asChild variant="amber" size="sm">
                                 <Link href="/login">{t.teams.inviteBannerCta}</Link>
                             </Button>
                         )}
                     </section>
+                )}
+
+                {actionError && (
+                    <p
+                        role="alert"
+                        className="mt-3 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-2.5 text-sm text-status-danger"
+                    >
+                        {actionError}
+                    </p>
                 )}
 
                 {/* Team Header Card */}
@@ -544,16 +622,63 @@ export default function TeamShow({ team }: TeamShowProps) {
                         </div>
 
                         {auth.user && !isMyTeam && (
+                            <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
+                                {inviteParam && inviteMatches ? (
+                                    <Button
+                                        type="button"
+                                        variant="amber"
+                                        disabled={submitting}
+                                        onClick={submitInviteJoin}
+                                    >
+                                        <UserPlus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                        {submitting ? t.common.processing : t.teams.inviteJoinBtn}
+                                    </Button>
+                                ) : myRequest ? (
+                                    <>
+                                        <span className="text-xs font-medium text-accent-amber">
+                                            {t.teams.requestPending}
+                                        </span>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            disabled={submitting}
+                                            onClick={cancelJoinRequest}
+                                            className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                                        >
+                                            {t.teams.requestCancelBtn}
+                                        </Button>
+                                    </>
+                                ) : auth.user.team_id ? (
+                                    <p className="max-w-xs text-xs leading-5 text-flap-muted sm:text-right">
+                                        {t.teams.requestInOtherTeam}
+                                    </p>
+                                ) : (
+                                    <Button
+                                        type="button"
+                                        variant="amber"
+                                        disabled={submitting}
+                                        onClick={openRequestModal}
+                                    >
+                                        <UserPlus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                        {t.teams.requestJoinBtn}
+                                    </Button>
+                                )}
+                            </div>
+                        )}
+                        {auth.user && isMyTeam && isLeader && (
                             <Button
                                 type="button"
-                                variant="amber"
+                                variant="danger"
+                                size="sm"
                                 disabled={submitting}
-                                onClick={handleJoinClick}
+                                onClick={() => setConfirmAction('disband')}
                             >
-                                {submitting ? t.common.processing : t.teams.joinTeamBtn}
+                                <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                {t.teams.disbandTeamBtn}
                             </Button>
                         )}
-                        {auth.user && isMyTeam && (
+                        {auth.user && isMyTeam && !isLeader && (
                             <Button
                                 type="button"
                                 variant="outline"
@@ -679,6 +804,82 @@ export default function TeamShow({ team }: TeamShowProps) {
                         </div>
                     )}
                 </section>
+
+                {/* Pending Join Requests (leader only) */}
+                {isLeader && joinRequests.length > 0 && (
+                    <section
+                        data-reveal="up"
+                        data-reveal-delay="30"
+                        aria-labelledby="team-join-requests-heading"
+                        className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6"
+                    >
+                        <div className="flex flex-wrap items-center gap-2">
+                            <UserPlus className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                            <h2
+                                id="team-join-requests-heading"
+                                className="font-display text-base font-medium text-brand-navy"
+                            >
+                                {t.teams.requestsTitle}
+                            </h2>
+                            <Badge variant="amber">{joinRequests.length}</Badge>
+                        </div>
+                        <p className="mt-1 text-sm text-ink-muted">{t.teams.requestsDesc}</p>
+
+                        <ul className="mt-4 divide-y divide-border-hairline">
+                            {joinRequests.map((req) => (
+                                <li
+                                    key={req.id}
+                                    className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
+                                >
+                                    <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="font-medium text-brand-navy">{req.user.name}</span>
+                                            <span className="text-xs text-ink-muted">
+                                                {req.user.school_name} ·{' '}
+                                                {countryLabel(req.user.country_code, t.common.countryNames)}
+                                            </span>
+                                        </div>
+                                        <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-ink-muted">
+                                            <span className="font-mono tabular-nums">
+                                                {req.user.total_points} {t.common.points}
+                                            </span>
+                                            <span className="font-mono tabular-nums">
+                                                {req.user.stamps_count} {t.common.stamps}
+                                            </span>
+                                        </div>
+                                        {req.message && (
+                                            <p className="mt-2 rounded-lg bg-surface-bg px-3 py-2 text-sm leading-5 text-ink-body">
+                                                {req.message}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="flex shrink-0 items-center gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="primary"
+                                            size="sm"
+                                            disabled={requestActionId !== null}
+                                            onClick={() => reviewJoinRequest(req.id, 'approve')}
+                                        >
+                                            <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                            {t.teams.requestAcceptBtn}
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            disabled={requestActionId !== null}
+                                            onClick={() => reviewJoinRequest(req.id, 'decline')}
+                                        >
+                                            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                            {t.teams.requestDeclineBtn}
+                                        </Button>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
 
                 {/* Team Collaboration Profile */}
                 <section
@@ -880,6 +1081,17 @@ export default function TeamShow({ team }: TeamShowProps) {
                                         {member.id === team.leader_id && (
                                             <Badge variant="amber">{t.roles.team_leader}</Badge>
                                         )}
+                                        {isLeader && member.id !== team.leader_id && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setKickTarget(member)}
+                                                aria-label={`${t.teams.kickMemberBtn}: ${member.name}`}
+                                                title={t.teams.kickMemberBtn}
+                                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
+                                            >
+                                                <UserMinus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                            </button>
+                                        )}
                                     </div>
                                     <p className="mt-0.5 text-xs text-ink-muted">
                                         {member.school_name} · {countryLabel(member.country_code, t.common.countryNames)}
@@ -917,12 +1129,27 @@ export default function TeamShow({ team }: TeamShowProps) {
                                 {(team.members ?? []).map((member) => (
                                     <tr key={member.id}>
                                         <td className="py-3 pr-3 font-medium text-brand-navy">
-                                            {member.name}
-                                            {member.id === team.leader_id && (
-                                                <Badge variant="amber" className="ml-2">
-                                                    {t.roles.team_leader}
-                                                </Badge>
-                                            )}
+                                            <span className="inline-flex items-center gap-1.5">
+                                                {member.name}
+                                                {member.id === team.leader_id && (
+                                                    <Badge variant="amber">{t.roles.team_leader}</Badge>
+                                                )}
+                                                {isLeader && member.id !== team.leader_id && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setKickTarget(member)}
+                                                        aria-label={`${t.teams.kickMemberBtn}: ${member.name}`}
+                                                        title={t.teams.kickMemberBtn}
+                                                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
+                                                    >
+                                                        <UserMinus
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                            aria-hidden="true"
+                                                        />
+                                                    </button>
+                                                )}
+                                            </span>
                                         </td>
                                         <td className="px-3 py-3 text-xs text-ink-muted">
                                             {member.school_name} · {countryLabel(member.country_code, t.common.countryNames)}
@@ -1157,14 +1384,66 @@ export default function TeamShow({ team }: TeamShowProps) {
                 </form>
             </Modal>
 
-            {/* Confirmation Modal for Switching or Leaving Team */}
+            {/* Request to Join Modal */}
+            <Modal
+                open={requestOpen}
+                onOpenChange={setRequestOpen}
+                title={t.teams.requestModalTitle}
+                description={t.teams.requestModalDesc}
+            >
+                <form onSubmit={submitJoinRequest} className="space-y-4">
+                    <div>
+                        <label
+                            htmlFor="join-request-message"
+                            className="block text-sm font-medium text-brand-navy"
+                        >
+                            {t.teams.requestMessageLabel}
+                        </label>
+                        <textarea
+                            id="join-request-message"
+                            rows={3}
+                            maxLength={200}
+                            value={requestForm.data.message}
+                            onChange={(e) => requestForm.setData('message', e.target.value)}
+                            placeholder={t.teams.requestMessagePlaceholder}
+                            aria-invalid={Boolean(requestForm.errors.message)}
+                            aria-describedby={requestForm.errors.message ? 'join-request-message-error' : undefined}
+                            className="mt-1.5 w-full rounded-lg border border-input bg-surface-card p-3 text-sm"
+                        />
+                        {(requestForm.errors.message || pageErrors.message) && (
+                            <p
+                                id="join-request-message-error"
+                                role="alert"
+                                className="mt-1 text-xs text-destructive"
+                            >
+                                {requestForm.errors.message || pageErrors.message}
+                            </p>
+                        )}
+                    </div>
+                    <div className="flex justify-end gap-2 pt-2">
+                        <Button type="button" variant="outline" size="sm" onClick={() => setRequestOpen(false)}>
+                            {t.common.cancel}
+                        </Button>
+                        <Button
+                            type="submit"
+                            variant="primary"
+                            size="sm"
+                            disabled={requestForm.processing}
+                        >
+                            {requestForm.processing ? t.common.processing : t.teams.requestSubmit}
+                        </Button>
+                    </div>
+                </form>
+            </Modal>
+
+            {/* Leave / Disband Confirmation Modal */}
             <Modal
                 open={confirmAction !== null}
                 onOpenChange={(open) => {
                     if (!open) setConfirmAction(null);
                 }}
-                title={confirmAction === 'leave' ? t.teams.leaveTeamTitle : t.teams.switchTeamTitle}
-                description={confirmAction === 'leave' ? t.teams.leaveTeamDesc : t.teams.switchTeamDesc}
+                title={confirmAction === 'disband' ? t.teams.disbandTeamTitle : t.teams.leaveTeamTitle}
+                description={confirmAction === 'disband' ? t.teams.disbandTeamDesc : t.teams.leaveTeamDesc}
             >
                 <div className="flex justify-end gap-2 pt-2">
                     <Button type="button" variant="outline" size="sm" onClick={() => setConfirmAction(null)}>
@@ -1172,14 +1451,53 @@ export default function TeamShow({ team }: TeamShowProps) {
                     </Button>
                     <Button
                         type="button"
-                        variant={confirmAction === 'leave' ? 'navy' : 'primary'}
+                        variant={confirmAction === 'disband' ? 'danger' : 'navy'}
                         size="sm"
                         disabled={submitting}
-                        onClick={confirmAction === 'leave' ? executeLeave : executeJoin}
+                        onClick={confirmAction === 'disband' ? executeDisband : executeLeave}
                     >
-                        {submitting ? t.common.processing : t.common.confirm}
+                        {submitting
+                            ? t.common.processing
+                            : confirmAction === 'disband'
+                              ? t.teams.disbandConfirmBtn
+                              : t.common.confirm}
                     </Button>
                 </div>
+            </Modal>
+
+            {/* Kick Member Confirmation Modal */}
+            <Modal
+                open={kickTarget !== null}
+                onOpenChange={(open) => {
+                    if (!open) setKickTarget(null);
+                }}
+                title={t.teams.kickMemberTitle}
+                description={t.teams.kickMemberDesc}
+            >
+                {kickTarget && (
+                    <div className="space-y-4">
+                        <p className="text-sm font-medium text-brand-navy">{kickTarget.name}</p>
+                        <div className="flex justify-end gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setKickTarget(null)}
+                            >
+                                {t.common.cancel}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="danger"
+                                size="sm"
+                                disabled={submitting}
+                                onClick={executeKick}
+                            >
+                                {submitting ? t.common.processing : t.teams.kickConfirmBtn}
+                            </Button>
+                        </div>
+                    </div>
+                )}
             </Modal>
 
             <Modal
