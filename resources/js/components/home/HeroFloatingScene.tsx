@@ -1,17 +1,8 @@
 import { Plane } from 'lucide-react';
-import type { CSSProperties } from 'react';
 import { InkStamp } from '@/components/passport/InkStamp';
 import { useT } from '@/i18n/useT';
 import { cn } from '@/lib/utils';
 import type { MissionCategory, StampBadgeType } from '@/types/models';
-
-function floatStyle(duration: string, delay: string, rotate: string): CSSProperties {
-    return {
-        '--hero-float-duration': duration,
-        '--hero-float-delay': delay,
-        '--hero-float-rotate': rotate,
-    } as CSSProperties;
-}
 
 const CATEGORY_DOT: Record<MissionCategory, string> = {
     technology: 'bg-brand-blue',
@@ -53,7 +44,7 @@ interface HeroTicketProps {
     badge: StampBadgeType;
     stampClass: string;
     className: string;
-    style: CSSProperties;
+    angleClass: string;
 }
 
 function HeroTicket({
@@ -67,39 +58,39 @@ function HeroTicket({
     badge,
     stampClass,
     className,
-    style,
+    angleClass,
 }: HeroTicketProps) {
     const { t } = useT();
 
     return (
-        <div className={cn('hero-float absolute', className)} style={style}>
+        <div className={cn('absolute', angleClass, className)}>
             <div className="relative">
                 {/* Ticket body + perforated stub */}
-                <div className="flex overflow-hidden rounded-xl border border-border-hairline/90 bg-surface-card/95 shadow-[0_26px_54px_-26px_rgba(16,38,76,0.5)] backdrop-blur-sm">
+                <div className="flex overflow-hidden rounded-xl border border-border-hairline bg-surface-card shadow-[0_8px_24px_rgba(16,38,76,0.12)]">
                     <div className="min-w-0 flex-1 px-3.5 py-3">
                         <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 font-mono text-[8px] font-semibold tracking-[0.14em] text-ink-muted uppercase">
+                            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium text-ink-muted">
                                 <span
                                     className={cn('h-1.5 w-1.5 rounded-full', CATEGORY_DOT[category])}
                                     aria-hidden="true"
                                 />
                                 {t.categories[category]}
                             </span>
-                            <span className="font-mono text-[8px] text-ink-muted">{code}</span>
+                            <span className="font-mono text-[10px] text-ink-muted">{code}</span>
                         </div>
 
-                        <p className="mt-1.5 font-display text-[13px] leading-snug font-semibold text-brand-navy">
+                        <p className="mt-1.5 font-display text-[13px] leading-snug font-medium text-brand-navy">
                             {title}
                         </p>
-                        <p className="mt-1 text-[10px] leading-relaxed text-ink-muted">
+                        <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
                             {difficulty} · {mode}
                         </p>
 
                         <div className="mt-2 flex items-center gap-2 border-t border-dashed border-border-hairline pt-1.5">
-                            <span className="font-mono text-[11px] font-semibold text-brand-navy tabular-nums">
+                            <span className="font-mono text-[11px] font-medium text-brand-navy tabular-nums">
                                 +{points}
                             </span>
-                            <span className="text-[9px] text-ink-muted">{t.common.points}</span>
+                            <span className="text-[10px] text-ink-muted">{t.common.points}</span>
                             <TicketBarcode seed={`${code}-${stampCode}`} className="ml-auto" />
                         </div>
                     </div>
@@ -114,10 +105,10 @@ function HeroTicket({
                             aria-hidden="true"
                             className="absolute -bottom-2 -left-2 h-4 w-4 rounded-full border border-border-hairline bg-surface-bg"
                         />
-                        <span className="font-mono text-[7px] font-semibold tracking-[0.16em] text-ink-muted uppercase [writing-mode:vertical-rl]">
+                        <span className="font-mono text-[9px] font-medium text-ink-muted [writing-mode:vertical-rl]">
                             {t.nav.missions}
                         </span>
-                        <span className="font-mono text-[7px] font-semibold text-brand-blue">
+                        <span className="font-mono text-[9px] font-medium text-brand-blue">
                             {stampCode.split('-').at(-1)}
                         </span>
                     </div>
@@ -149,9 +140,7 @@ export function HeroFloatingScene() {
 
     return (
         <div aria-hidden="true" className="relative mx-auto h-[430px] w-full max-w-[410px] select-none">
-            {/* Soft halo & expedition orbit */}
-            <div className="absolute inset-8 rounded-full bg-white/35 blur-2xl dark:bg-brand-blue/10" />
-            <div className="absolute inset-x-2 top-8 bottom-3 rounded-[48%] border border-dashed border-brand-blue/20" />
+            {/* Expedition route path */}
             <svg
                 viewBox="0 0 410 430"
                 fill="none"
@@ -181,7 +170,7 @@ export function HeroFloatingScene() {
                 badge="standard"
                 stampClass="scale-[0.62] -rotate-6"
                 className="top-0 left-0 z-10 w-[248px]"
-                style={floatStyle('7.2s', '0s', '-6deg')}
+                angleClass="-rotate-[5deg]"
             />
 
             {/* Language mission ticket: standard stamp */}
@@ -196,7 +185,7 @@ export function HeroFloatingScene() {
                 badge="standard"
                 stampClass="scale-[0.6] rotate-3"
                 className="top-[132px] right-0 z-20 w-[242px]"
-                style={floatStyle('5.8s', '0.35s', '4deg')}
+                angleClass="rotate-[3deg]"
             />
 
             {/* Leadership impact ticket: gold stamp */}
@@ -211,16 +200,13 @@ export function HeroFloatingScene() {
                 badge="verified_gold"
                 stampClass="scale-[0.66] -rotate-3"
                 className="bottom-0 left-[18px] z-30 w-[268px]"
-                style={floatStyle('6.6s', '0.7s', '-2deg')}
+                angleClass="-rotate-[2deg]"
             />
 
             {/* Paper plane badge */}
-            <div
-                className="hero-float absolute right-1 bottom-5 z-40"
-                style={floatStyle('5.4s', '0.4s', '-10deg')}
-            >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border-hairline bg-surface-card/85 text-brand-blue shadow-[0_12px_26px_-16px_rgba(16,38,76,0.45)] backdrop-blur-md">
-                    <Plane className="h-4 w-4" strokeWidth={1.6} />
+            <div className="absolute right-1 bottom-5 z-40 -rotate-[10deg]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border-hairline bg-surface-card text-brand-blue shadow-[0_4px_12px_rgba(16,38,76,0.10)]">
+                    <Plane className="h-4 w-4" strokeWidth={1.5} />
                 </span>
             </div>
         </div>

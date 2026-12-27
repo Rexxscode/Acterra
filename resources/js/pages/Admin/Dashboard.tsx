@@ -422,7 +422,7 @@ export default function AdminDashboard({
                         className="rounded-xl border border-border-hairline bg-surface-card p-5"
                     >
                         <div className="text-xs text-ink-muted">{t.admin.kpiTopMission}</div>
-                        <div className="mt-2 truncate font-display text-lg font-semibold text-brand-navy">
+                        <div className="mt-2 truncate font-display text-lg font-medium text-brand-navy">
                             {kpis.topMissionTitleId || kpis.topMissionTitleEn
                                 ? pick(String(kpis.topMissionTitleId ?? ''), String(kpis.topMissionTitleEn ?? ''))
                                 : '-'}
@@ -439,7 +439,7 @@ export default function AdminDashboard({
                         className="rounded-xl border border-border-hairline bg-surface-card p-5"
                     >
                         <div className="text-xs text-ink-muted">{t.admin.kpiFastestTeam}</div>
-                        <div className="mt-2 truncate font-display text-lg font-semibold text-brand-navy">
+                        <div className="mt-2 truncate font-display text-lg font-medium text-brand-navy">
                             {kpis.fastestTeamName}
                         </div>
                         <div className="mt-1 font-mono text-xs text-status-success-text tabular-nums">
@@ -541,14 +541,14 @@ export default function AdminDashboard({
                                             <div>
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <CategoryBadge category={sub.mission.category} />
-                                                    <span className="font-mono text-xs font-semibold text-ink-muted">
+                                                    <span className="font-mono text-xs font-medium text-ink-muted">
                                                         {sub.mission.code}
                                                     </span>
                                                     <Badge variant="gold">
                                                         +{sub.mission.points} {t.common.points}
                                                     </Badge>
                                                 </div>
-                                                <h2 className="mt-2 font-display text-lg font-semibold text-brand-navy">
+                                                <h2 className="mt-2 font-display text-lg font-medium text-brand-navy">
                                                     {pick(sub.mission.title_id, sub.mission.title_en)}
                                                 </h2>
                                                 <p className="text-xs font-medium text-ink-muted">
@@ -577,7 +577,7 @@ export default function AdminDashboard({
                                                             href={sub.evidence_url}
                                                             target="_blank"
                                                             rel="noreferrer"
-                                                            className="inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-brand-blue hover:underline"
+                                                            className="inline-flex min-h-[40px] items-center gap-1 text-xs font-medium text-brand-blue hover:underline"
                                                         >
                                                             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                                                             {sub.evidence_url}
@@ -588,7 +588,7 @@ export default function AdminDashboard({
                                                             href={sub.attachment_path}
                                                             target="_blank"
                                                             rel="noreferrer"
-                                                            className="inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-status-teal hover:underline"
+                                                            className="inline-flex min-h-[40px] items-center gap-1 text-xs font-medium text-status-teal hover:underline"
                                                         >
                                                             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                                                             {t.common.attachment}
@@ -659,25 +659,25 @@ export default function AdminDashboard({
                             data-reveal="right"
                             className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-7"
                         >
-                            <h2 className="font-display text-base font-semibold text-brand-navy">
+                            <h2 className="font-display text-base font-medium text-brand-navy">
                                 {t.admin.popularMissionsTitle}
                             </h2>
                             <ul className="mt-4 divide-y divide-border-hairline">
                                 {popularMissions.map((m) => (
                                     <li key={m.id} className="flex items-center justify-between gap-3 py-3">
                                         <div>
-                                            <span className="font-mono text-xs font-semibold text-ink-muted">
+                                            <span className="font-mono text-xs font-medium text-ink-muted">
                                                 {m.code}
                                             </span>
-                                            <p className="text-sm font-bold text-brand-navy">
+                                            <p className="text-sm font-medium text-brand-navy">
                                                 {pick(m.title_id, m.title_en)}
                                             </p>
                                         </div>
                                         <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
-                                            <span className="font-semibold text-brand-blue">
+                                            <span className="font-medium text-brand-blue">
                                                 {m.participations_count} {t.admin.activeCountLabel}
                                             </span>
-                                            <span className="font-semibold text-status-success-text">
+                                            <span className="font-medium text-status-success-text">
                                                 {m.stamps_count} {t.common.stamps}
                                             </span>
                                         </div>
@@ -691,14 +691,14 @@ export default function AdminDashboard({
                             data-reveal-delay="80"
                             className="rounded-xl border border-border-hairline bg-surface-card p-6 lg:col-span-5"
                         >
-                            <h2 className="font-display text-base font-semibold text-brand-navy">
+                            <h2 className="font-display text-base font-medium text-brand-navy">
                                 {t.admin.recentLogsTitle}
                             </h2>
                             <ol className="mt-4 divide-y divide-border-hairline">
                                 {logs.map((log) => (
                                     <li key={log.id} className="py-3 text-xs">
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="font-semibold text-brand-navy">{log.actor_name}</span>
+                                            <span className="font-medium text-brand-navy">{log.actor_name}</span>
                                             <span className="font-mono text-xs text-ink-muted tabular-nums">
                                                 {new Date(log.created_at).toLocaleDateString(dateLocale, {
                                                     day: '2-digit',
@@ -731,12 +731,12 @@ export default function AdminDashboard({
                             {allMissions.map((m) => (
                                 <li key={m.id} className="py-4 first:pt-1 last:pb-1">
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="font-mono text-xs font-semibold text-ink-muted">{m.code}</span>
+                                        <span className="font-mono text-xs font-medium text-ink-muted">{m.code}</span>
                                         <Badge variant={m.status === 'published' ? 'success' : 'neutral'}>
                                             {statusLabel(m.status)}
                                         </Badge>
                                     </div>
-                                    <p className="mt-1.5 font-display text-sm font-bold text-brand-navy">
+                                    <p className="mt-1.5 font-display text-sm font-medium text-brand-navy">
                                         {pick(m.title_id, m.title_en)}
                                     </p>
                                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -784,20 +784,20 @@ export default function AdminDashboard({
                             <table className="w-full text-left text-sm">
                                 <thead>
                                     <tr className="border-b border-border-hairline text-xs text-ink-muted">
-                                        <th className="pr-3 pb-3 font-semibold">{t.admin.colCode}</th>
-                                        <th className="px-3 pb-3 font-semibold">{t.admin.colMission}</th>
-                                        <th className="px-3 pb-3 font-semibold">{t.admin.colPillar}</th>
-                                        <th className="px-3 pb-3 font-semibold">{t.admin.colStatus}</th>
-                                        <th className="pl-3 pb-3 text-right font-semibold">{t.admin.colAction}</th>
+                                        <th className="pr-3 pb-3 font-medium">{t.admin.colCode}</th>
+                                        <th className="px-3 pb-3 font-medium">{t.admin.colMission}</th>
+                                        <th className="px-3 pb-3 font-medium">{t.admin.colPillar}</th>
+                                        <th className="px-3 pb-3 font-medium">{t.admin.colStatus}</th>
+                                        <th className="pl-3 pb-3 text-right font-medium">{t.admin.colAction}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border-hairline">
                                     {allMissions.map((m) => (
                                         <tr key={m.id}>
-                                            <td className="py-3 pr-3 font-mono text-xs font-semibold text-ink-muted">
+                                            <td className="py-3 pr-3 font-mono text-xs font-medium text-ink-muted">
                                                 {m.code}
                                             </td>
-                                            <td className="px-3 py-3 font-semibold text-brand-navy">
+                                            <td className="px-3 py-3 font-medium text-brand-navy">
                                                 {pick(m.title_id, m.title_en)}
                                             </td>
                                             <td className="px-3 py-3">
@@ -863,7 +863,7 @@ export default function AdminDashboard({
             >
                 {confirmApproveSub && (
                     <div className="space-y-4">
-                        <p className="text-sm font-semibold text-brand-navy">
+                        <p className="text-sm font-medium text-brand-navy">
                             {confirmApproveSub.explorer.name} ·{' '}
                             {pick(confirmApproveSub.mission.title_id, confirmApproveSub.mission.title_en)}
                         </p>
@@ -909,7 +909,7 @@ export default function AdminDashboard({
             >
                 {confirmToggleMission && (
                     <div className="space-y-4">
-                        <p className="text-sm font-semibold text-brand-navy">
+                        <p className="text-sm font-medium text-brand-navy">
                             {confirmToggleMission.code} ·{' '}
                             {pick(confirmToggleMission.title_id, confirmToggleMission.title_en)}
                         </p>
@@ -947,7 +947,7 @@ export default function AdminDashboard({
             >
                 {confirmDeleteMission && (
                     <div className="space-y-4">
-                        <p className="text-sm font-semibold text-brand-navy">
+                        <p className="text-sm font-medium text-brand-navy">
                             {confirmDeleteMission.code} ·{' '}
                             {pick(confirmDeleteMission.title_id, confirmDeleteMission.title_en)}
                         </p>
@@ -992,7 +992,7 @@ export default function AdminDashboard({
                             <div>
                                 <label
                                     htmlFor="mission_category"
-                                    className="block text-xs font-semibold text-brand-navy"
+                                    className="block text-xs font-medium text-brand-navy"
                                 >
                                     {t.admin.labelCategory}
                                 </label>
@@ -1015,7 +1015,7 @@ export default function AdminDashboard({
                             <div>
                                 <label
                                     htmlFor="mission_difficulty"
-                                    className="block text-xs font-semibold text-brand-navy"
+                                    className="block text-xs font-medium text-brand-navy"
                                 >
                                     {t.admin.labelDifficulty}
                                 </label>
@@ -1043,7 +1043,7 @@ export default function AdminDashboard({
                             <div>
                                 <label
                                     htmlFor="mission_minutes"
-                                    className="block text-xs font-semibold text-brand-navy"
+                                    className="block text-xs font-medium text-brand-navy"
                                 >
                                     {t.admin.labelMinutes}
                                 </label>
@@ -1064,7 +1064,7 @@ export default function AdminDashboard({
                                 )}
                             </div>
                             <div>
-                                <label htmlFor="mission_points" className="block text-xs font-semibold text-brand-navy">
+                                <label htmlFor="mission_points" className="block text-xs font-medium text-brand-navy">
                                     {t.admin.labelPoints}
                                 </label>
                                 <input
@@ -1085,7 +1085,7 @@ export default function AdminDashboard({
                                 )}
                             </div>
                             <div>
-                                <label htmlFor="mission_mode" className="block text-xs font-semibold text-brand-navy">
+                                <label htmlFor="mission_mode" className="block text-xs font-medium text-brand-navy">
                                     {t.admin.labelMode}
                                 </label>
                                 <select
@@ -1107,7 +1107,7 @@ export default function AdminDashboard({
                             </div>
                         </div>
 
-                        <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold text-brand-navy">
+                        <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-medium text-brand-navy">
                             <input
                                 type="checkbox"
                                 checked={missionForm.data.is_featured}
@@ -1123,7 +1123,7 @@ export default function AdminDashboard({
                             {t.admin.sectionId}
                         </legend>
                         <div>
-                            <label htmlFor="mission_title_id" className="block text-xs font-semibold text-brand-navy">
+                            <label htmlFor="mission_title_id" className="block text-xs font-medium text-brand-navy">
                                 {t.admin.labelTitleId}
                             </label>
                             <input
@@ -1142,7 +1142,7 @@ export default function AdminDashboard({
                             )}
                         </div>
                         <div>
-                            <label htmlFor="mission_summary_id" className="block text-xs font-semibold text-brand-navy">
+                            <label htmlFor="mission_summary_id" className="block text-xs font-medium text-brand-navy">
                                 {t.admin.labelSummaryId}
                             </label>
                             <input
@@ -1161,7 +1161,7 @@ export default function AdminDashboard({
                             )}
                         </div>
                         <div>
-                            <label htmlFor="mission_objective_id" className="block text-xs font-semibold text-brand-navy">
+                            <label htmlFor="mission_objective_id" className="block text-xs font-medium text-brand-navy">
                                 {t.admin.labelObjectiveId}
                             </label>
                             <textarea
@@ -1182,7 +1182,7 @@ export default function AdminDashboard({
                         <div>
                             <label
                                 htmlFor="mission_evidence_prompt_id"
-                                className="block text-xs font-semibold text-brand-navy"
+                                className="block text-xs font-medium text-brand-navy"
                             >
                                 {t.admin.labelEvidencePromptId}
                             </label>
@@ -1203,7 +1203,7 @@ export default function AdminDashboard({
                         </div>
                         <div className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-semibold text-brand-navy">{t.admin.stepsLegend}</span>
+                                <span className="text-xs font-medium text-brand-navy">{t.admin.stepsLegend}</span>
                                 <Button
                                     type="button"
                                     size="sm"
@@ -1219,7 +1219,7 @@ export default function AdminDashboard({
                                 <div key={`step-id-${index}`}>
                                     <label
                                         htmlFor={`mission_step_${index}_id`}
-                                        className="block text-xs font-semibold text-brand-navy"
+                                        className="block text-xs font-medium text-brand-navy"
                                     >
                                         {`${t.admin.stepWord} ${index + 1} (ID)`}
                                     </label>
@@ -1264,7 +1264,7 @@ export default function AdminDashboard({
                             {t.admin.sectionEn}
                         </legend>
                         <div>
-                            <label htmlFor="mission_title_en" className="block text-xs font-semibold text-brand-navy">
+                            <label htmlFor="mission_title_en" className="block text-xs font-medium text-brand-navy">
                                 {t.admin.labelTitleEn}
                             </label>
                             <input
@@ -1283,7 +1283,7 @@ export default function AdminDashboard({
                             )}
                         </div>
                         <div>
-                            <label htmlFor="mission_summary_en" className="block text-xs font-semibold text-brand-navy">
+                            <label htmlFor="mission_summary_en" className="block text-xs font-medium text-brand-navy">
                                 {t.admin.labelSummaryEn}
                             </label>
                             <input
@@ -1302,7 +1302,7 @@ export default function AdminDashboard({
                             )}
                         </div>
                         <div>
-                            <label htmlFor="mission_objective_en" className="block text-xs font-semibold text-brand-navy">
+                            <label htmlFor="mission_objective_en" className="block text-xs font-medium text-brand-navy">
                                 {t.admin.labelObjectiveEn}
                             </label>
                             <textarea
@@ -1323,7 +1323,7 @@ export default function AdminDashboard({
                         <div>
                             <label
                                 htmlFor="mission_evidence_prompt_en"
-                                className="block text-xs font-semibold text-brand-navy"
+                                className="block text-xs font-medium text-brand-navy"
                             >
                                 {t.admin.labelEvidencePromptEn}
                             </label>
@@ -1347,7 +1347,7 @@ export default function AdminDashboard({
                                 <div key={`step-en-${index}`}>
                                     <label
                                         htmlFor={`mission_step_${index}_en`}
-                                        className="block text-xs font-semibold text-brand-navy"
+                                        className="block text-xs font-medium text-brand-navy"
                                     >
                                         {`${t.admin.stepWord} ${index + 1} (EN)`}
                                     </label>

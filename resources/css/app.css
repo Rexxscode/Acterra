@@ -219,60 +219,45 @@ html.dark {
     animation: popover-enter 180ms var(--ease-unslop) both;
 }
 
-/* Floating mobile dock: gentle rise on mount, spring-tracking active pill */
+/* Floating mobile dock: gentle rise on mount, calm tracking active pill */
 @keyframes dock-enter {
     0% {
         opacity: 0;
-        transform: translateY(18px) scale(0.96);
+        transform: translateY(12px);
     }
     100% {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
     }
 }
 
 .motion-dock {
-    animation: dock-enter 320ms var(--ease-unslop) both;
+    animation: dock-enter 280ms var(--ease-unslop) both;
 }
 
 .motion-dock-indicator {
     transition:
-        transform 340ms cubic-bezier(0.34, 1.4, 0.64, 1),
-        opacity 180ms ease;
+        transform 260ms var(--ease-unslop),
+        opacity 160ms ease;
     will-change: transform;
 }
 
 .motion-nav-capsule {
     transition:
-        transform 340ms cubic-bezier(0.34, 1.4, 0.64, 1),
-        width 340ms cubic-bezier(0.34, 1.4, 0.64, 1),
-        opacity 180ms ease;
+        transform 260ms var(--ease-unslop),
+        width 260ms var(--ease-unslop),
+        opacity 160ms ease;
     will-change: transform, width;
 }
 
 .motion-dock-tab-icon {
     transition:
-        transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
-        color 180ms ease;
+        transform 220ms var(--ease-unslop),
+        color 160ms ease;
 }
 
 .motion-dock-tab[aria-current='page'] .motion-dock-tab-icon {
-    transform: translateY(-2px) scale(1.08);
-}
-
-@keyframes hero-float {
-    0%,
-    100% {
-        transform: translate3d(0, 0, 0) rotate(var(--hero-float-rotate, 0deg));
-    }
-    50% {
-        transform: translate3d(0, -10px, 0) rotate(calc(var(--hero-float-rotate, 0deg) + 1.5deg));
-    }
-}
-
-.hero-float {
-    animation: hero-float var(--hero-float-duration, 6s) ease-in-out var(--hero-float-delay, 0s) infinite;
-    will-change: transform;
+    transform: translateY(-2px);
 }
 
 @keyframes flash-enter {
@@ -2056,7 +2041,6 @@ html.theme-transition body *:not(.auth-sky-backdrop):not(.auth-sky-backdrop *):n
     }
 
     .hero-float {
-        animation: none;
         transform: rotate(var(--hero-float-rotate, 0deg));
         will-change: auto;
     }

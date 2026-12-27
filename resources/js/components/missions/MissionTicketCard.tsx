@@ -140,7 +140,7 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
 
                     <Heading
                         data-mission-title
-                        className="mt-3 font-display text-lg leading-snug font-semibold text-brand-navy"
+                        className="mt-3 font-display text-lg leading-snug font-medium text-brand-navy"
                     >
                         {title}
                     </Heading>
@@ -221,11 +221,7 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
                     )}
                 >
                     {ctaLabel}
-                    <ArrowRight
-                        className="h-4 w-4 transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5"
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                    />
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 </Link>
             </div>
         </article>

@@ -64,7 +64,7 @@ export default function Onboarding() {
 
                     <form onSubmit={handleSubmit} className="mt-6 space-y-6">
                         <div>
-                            <span className="block text-sm font-semibold text-brand-navy">
+                            <span className="block text-sm font-medium text-brand-navy">
                                 {t.onboarding.languageLabel}
                             </span>
                             <div
@@ -79,7 +79,7 @@ export default function Onboarding() {
                                         aria-pressed={data.locale === lang}
                                         onClick={() => setData('locale', lang)}
                                         className={cn(
-                                            'min-h-[44px] rounded-lg border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer',
+                                            'min-h-[44px] rounded-lg border px-4 py-3 text-sm font-medium transition-colors cursor-pointer',
                                             data.locale === lang
                                                 ? 'border-brand-blue bg-info-soft text-brand-blue'
                                                 : 'border-border-hairline bg-surface-card text-ink-body hover:bg-muted',
@@ -93,7 +93,7 @@ export default function Onboarding() {
 
                         <div className="grid gap-4 sm:grid-cols-3">
                             <div>
-                                <label htmlFor="school_name" className="block text-sm font-semibold text-brand-navy">
+                                <label htmlFor="school_name" className="block text-sm font-medium text-brand-navy">
                                     {t.auth.school}
                                 </label>
                                 <input
@@ -112,7 +112,7 @@ export default function Onboarding() {
                                 )}
                             </div>
                             <div>
-                                <label htmlFor="city" className="block text-sm font-semibold text-brand-navy">
+                                <label htmlFor="city" className="block text-sm font-medium text-brand-navy">
                                     {t.auth.city}
                                 </label>
                                 <input
@@ -131,7 +131,7 @@ export default function Onboarding() {
                                 )}
                             </div>
                             <div>
-                                <label htmlFor="country_code" className="block text-sm font-semibold text-brand-navy">
+                                <label htmlFor="country_code" className="block text-sm font-medium text-brand-navy">
                                     {t.auth.country}
                                 </label>
                                 <select
@@ -150,7 +150,7 @@ export default function Onboarding() {
                         </div>
 
                         <div>
-                            <span className="block text-sm font-semibold text-brand-navy">
+                            <span className="block text-sm font-medium text-brand-navy">
                                 {t.onboarding.interestsLabel}
                             </span>
                             <div
@@ -167,7 +167,7 @@ export default function Onboarding() {
                                             aria-pressed={selected}
                                             onClick={() => toggleInterest(key)}
                                             className={cn(
-                                                'flex min-h-[44px] items-center justify-between rounded-lg border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer',
+                                                'flex min-h-[44px] items-center justify-between rounded-lg border px-4 py-3 text-sm font-medium transition-colors cursor-pointer',
                                                 selected
                                                     ? 'border-brand-navy-solid bg-brand-navy-solid text-white'
                                                     : 'border-border-hairline bg-surface-card text-brand-navy hover:bg-muted',

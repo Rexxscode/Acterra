@@ -306,7 +306,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
             >
                 {pendingSwitchTeam && (
                     <div className="space-y-4">
-                        <p className="text-sm font-semibold text-brand-navy">{pendingSwitchTeam.name}</p>
+                        <p className="text-sm font-medium text-brand-navy">{pendingSwitchTeam.name}</p>
                         <div className="flex justify-end gap-2">
                             <Button
                                 type="button"
@@ -334,7 +334,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
             <Modal open={createOpen} onOpenChange={setCreateOpen} title={t.teams.createModalTitle}>
                 <form onSubmit={handleCreateTeam} className="space-y-4">
                     <div>
-                        <label htmlFor="team_name" className="block text-sm font-semibold text-brand-navy">
+                        <label htmlFor="team_name" className="block text-sm font-medium text-brand-navy">
                             {t.teams.teamNameLabel}
                         </label>
                         <input
@@ -356,7 +356,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                     </div>
 
                     <div>
-                        <label htmlFor="desc_id" className="block text-sm font-semibold text-brand-navy">
+                        <label htmlFor="desc_id" className="block text-sm font-medium text-brand-navy">
                             {t.teams.teamDescIdLabel}
                         </label>
                         <textarea
@@ -378,7 +378,7 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                     </div>
 
                     <div>
-                        <label htmlFor="desc_en" className="block text-sm font-semibold text-brand-navy">
+                        <label htmlFor="desc_en" className="block text-sm font-medium text-brand-navy">
                             {t.teams.teamDescEnLabel}
                         </label>
                         <textarea

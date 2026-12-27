@@ -267,7 +267,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                                             disabled={logoProcessing}
                                             className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                                         >
-                                            <Camera className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                                            <Camera className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                             {logoBusy === 'upload'
                                                 ? t.teams.logoUploading
                                                 : team.logo_url
@@ -282,7 +282,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                                                 onClick={handleLogoRemove}
                                                 className="text-white hover:bg-white/10 hover:text-white"
                                             >
-                                                <Trash2 className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                                                <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                                 {t.teams.logoRemove}
                                             </Button>
                                         )}
@@ -375,7 +375,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                     <div>
                         <h2
                             id="team-collab-heading"
-                            className="font-display text-lg font-semibold text-brand-navy"
+                            className="font-display text-lg font-medium text-brand-navy"
                         >
                             {t.teams.collaborationTitle}
                         </h2>
@@ -390,10 +390,10 @@ export default function TeamShow({ team }: TeamShowProps) {
                             <div className="flex items-center gap-2">
                                 <Building2
                                     className="h-4 w-4 shrink-0 text-ink-muted"
-                                    strokeWidth={1.6}
+                                    strokeWidth={1.5}
                                     aria-hidden="true"
                                 />
-                                <h3 className="font-display text-sm font-semibold text-brand-navy">
+                                <h3 className="font-display text-sm font-medium text-brand-navy">
                                     {t.teams.schoolDistributionTitle}
                                 </h3>
                             </div>
@@ -405,7 +405,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                                     >
                                         <Globe2
                                             className="h-3.5 w-3.5 shrink-0 text-ink-muted"
-                                            strokeWidth={1.6}
+                                            strokeWidth={1.5}
                                             aria-hidden="true"
                                         />
                                         {countryLabel(country.country_code, t.common.countryNames)}
@@ -423,7 +423,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                                     >
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="min-w-0">
-                                                <p className="truncate text-xs font-semibold text-brand-navy">
+                                                <p className="truncate text-xs font-medium text-brand-navy">
                                                     {school.school_name}
                                                 </p>
                                                 <p className="mt-0.5 text-[11px] text-ink-muted">
@@ -445,7 +445,7 @@ export default function TeamShow({ team }: TeamShowProps) {
 
                         {/* Pillar Composition */}
                         <div className="rounded-xl border border-border-hairline bg-surface-bg p-5 lg:col-span-4">
-                            <h3 className="font-display text-sm font-semibold text-brand-navy">
+                            <h3 className="font-display text-sm font-medium text-brand-navy">
                                 {t.teams.pillarBreakdownTitle}
                             </h3>
                             <div className="mt-4 space-y-3">
@@ -460,7 +460,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                                               : 'bg-accent-amber';
                                     return (
                                         <div key={cat}>
-                                            <div className="flex justify-between text-xs font-semibold">
+                                            <div className="flex justify-between text-xs font-medium">
                                                 <span className="text-brand-navy">{t.categories[cat]}</span>
                                                 <span className="font-mono text-ink-muted tabular-nums">
                                                     {count} {t.common.stamps}
@@ -489,10 +489,10 @@ export default function TeamShow({ team }: TeamShowProps) {
                         {/* Appreciation Highlight */}
                         <div className="flex flex-col justify-between rounded-xl bg-brand-navy-solid p-5 text-white lg:col-span-4">
                             <div>
-                                <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.08em] text-accent-amber uppercase">
+                                <p className="inline-flex items-center gap-2 text-xs font-medium text-accent-amber">
                                     <HeartHandshake
                                         className="h-4 w-4 shrink-0"
-                                        strokeWidth={1.6}
+                                        strokeWidth={1.5}
                                         aria-hidden="true"
                                     />
                                     {t.teams.appreciationHighlightTitle}
@@ -511,7 +511,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                                         <p className="text-[11px] text-flap-muted">
                                             {t.teams.topAppreciatedLabel}
                                         </p>
-                                        <p className="mt-0.5 font-display text-sm font-semibold text-white">
+                                        <p className="mt-0.5 font-display text-sm font-medium text-white">
                                             {team.top_appreciated_member.name}
                                         </p>
                                         <p className="mt-0.5 text-xs text-flap-muted">
@@ -551,7 +551,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                     data-reveal-delay="60"
                     className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6"
                 >
-                    <h2 className="font-display text-base font-semibold text-brand-navy">
+                    <h2 className="font-display text-base font-medium text-brand-navy">
                         {t.teams.membersContribTitle}
                     </h2>
 
@@ -561,7 +561,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                             <li key={member.id} className="flex items-start justify-between gap-3 py-3.5">
                                 <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-1.5">
-                                        <span className="font-semibold text-brand-navy">{member.name}</span>
+                                        <span className="font-medium text-brand-navy">{member.name}</span>
                                         {member.role === 'team_leader' && (
                                             <Badge variant="amber">{t.roles.team_leader}</Badge>
                                         )}
@@ -571,10 +571,10 @@ export default function TeamShow({ team }: TeamShowProps) {
                                     </p>
                                 </div>
                                 <div className="flex shrink-0 flex-col items-end gap-1 text-right">
-                                    <span className="font-mono text-sm font-bold text-brand-blue tabular-nums">
+                                    <span className="font-mono text-sm font-medium text-brand-blue tabular-nums">
                                         {member.total_points} {t.common.points}
                                     </span>
-                                    <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-brand-navy tabular-nums">
+                                    <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-brand-navy tabular-nums">
                                         <Award className="h-3.5 w-3.5 text-accent-amber-ink" aria-hidden="true" />
                                         {member.stamps_count} {t.common.stamps}
                                     </span>
@@ -588,12 +588,12 @@ export default function TeamShow({ team }: TeamShowProps) {
                         <table className="w-full text-left text-sm">
                             <thead>
                                 <tr className="border-b border-border-hairline text-xs text-ink-muted">
-                                    <th className="pr-3 pb-2.5 font-semibold">{t.auth.name}</th>
-                                    <th className="px-3 pb-2.5 font-semibold">{t.auth.school}</th>
-                                    <th className="px-3 pb-2.5 text-right font-semibold whitespace-nowrap">
+                                    <th className="pr-3 pb-2.5 font-medium">{t.auth.name}</th>
+                                    <th className="px-3 pb-2.5 font-medium">{t.auth.school}</th>
+                                    <th className="px-3 pb-2.5 text-right font-medium whitespace-nowrap">
                                         {t.common.stamps}
                                     </th>
-                                    <th className="pl-3 pb-2.5 text-right font-semibold whitespace-nowrap">
+                                    <th className="pl-3 pb-2.5 text-right font-medium whitespace-nowrap">
                                         {t.common.points}
                                     </th>
                                 </tr>
@@ -601,7 +601,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                             <tbody className="divide-y divide-border-hairline">
                                 {(team.members ?? []).map((member) => (
                                     <tr key={member.id}>
-                                        <td className="py-3 pr-3 font-semibold text-brand-navy">
+                                        <td className="py-3 pr-3 font-medium text-brand-navy">
                                             {member.name}
                                             {member.role === 'team_leader' && (
                                                 <Badge variant="amber" className="ml-2">
@@ -612,13 +612,13 @@ export default function TeamShow({ team }: TeamShowProps) {
                                         <td className="px-3 py-3 text-xs text-ink-muted">
                                             {member.school_name} · {countryLabel(member.country_code, t.common.countryNames)}
                                         </td>
-                                        <td className="px-3 py-3 text-right font-mono text-xs font-semibold whitespace-nowrap text-brand-navy tabular-nums">
+                                        <td className="px-3 py-3 text-right font-mono text-xs font-medium whitespace-nowrap text-brand-navy tabular-nums">
                                             <span className="inline-flex items-center gap-1">
                                                 <Award className="h-3.5 w-3.5 text-accent-amber-ink" aria-hidden="true" />
                                                 {member.stamps_count}
                                             </span>
                                         </td>
-                                        <td className="py-3 pl-3 text-right font-mono font-bold whitespace-nowrap text-brand-blue tabular-nums">
+                                        <td className="py-3 pl-3 text-right font-mono font-medium whitespace-nowrap text-brand-blue tabular-nums">
                                             {member.total_points}
                                         </td>
                                     </tr>
@@ -634,7 +634,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                     className="mt-6 rounded-xl border border-border-hairline bg-surface-card p-6"
                 >
                     <div>
-                        <h2 className="font-display text-base font-semibold text-brand-navy">
+                        <h2 className="font-display text-base font-medium text-brand-navy">
                             {t.teams.appreciationTitle}
                         </h2>
                         <p className="mt-1 text-sm text-ink-muted">{t.teams.appreciationSubtitle}</p>
@@ -651,7 +651,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                                     data-reveal-delay={Math.min(idx * 50, 200)}
                                     className="py-3"
                                 >
-                                    <p className="text-sm font-semibold text-brand-navy">
+                                    <p className="text-sm font-medium text-brand-navy">
                                         {item.sender_name} → {item.recipient_name}
                                     </p>
                                     <p className="mt-1 text-sm leading-6 text-ink-muted">{item.message}</p>
@@ -725,7 +725,7 @@ export default function TeamShow({ team }: TeamShowProps) {
                     <div>
                         <label
                             htmlFor="appreciation-message"
-                            className="block text-sm font-semibold text-brand-navy"
+                            className="block text-sm font-medium text-brand-navy"
                         >
                             {t.teams.appreciationMessageLabel}
                         </label>

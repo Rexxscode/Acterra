@@ -36,7 +36,7 @@ export function TeamLogo({ name, src, className, fallbackClassName, size = 'sm' 
         <span
             aria-hidden="true"
             className={cn(
-                'inline-flex shrink-0 items-center justify-center border border-border-hairline bg-brand-navy-solid font-display font-semibold text-white',
+                'inline-flex shrink-0 items-center justify-center border border-border-hairline bg-brand-navy-solid font-display font-medium text-white',
                 SIZE_CLASS[size],
                 className,
                 fallbackClassName,

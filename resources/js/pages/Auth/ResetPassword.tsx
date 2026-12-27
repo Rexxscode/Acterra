@@ -39,7 +39,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
 
                     <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                         <div>
-                            <label htmlFor="reset-email" className="block text-sm font-semibold text-brand-navy">
+                            <label htmlFor="reset-email" className="block text-sm font-medium text-brand-navy">
                                 {t.auth.email}
                             </label>
                             <input
@@ -60,7 +60,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                         </div>
 
                         <div>
-                            <label htmlFor="reset-password" className="block text-sm font-semibold text-brand-navy">
+                            <label htmlFor="reset-password" className="block text-sm font-medium text-brand-navy">
                                 {t.auth.newPassword}
                             </label>
                             <input
@@ -82,7 +82,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                         </div>
 
                         <div>
-                            <label htmlFor="reset-password-confirm" className="block text-sm font-semibold text-brand-navy">
+                            <label htmlFor="reset-password-confirm" className="block text-sm font-medium text-brand-navy">
                                 {t.auth.confirmNewPassword}
                             </label>
                             <input
@@ -105,7 +105,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                         <Link
                             href="/login"
                             onClick={(event) => startAuthFlight('/login', 'to-login', event)}
-                            className="inline-flex items-center gap-1.5 font-semibold text-brand-blue hover:underline"
+                            className="inline-flex items-center gap-1.5 font-medium text-brand-blue hover:underline"
                         >
                             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                             {t.auth.backToLogin}

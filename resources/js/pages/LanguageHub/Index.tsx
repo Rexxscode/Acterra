@@ -179,7 +179,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                             aria-pressed={onlyUnmastered}
                             onClick={() => setOnlyUnmastered((prev) => !prev)}
                             className={cn(
-                                'inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border px-4 text-xs font-semibold transition-colors cursor-pointer',
+                                'inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border px-4 text-xs font-medium transition-colors cursor-pointer',
                                 onlyUnmastered
                                     ? 'border-brand-navy-solid bg-brand-navy-solid text-white'
                                     : 'border-border-hairline bg-surface-bg text-ink-body hover:bg-secondary',
@@ -265,7 +265,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                                         <p className="mt-1.5 text-xs text-ink-muted">/{card.pronunciation_hint}/</p>
 
                                         <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-                                            <span className="font-semibold text-brand-navy">
+                                            <span className="font-medium text-brand-navy">
                                                 {t.languageHub.contextLabel}:
                                             </span>{' '}
                                             {pick(card.context_id, card.context_en)}

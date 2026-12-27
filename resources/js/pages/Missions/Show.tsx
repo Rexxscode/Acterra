@@ -750,7 +750,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         className="mission-reveal mt-6 rounded-xl border border-border-hairline bg-surface-card p-6"
                         style={{ animationDelay: '640ms' }}
                     >
-                        <h2 className="font-display text-base font-semibold text-brand-navy">
+                        <h2 className="font-display text-base font-medium text-brand-navy">
                             {t.missions.evidenceTitle}
                         </h2>
                         <p className="mt-2 text-sm leading-6 text-ink-body">
@@ -797,7 +797,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                         className="mission-reveal mt-6 rounded-xl border border-border-hairline bg-surface-card p-6"
                         style={{ animationDelay: '700ms' }}
                     >
-                        <h2 className="font-display text-base font-semibold text-brand-navy">
+                        <h2 className="font-display text-base font-medium text-brand-navy">
                             {t.missions.submissionHistoryTitle}
                         </h2>
                         <ol className="mt-3 divide-y divide-border-hairline">

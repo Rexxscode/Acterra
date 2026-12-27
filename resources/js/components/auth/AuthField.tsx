@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export const authInputClass =
-    'block h-11 w-full rounded-xl border border-input/90 bg-surface-card px-3.5 text-base text-ink-primary transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-brand-blue/50 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/15 focus:outline-none sm:text-[15px]';
+    'block h-11 w-full rounded-lg border border-input/90 bg-surface-card px-3.5 text-base text-ink-primary transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-brand-blue/50 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/15 focus:outline-none sm:text-[15px]';
 
 export function authInputErrorClass(invalid: boolean): string {
     return invalid

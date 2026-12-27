@@ -258,7 +258,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             )}
 
             {/* Quiet Top Header (320px & 200% zoom reflow-safe) */}
-            <header className="no-print sticky top-0 z-40 border-b border-border-hairline bg-surface-card/95 backdrop-blur-sm">
+            <header className="no-print sticky top-0 z-40 border-b border-border-hairline bg-surface-card">
                 <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 sm:gap-x-4 sm:px-6">
                     <Link
                         href="/"
@@ -271,7 +271,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     {/* Desktop Links */}
                     <nav
                         aria-label={t.nav.mainNavLabel}
-                        className="relative hidden items-center gap-0.5 rounded-full bg-surface-card/90 p-1.5 backdrop-blur-xl lg:flex"
+                        className="relative hidden items-center gap-0.5 rounded-full border border-border-hairline bg-surface-card p-1 lg:flex"
                     >
                         {desktopCapsule && activeDesktopIndex >= 0 && (
                             <span
@@ -303,7 +303,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     {item.href === '/admin' && (
                                         <Icon
                                             className="motion-dock-tab-icon h-4 w-4"
-                                            strokeWidth={1.6}
+                                            strokeWidth={1.5}
                                             aria-hidden="true"
                                         />
                                     )}
@@ -368,7 +368,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                         : 'text-ink-muted hover:text-brand-navy',
                                 )}
                             >
-                                <Sun className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                                <Sun className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                             </button>
                             <button
                                 type="button"
@@ -383,7 +383,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                         : 'text-ink-muted hover:text-brand-navy',
                                 )}
                             >
-                                <Moon className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                                <Moon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                             </button>
                         </div>
 
@@ -413,12 +413,12 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     <div
                                         role="dialog"
                                         aria-label={t.nav.accountMenuLabel}
-                                        className="motion-popover fixed top-16 right-3 z-50 w-max max-w-[calc(100vw-1.5rem)] rounded-2xl bg-surface-card p-3 text-ink-body shadow-[0_8px_24px_rgba(16,38,76,0.12)] sm:absolute sm:top-full sm:right-0 sm:mt-3 sm:w-64"
+                                        className="motion-popover fixed top-16 right-3 z-50 w-max max-w-[calc(100vw-1.5rem)] rounded-2xl border border-border-hairline bg-surface-card p-3 text-ink-body shadow-[0_8px_24px_rgba(16,38,76,0.12)] sm:absolute sm:top-full sm:right-0 sm:mt-3 sm:w-64"
                                     >
                                         <div className="flex items-center gap-3 border-b border-border-hairline px-2 pb-3">
                                             <UserAvatar name={auth.user.name} src={auth.user.avatar_url} size="md" />
                                             <div className="min-w-0">
-                                                <p className="truncate font-display text-sm font-semibold text-brand-navy">
+                                                <p className="truncate font-display text-sm font-medium text-brand-navy">
                                                     {auth.user.name}
                                                 </p>
                                                 <p className="text-xs text-ink-muted">
@@ -563,7 +563,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     <div className="flex items-center gap-3">
                         <BrandIcon className="h-8 w-8" />
                         <div>
-                            <p className="font-display text-sm font-semibold text-brand-navy">
+                            <p className="font-display text-sm font-medium text-brand-navy">
                                 Acterra · Make Actions Matter
                             </p>
                             <p className="text-xs text-ink-muted">{t.common.footerSubtitle}</p>
@@ -593,12 +593,12 @@ export function AppLayout({ children }: AppLayoutProps) {
             <div className="no-print pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-40 flex justify-center px-3 lg:hidden">
                 <nav
                     aria-label={t.nav.mobileNavLabel}
-                    className="motion-dock pointer-events-auto relative grid w-full max-w-md grid-cols-5 rounded-full border border-border-hairline/80 bg-surface-card/90 p-1.5 shadow-[0_18px_40px_-12px_rgba(16,38,76,0.35),0_2px_8px_rgba(16,38,76,0.08)] backdrop-blur-xl [-webkit-tap-highlight-color:transparent]"
+                    className="motion-dock pointer-events-auto relative grid w-full max-w-md grid-cols-5 rounded-full border border-border-hairline bg-surface-card p-1.5 shadow-[0_8px_24px_rgba(16,38,76,0.12)] [-webkit-tap-highlight-color:transparent]"
                 >
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'motion-dock-indicator pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-0.75rem)/5)] rounded-full bg-brand-navy-solid shadow-[0_6px_14px_rgba(16,38,76,0.28)] dark:bg-brand-blue-solid',
+                            'motion-dock-indicator pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-0.75rem)/5)] rounded-full bg-brand-navy-solid dark:bg-brand-blue-solid',
                             activeMobileIndex < 0 && 'opacity-0',
                         )}
                         style={{ transform: `translateX(${Math.max(indicatorIndex, 0) * 100}%)` }}
@@ -616,7 +616,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                     active ? 'font-medium text-white' : 'text-ink-muted hover:text-brand-navy',
                                 )}
                             >
-                                <Icon className="motion-dock-tab-icon h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
+                                <Icon className="motion-dock-tab-icon h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
                                 <span className="max-w-full truncate">{item.label}</span>
                             </Link>
                         );

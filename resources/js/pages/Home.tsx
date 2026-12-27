@@ -121,7 +121,6 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
     const pillars = [
         {
             key: 'technology' as const,
-            routeCode: 'ACT-TECH',
             icon: Cpu,
             dotClass: 'bg-brand-blue',
             title: t.categories.technology,
@@ -132,7 +131,6 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
         },
         {
             key: 'language' as const,
-            routeCode: 'ACT-LANG',
             icon: Languages,
             dotClass: 'bg-status-teal',
             title: t.categories.language,
@@ -143,7 +141,6 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
         },
         {
             key: 'leadership' as const,
-            routeCode: 'ACT-LEAD',
             icon: Compass,
             dotClass: 'bg-accent-amber',
             title: t.categories.leadership,
@@ -155,19 +152,19 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
     ];
 
     const journeySteps = [
-        { step: '01', title: t.home.step1Title, desc: t.home.step1Desc },
-        { step: '02', title: t.home.step2Title, desc: t.home.step2Desc },
-        { step: '03', title: t.home.step3Title, desc: t.home.step3Desc },
-        { step: '04', title: t.home.step4Title, desc: t.home.step4Desc },
-        { step: '05', title: t.home.step5Title, desc: t.home.step5Desc },
+        { title: t.home.step1Title, desc: t.home.step1Desc },
+        { title: t.home.step2Title, desc: t.home.step2Desc },
+        { title: t.home.step3Title, desc: t.home.step3Desc },
+        { title: t.home.step4Title, desc: t.home.step4Desc },
+        { title: t.home.step5Title, desc: t.home.step5Desc },
     ];
 
     const aboutPrinciples = [
-        { code: '01', icon: ShieldCheck, title: t.about.p1Title, desc: t.about.p1Desc },
-        { code: '02', icon: CheckCircle2, title: t.about.p2Title, desc: t.about.p2Desc },
-        { code: '03', icon: TrendingUp, title: t.about.p3Title, desc: t.about.p3Desc },
-        { code: '04', icon: Globe2, title: t.about.p4Title, desc: t.about.p4Desc },
-        { code: '05', icon: WifiOff, title: t.about.p5Title, desc: t.about.p5Desc },
+        { icon: ShieldCheck, title: t.about.p1Title, desc: t.about.p1Desc },
+        { icon: CheckCircle2, title: t.about.p2Title, desc: t.about.p2Desc },
+        { icon: TrendingUp, title: t.about.p3Title, desc: t.about.p3Desc },
+        { icon: Globe2, title: t.about.p4Title, desc: t.about.p4Desc },
+        { icon: WifiOff, title: t.about.p5Title, desc: t.about.p5Desc },
     ];
 
     const handleQuickDemo = () => {
@@ -320,14 +317,11 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                                         </span>
                                         <div>
                                             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                                                <span className="font-mono text-[11px] tracking-[0.08em] text-ink-muted">
-                                                    {pillar.routeCode}
-                                                </span>
                                                 <span
                                                     className={`h-2 w-2 shrink-0 self-center rounded-full ${pillar.dotClass}`}
                                                     aria-hidden="true"
                                                 />
-                                                <h3 className="font-display text-lg font-semibold text-brand-navy group-hover:text-brand-blue">
+                                                <h3 className="font-display text-lg font-medium text-brand-navy group-hover:text-brand-blue">
                                                     {pillar.title}
                                                 </h3>
                                                 <span className="font-mono text-xs text-ink-muted tabular-nums">
@@ -342,11 +336,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
 
                                     <span className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-brand-blue group-hover:underline">
                                         {pillar.cta}
-                                        <ArrowRight
-                                            className="h-4 w-4 shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                                            strokeWidth={1.5}
-                                            aria-hidden="true"
-                                        />
+                                        <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                     </span>
                                 </Link>
                             );
@@ -459,8 +449,12 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                 </h2>
                 <ol className="mt-6 grid divide-y divide-border-hairline overflow-hidden rounded-xl border border-border-hairline bg-surface-card lg:grid-cols-5 lg:divide-x lg:divide-y-0">
                     {journeySteps.map((item, idx) => (
-                        <li key={item.step} data-reveal="up" data-reveal-delay={Math.min(idx * 60, 240)} className="p-5">
-                            <h3 className="font-display text-base font-semibold text-brand-navy">{item.title}</h3>
+                        <li key={item.title} data-reveal="up" data-reveal-delay={Math.min(idx * 60, 240)} className="p-5">
+                            <span className="flex items-center gap-3">
+                                <span className="font-mono text-xs text-ink-muted tabular-nums">{idx + 1}</span>
+                                <span className="h-px flex-1 bg-border-hairline" aria-hidden="true" />
+                            </span>
+                            <h3 className="mt-3 font-display text-base font-medium text-brand-navy">{item.title}</h3>
                             <p className="mt-2 text-xs leading-5 text-ink-muted">{item.desc}</p>
                         </li>
                     ))}
@@ -498,14 +492,9 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                                             <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                                         </span>
                                         <div className="min-w-0">
-                                            <div className="flex items-baseline gap-2">
-                                                <span className="font-mono text-xs text-ink-muted tabular-nums">
-                                                    {item.code}
-                                                </span>
-                                                <h4 className="font-display text-base font-semibold text-brand-navy">
-                                                    {item.title}
-                                                </h4>
-                                            </div>
+                                            <h4 className="font-display text-base font-medium text-brand-navy">
+                                                {item.title}
+                                            </h4>
                                             <p className="mt-1 max-w-prose text-sm leading-6 text-ink-muted">
                                                 {item.desc}
                                             </p>

@@ -50,10 +50,10 @@ export default function Login() {
 
     const demoPanel =
         demo_accounts.length > 0 ? (
-            <div className="rounded-3xl border border-border-hairline bg-surface-card/70 p-5 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.28)] sm:p-6">
+            <div className="rounded-2xl border border-border-hairline bg-surface-card p-5 sm:p-6">
                 <div className="flex items-center gap-2">
-                    <ArrowLeftRight className="h-4 w-4 text-brand-blue" strokeWidth={1.6} aria-hidden="true" />
-                    <h2 className="font-display text-base font-semibold tracking-[-0.01em] text-brand-navy">
+                    <ArrowLeftRight className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                    <h2 className="font-display text-base font-medium text-brand-navy">
                         {t.auth.quickDemoHeading}
                     </h2>
                 </div>
@@ -68,10 +68,10 @@ export default function Login() {
                                 type="button"
                                 disabled={demoLoadingKey !== null}
                                 onClick={() => handleDemoLogin(account.key)}
-                                className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-2.5 py-3 text-left transition-colors duration-200 hover:bg-surface-card focus-visible:bg-surface-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue disabled:cursor-default disabled:opacity-60"
+                                className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-3 text-left transition-colors duration-200 hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue disabled:cursor-default disabled:opacity-60"
                             >
                                 <span className="min-w-0">
-                                    <span className="block truncate text-sm font-semibold text-brand-navy">
+                                    <span className="block truncate text-sm font-medium text-brand-navy">
                                         {isBusy ? t.common.processing : account.label}
                                     </span>
                                     <span className="mt-0.5 block truncate text-xs text-ink-muted">
@@ -84,13 +84,13 @@ export default function Login() {
                                     {isBusy ? (
                                         <Loader2
                                             className="h-4 w-4 animate-spin motion-reduce:animate-none"
-                                            strokeWidth={1.8}
+                                            strokeWidth={1.5}
                                             aria-hidden="true"
                                         />
                                     ) : (
                                         <ArrowRight
-                                            className="h-4 w-4 text-brand-navy/40 transition-transform duration-200 group-hover:translate-x-0.5 group-enabled:group-hover:text-brand-navy motion-reduce:transform-none"
-                                            strokeWidth={1.8}
+                                            className="h-4 w-4 text-ink-muted transition-colors duration-200 group-enabled:group-hover:text-brand-navy"
+                                            strokeWidth={1.5}
                                             aria-hidden="true"
                                         />
                                     )}
@@ -108,7 +108,7 @@ export default function Login() {
 
             <AuthShell hero={hero} aside={demoPanel}>
                 <div className="text-center">
-                    <h2 className="font-display text-[1.65rem] leading-tight font-semibold tracking-[-0.025em] text-brand-navy">
+                    <h2 className="font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-brand-navy">
                         {t.auth.loginFormTitle}
                     </h2>
                     <p className="mt-1.5 text-sm leading-6 text-ink-muted">{t.auth.loginFormSubtitle}</p>
@@ -163,7 +163,7 @@ export default function Login() {
                             type="submit"
                             variant="primary"
                             size="lg"
-                            className="h-12 w-full rounded-xl text-[15px] font-semibold"
+                            className="h-12 w-full rounded-lg text-[15px] font-medium"
                             disabled={processing}
                         >
                             {processing ? t.common.loading : t.auth.submitLogin}
@@ -176,7 +176,7 @@ export default function Login() {
                     <Link
                         href="/register"
                         onClick={(event) => startAuthFlight('/register', 'to-register', event)}
-                        className="font-semibold text-brand-blue underline-offset-4 transition-colors hover:text-brand-blue-hover hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                        className="font-medium text-brand-blue underline-offset-4 transition-colors hover:text-brand-blue-hover hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                     >
                         {t.nav.register}
                     </Link>
