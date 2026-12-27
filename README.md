@@ -1,42 +1,48 @@
 # ACTERRA — Make Actions Matter
 
-A Global Student Impact Passport built for the Web Design and Development Competition at IDN International Festival 2026 ("Young Innovators, Global Explorers" — Technology, Language, Leadership).
+A student impact passport built for the Web Design and Development Competition at IDN International Festival 2026, under the theme *Young Innovators, Global Explorers* (Technology, Language, Leadership).
 
-- Product requirements and architecture contract: [docs/PRD.md](docs/PRD.md)
-- Brand and logo guidelines ("The Terrace"): [docs/brand.md](docs/brand.md), assets in `public/images/brand/`
+- Product requirements and implementation contract: [docs/PRD.md](docs/PRD.md)
+- Brand and logo guidelines: [docs/brand.md](docs/brand.md), assets in `public/images/brand/`
+- Security audit notes: [docs/security-audit-2026-12-24.md](docs/security-audit-2026-12-24.md)
 
-## Why ACTERRA exists
+## What ACTERRA Does
 
-Student clubs, social actions, and language exchanges usually vanish inside group chats, leaving nothing a school or scholarship committee can check. Points-and-badges apps have the opposite problem: they reward clicking, and new squads lose interest fast.
+Student actions often stay buried in group chats, where schools or scholarship reviewers cannot check them. Conversely, simple points apps reward clicks and make new teams give up against old scores. ACTERRA handles both problems with a verified digital passport:
 
-ACTERRA covers three gaps in one Laravel and Inertia application:
+1. **Find a relevant project.** The onboarding Compass recommends three starter missions, and the catalog lists 12 bilingual missions across Technology, Language, and Leadership with search, pillar/difficulty/duration/verification filters. Each mission is seeded with real steps, reflection prompts, and evidence requirements.
+2. **Work across languages and schools.** The entire interface and all mission content switch between Indonesian and English. Language Hub offers 18 Phrase & Culture Cards with speech pronunciation, usage context, culture notes, and mastery tracking that merges from guest storage after login.
+3. **Earn credible stamps.** Practice missions issue a standard stamp instantly after the checklist and reflection are complete. Impact missions wait for mentor review and earn a Verified Gold Stamp. Both appear as ink stamps in the passport booklet alongside the timeline and printable Summary Card.
+4. **Collaborate and show progress.** Teams can span schools and countries, with rankings for total points and 7-day growth (computed from stamp award dates), peer appreciation co-signs, and a collaboration profile that breaks down school/country spread, pillar balance, and appreciation highlights.
 
-1. **Finding something worth doing.** Expedition Compass and the mission catalog list 12 bilingual missions across Technology, Language, and Leadership, with search, filters for pillar, difficulty, verification track, and duration, plus three starter recommendations after onboarding.
-2. **Working across cultures.** The interface and mission content ship in Indonesian and English. Language Hub has 18 Phrase & Culture Cards with Web Speech API pronunciation, culture notes, and mastery tracking.
-3. **Proving it happened.** Practice missions award an instant standard stamp. Impact missions go through mentor review and earn a Verified Gold Stamp. Both kinds land in the Impact Passport booklet as SVG ink stamps, with an MRZ strip and a printable summary card. The cross-school Teams board ranks squads by total impact points and by fastest growth over the last 7 days (computed from stamp award timestamps), and team pages include peer appreciation co-signs.
+### ACTERRA Differentiators
+
+- **Public Verified Passport via QR** — explorers can opt in from Profile to publish a read-only passport at `/p/{explorerCode}`. The Summary Card QR encodes this URL; private or unknown codes return 404. The public view exposes only school identity, tier, points, stamps, category progress, and team name — never email, role, locale, interests, timeline, or submissions.
+- **Pillar Balance Map + Next Mission** — `/passport` visualizes stamp spread across the three pillars and recommends the easiest unearned published mission from the least-balanced pillar, with a fallback to the next pillar when one is complete.
+- **Team Collaboration Profile** — `/teams/{slug}` combines school and country distribution, pillar composition, and an appreciation highlight (total co-signs, top appreciated member, latest message) above the full member contribution list.
+- **Tentang YEN** — the Home `#tentang` section explains both ACTERRA and the Young Explorers Network community context in Indonesian and English; `/about` redirects there.
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Laravel 13 (PHP 8.3+), modular Actions and role-gated controllers |
-| Bridge | Inertia.js v3 (`inertia-laravel ^3.8` and `@inertiajs/react ^3.12`) |
-| Frontend | React 19, TypeScript (strict), Tailwind CSS v4, Radix UI (shadcn/ui conventions), Lucide React |
-| Fonts | `Manrope`, `Instrument Sans`, `JetBrains Mono` (bundled through `laravel-vite-plugin` Bunny fonts) |
-| Database | PostgreSQL (production) or SQLite (local development and testing) |
-| Offline and a11y | Service Worker (`public/sw.js`), Web Manifest, `localStorage` draft auto-save, WCAG 2.1 AA contrast, keyboard navigation |
+| Backend | Laravel 13 (PHP 8.3+), thin Inertia controllers, transactional Actions |
+| Bridge | Inertia.js v3 (`inertia-laravel ^3.8`, `@inertiajs/react ^3.12`) |
+| Frontend | React 19, TypeScript (strict), Tailwind CSS v4, Radix UI primitives, Lucide icons, GSAP (`@gsap/react`), `react-qr-code` |
+| Fonts | `Manrope`, `Instrument Sans`, `JetBrains Mono` via `laravel-vite-plugin` Bunny fonts |
+| Database | PostgreSQL in production; SQLite for local development and tests |
+| Offline and accessibility | Service Worker (`public/sw.js`), Web Manifest, `localStorage` drafts/pending steps, WCAG 2.1 AA contrast, keyboard navigation, `prefers-reduced-motion` |
+| Tooling | Vite 8, PHPUnit 12, Laravel Pint |
 
-## Quick Demo Accounts (1-Click Judge Switcher)
+## Demo Accounts
 
-Use the **Judge Demo Mode** button in the top-right header or `/login` to enter any role without registering. Demo accounts are seeded with random passwords and no shared password is published:
+Use the demo entry on `/login` or the header switcher to enter a role without registering. Seeded accounts have random passwords; no shared password is published. Demo mode is **off by default** (`DEMO_MODE=false`); set it to `true` only for local development or an explicit judge demo. `CommunitySeeder` is skipped in production unless demo mode is deliberately enabled. For a real production administrator, set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (minimum 12 characters) before seeding.
 
 | Account | Email | Role | Highlights |
 |---|---|---|---|
-| **Raka Pratama** (SMAN 3 Bandung, ID) | `raka@acterra.demo` | `team_leader` | 3 stamps (2 standard + 1 Gold), 1 pending submission, member of *Nusantara Bridges* |
-| **Aiko Tanaka** (Osaka Senior High, JP) | `aiko@acterra.demo` | `explorer` | English default UI, 3 stamps, 1 pending submission, member of *Pacific Young Builders* |
-| **Bu Sari Wijaya** (Coordinator, ID) | `mentor@acterra.demo` | `admin` | Access to the `/admin` Mentor & Coordinator Dashboard with 3 pending evidence submissions ready to approve |
-
-The switcher is **disabled by default** (`DEMO_MODE=false`). Set `DEMO_MODE=true` only for local development or an explicit judge demo; `CommunitySeeder` is skipped in production unless `DEMO_MODE=true` is set deliberately. For a real administrator, configure `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (minimum 12 characters) before running the seeder.
+| **Raka Pratama** (SMAN 3 Bandung, ID) | `raka@acterra.demo` | `team_leader` | 400 points, 3 stamps (2 standard + 1 Gold), public passport at `/p/ACT-2026-0101`, leads *Nusantara Bridges* |
+| **Aiko Tanaka** (Osaka Senior High, JP) | `aiko@acterra.demo` | `explorer` | English UI, 450 points, 3 stamps across Language and Leadership, public passport at `/p/ACT-2026-0102`, leads *Pacific Young Builders* |
+| **Bu Sari Wijaya** (Coordinator, ID) | `mentor@acterra.demo` | `admin` | Access to `/admin` with KPI tiles, review queue containing 3 pending submissions, mission management, and activity log |
 
 ## Local Setup
 
@@ -51,11 +57,11 @@ cp .env.example .env
 # Edit .env for local development:
 #   APP_ENV=local
 #   APP_DEBUG=true
-#   DEMO_MODE=true   # enables the 1-click Judge Demo Switcher
+#   DEMO_MODE=true   # enables demo account switching
 php artisan key:generate
 php artisan storage:link
 
-# Local SQLite quick start (or set DB_CONNECTION=pgsql in .env for PostgreSQL)
+# Local SQLite quick start (or configure DB_CONNECTION=pgsql for PostgreSQL)
 php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
 php artisan migrate:fresh --seed
 
@@ -64,42 +70,48 @@ npm run build
 php artisan serve
 ```
 
-### Verification Commands
+## Verification Commands
 
 ```bash
-npm run typecheck   # Strict TypeScript check
-npm run build       # Production Vite + Tailwind v4 bundle
-php artisan test    # Feature tests: RBAC, instant and review stamps, teams, language hub
+npx tsc --noEmit              # strict TypeScript check
+npx vite build                # production Vite + Tailwind bundle
+php -d memory_limit=256M artisan test
 php vendor/bin/pint --test
 ```
+
+The test suite runs against the isolated test database configured in `phpunit.xml` and covers auth/RBAC, privacy headers, public passport access control, passport recommendation algorithm, team collaboration aggregation, mission flow, submission evidence, language mastery merge, onboarding/locale, and profile updates.
 
 ## Project Structure
 
 ```text
 Acterra/
-├── docs/PRD.md                  # Complete PRD v2.1 & FE-BE contract
+├── docs/                          # PRD, brand guidelines, security audit
 ├── app/
-│   ├── Actions/                 # Transactional business logic (CompleteOrSubmitMission, ReviewSubmission, JoinOrCreateTeam)
+│   ├── Actions/                   # CompleteOrSubmitMission, ReviewSubmission, JoinOrCreateTeam, InvalidateUserSessions
 │   ├── Http/
-│   │   ├── Controllers/         # Thin Inertia controllers (+ Admin/*)
-│   │   ├── Middleware/          # HandleInertiaRequests, EnsureUserHasRole (RBAC)
-│   │   └── Requests/            # FormRequest validation (including file MIME/size checks)
-│   └── Models/                  # Eloquent models with Laravel 13 PHP attributes
+│   │   ├── Controllers/           # Home, Auth, Mission, Participation, Submission, Passport, PublicPassport, Team, TeamAppreciation, LanguageHub, Onboarding, Profile, Locale, DemoAuth, Admin/*
+│   │   ├── Middleware/            # HandleInertiaRequests, EnsureUserHasRole, NoStoreAuthenticatedResponses, SecurityHeaders
+│   │   └── Requests/              # StoreSubmissionRequest
+│   └── Models/                    # User, Team, TeamAppreciation, Mission, MissionStep, Participation, Submission, PassportStamp, PhraseCard, UserPhraseProgress, ActivityLog
 ├── database/
-│   ├── migrations/              # PostgreSQL & SQLite compatible schema
-│   └── seeders/                 # MissionSeeder (12), PhraseCardSeeder (18), CommunitySeeder (6 teams, 18 users)
+│   ├── migrations/                # Schema including avatar_path and passport_is_public
+│   └── seeders/                   # MissionSeeder (12), PhraseCardSeeder (18), CommunitySeeder (6 teams, demo + community users), AdminUserSeeder
 ├── resources/js/
-│   ├── components/              # ui/, passport/ (InkStamp, StampModal), missions/ (MissionTicketCard)
-│   ├── hooks/                   # useOnlineStatus, useOfflineDraft, useSpeech
-│   ├── i18n/                    # Full ID & EN dictionaries + useT()
-│   ├── layouts/                 # AppLayout (desktop + 5-tab mobile bottom nav, offline banner, demo switcher)
-│   ├── pages/                   # Home, About, Auth/*, Onboarding, Missions/*, Passport, LanguageHub, Teams/*, Admin
-│   └── types/models.ts          # Shared TypeScript interfaces
-└── tests/Feature/               # End-to-end feature test suite
+│   ├── components/                # auth/, brand/, home/, missions/, passport/, ui/
+│   ├── hooks/                     # useOnlineStatus, useOfflineDraft, useSpeech, useTheme, usePageReveal
+│   ├── i18n/                      # Full ID & EN dictionaries + useT()
+│   ├── layouts/                   # AppLayout: header, mobile dock, theme toggle, offline flag, flight overlay
+│   ├── lib/                       # gsap helpers, auth/mission transitions, utils
+│   ├── pages/                     # Home, Auth/*, Onboarding, Missions/*, Passport/{Show,Public}, Profile, Teams/*, LanguageHub, Admin/Dashboard, Error
+│   └── types/models.ts            # Shared TypeScript interfaces
+├── public/
+│   ├── sw.js                      # Service worker caching public shell pages only
+│   └── manifest.webmanifest
+└── tests/Feature/                 # PHPUnit feature test suite
 ```
 
----
+## Notes
 
-## AI Assistance Disclosure
-
-Under the IDN International Festival 2026 guidelines, AI coding and strategy tools helped with research synthesis, PRD structuring, boilerplate scaffolding, and code review. The team reviewed the architecture, copy, tests, and final submission.
+- Auth views keep the airplane flight transition, and mission cards keep the ticket tear transition. Animations use scoped GSAP `useGSAP()` with cleanup and reduced-motion handling; ScrollSmoother is not used.
+- Public passport sharing is opt-in and defaults to private. Only the public allow-listed fields are rendered for active pages.
+- AI assistance is disclosed under the competition guidelines: tools helped with research synthesis, document structuring, boilerplate scaffolding, test suggestions, and code review. The team reviewed the architecture, copy, tests, and final submission.

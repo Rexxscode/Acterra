@@ -1,335 +1,294 @@
-# ACTERRA — Product Requirements Document (PRD v2.1)
+# ACTERRA — Product Requirements Document (PRD v3.0)
 
-> **Tagline:** *Make Actions Matter — Global Student Impact Passport*
-> **Status:** Final Baseline (Studi Kasus Orisinal · Competition-Ready & AI-Execution-Ready)
-> **Kompetisi:** Web Design and Development Competition — IDN International Festival 2026
-> **Tema Resmi:** *"Young Innovators, Global Explorers"* — Subtema: **Technology × Language × Leadership**
-> **Deadline Final Submission:** **30 Desember 2026, 23.59 WIB** *(Batas pendaftaran: 25 Desember 2026)*
-> **Arsitektur:** Laravel 13.17 Modular Monolith + Inertia.js v3 (`inertia-laravel ^3.8` & `@inertiajs/react ^3.12`) + React 19 + TypeScript + PostgreSQL + Tailwind CSS v4 + shadcn/ui + Vite 8
-
----
-
-## Catatan Posisi Kompetisi (Hasil Klarifikasi Panitia)
-
-Berdasarkan klarifikasi resmi panitia, studi kasus *Explorer Passport (YEN)* di dokumen brief bersifat **contoh dan referensi**, sehingga peserta diperbolehkan menentukan studi kasus sendiri sesuai kreativitas dan inovasi tim.
-
-**Strategi ACTERRA:**
-1. **Studi kasus, identitas merek, dan mekanisme 100% orisinal milik tim** (tidak menyalin narasi fiktif YEN) agar memaksimalkan skor **Orisinalitas (30%)**.
-2. **Mengadopsi seluruh standar kualitas tertinggi dari brief referensi** (alur end-to-end 5 langkah, ≥ 12 misi dengan tingkat kesulitan & estimasi waktu, paspor digital, dwibahasa ID/EN + fitur belajar bahasa, papan tim lintas sekolah, dashboard mentor/koordinator, aksesibilitas WCAG 2.1 AA, dan ketahanan sinyal lemah) agar memaksimalkan **UI (30%), UX (30%), dan Clean Code (10%)**.
-
-> **2 Hal Administratif yang Wajib Dijaga:**
-> 1. Konfirmasi singkat ke panitia (Mr. Azrul / Mr. Rizal) bahwa deploy Laravel + PostgreSQL di **server pribadi ber-HTTPS aktif 24/7** sampai pengumuman final (17 Jan 2027) aman terhadap ketentuan hosting.
-> 2. **Cantumkan penggunaan bantuan AI secara transparan** di Bab Penutup/Lampiran Proposal Final dan Surat Orisinalitas (diperbolehkan dan diwajibkan melapor, Guidebook hlm. 6 & Brief hlm. 5).
+> **Tagline:** *Make Actions Matter*
+> **Status:** Implemented baseline for the IDN International Festival 2026 web build
+> **Event:** Web Design and Development Competition — IDN International Festival 2026
+> **Theme:** *Young Innovators, Global Explorers* — Technology × Language × Leadership
+> **Final submission deadline:** 30 December 2026, 23:59 WIB
+> **Stack:** Laravel 13.17 + Inertia.js v3 + React 19 + TypeScript + Tailwind CSS v4 + Vite 8 + PostgreSQL (SQLite for local/testing)
 
 ---
 
-## 1. Executive Summary & Studi Kasus Orisinal
+## 0. Reading This Document
 
-**ACTERRA** (*Action + Terra / Bumi*) adalah platform web **Global Student Impact Passport** untuk pelajar SMA/SMK/MA dan sekolah internasional. ACTERRA membantu pelajar menemukan misi berdampak di tiga pilar (*Technology, Language, Leadership*), menjembatani komunikasi lintas budaya, berkolaborasi dalam tim lintas sekolah/negara, dan membangun **rekam jejak kontribusi terverifikasi** dalam wujud buku paspor digital.
+The committee's brief presents *Explorer Passport* for Young Explorers Network (YEN) as a reference case, and participants may shape their own solution. ACTERRA keeps every required capability from that brief but builds its own product identity, data model, interaction patterns, and extra features:
 
-### 1.1 Pernyataan Masalah Nyata & Solusi ACTERRA
-| Masalah Nyata Pelajar | Mengapa Solusi Lama Gagal | Solusi Konkret ACTERRA |
+- **Own case framing.** ACTERRA treats YEN as one partner community inside a wider student-impact network, not as a fictional world to copy.
+- **Own visual and motion language.** The *Professional Expedition* design system uses passport booklets, boarding-pass mission tickets, split-flap counters, and taped impact cards rather than a generic dashboard template.
+- **Three originality differentiators on top of the required flow:**
+  1. **Public Verified Passport via QR** — an opt-in, read-only page at `/p/{explorerCode}` that a school, mentor, or partner can open from the QR code on the Summary Card.
+  2. **Pillar Balance Map + Next Mission** — the Passport page shows the stamp spread across the three pillars and recommends the easiest unearned mission from the weakest pillar.
+  3. **Team Collaboration Profile** — a unified team-page section combining school/country distribution, pillar composition, and an appreciation highlight, followed by the full member contribution table.
+
+The rest of this document records the product contract as implemented in the repository.
+
+---
+
+## 1. Product Overview
+
+**ACTERRA** (*action + terra*) is a student impact passport. Learners in SMA/SMK/MA and international high schools pick a mission from three pillars — Technology, Language, and Leadership — work through guided steps, submit a short reflection or evidence, and collect ink stamps in a digital passport.
+
+Two ideas separate ACTERRA from a simple points app:
+
+1. **Impact over points.** Points mark progress, but the passport records what was actually done and whether someone verified it.
+2. **Progress that stays credible.** Short practice missions issue a standard stamp immediately; impact missions wait for mentor review and earn a Verified Gold Stamp. Every stamp keeps its mission, category, timestamp, and reviewer state.
+
+### 1.1 Why students and coordinators need it
+
+| Tension | What usually happens | How ACTERRA responds |
 |---|---|---|
-| **1. Peluang aksi tersebar & membingungkan (*Discovery Gap*)** | Kegiatan sosial, pelatihan bahasa, dan proyek sekolah tersebar di grup chat & formulir terpisah; pelajar pemula bingung harus mulai dari mana sesuai waktu luangnya. | **Expedition Compass** (onboarding singkat → rekomendasi 3 misi awal) + **Katalog Misi** dengan pencarian, filter kategori, tingkat kesulitan, dan estimasi waktu. |
-| **2. Hambatan bahasa & canggung lintas budaya (*Cross-Cultural Friction*)** | Pelajar lintas negara/daerah ragu memulai kolaborasi bukan hanya karena kosakata, melainkan takut salah gaya komunikasi dan sopan santun. | **Antarmuka Dwibahasa Penuh (ID ↔ EN)** + **Phrase & Culture Deck** (18 kartu ungkapan kolaborasi lintas budaya + audio pelafalan *Web Speech API* + *Culture Tip*). |
-| **3. Kontribusi tak terdokumentasi secara kredibel (*Credibility Gap*)** | Aksi nyata dan kerja tim pelajar hilang di obrolan grup atau hanya jadi sertifikat kehadiran. Sebaliknya, aplikasi gamifikasi biasa mudah dicurangi (klik tombol langsung dapat poin) dan papan peringkat biasa membuat tim baru menyerah. | **Impact Over Points (*Dual-Track Verification*):** misi latihan memberi stempel instan, misi dampak nyata butuh bukti & ulasan mentor untuk meraih **Verified Gold Stamp** di **Impact Passport**, ditambah **Papan Tim** dengan tab **Tim Paling Berkembang (7 hari)**. |
+| **Starting point is unclear** | Opportunities live in scattered group chats and separate forms; a newcomer cannot tell which activity fits their available time or interests. | A one-screen onboarding wizard produces three starter recommendations, and the mission catalog supports search plus filters for pillar, difficulty, duration, and verification track. |
+| **Cross-cultural hesitation** | Students from different schools or countries avoid speaking up because they worry about tone, politeness, and unfamiliar habits, not only vocabulary. | The interface and mission copy switch between Indonesian and English, while Language Hub provides 18 Phrase & Culture Cards with pronunciation audio, context, and culture notes. |
+| **Contribution disappears** | Small actions and teamwork fade inside chat threads or end up as attendance certificates; simple click-to-earn apps are easy to game, and newcomers give up against old leaderboard scores. | Dual-track verification separates practice from reviewed impact, the Passport keeps timestamped stamps, and the Teams board adds a 7-day growth ranking alongside total points. |
 
-### 1.2 Kaitan dengan Tema *"Young Innovators, Global Explorers"*
-- **Technology:** Website cepat, responsif *mobile-first*, aksesibel (WCAG 2.1 AA), terstruktur bersih (Modular Monolith + TypeScript), dan tahan sinyal lemah (*auto-save draft* & PWA cache).
-- **Language:** Lokalisasi penuh ID ↔ EN (UI + seluruh konten misi) dan *Phrase & Culture Deck* untuk membekali pelajar berkomunikasi lintas budaya dengan percaya diri.
-- **Leadership:** Menggeser budaya *"sekadar ikut"* menjadi *"aksi nyata yang terverifikasi"*, kolaborasi tim lintas sekolah/negara, serta portofolio dampak yang siap dipakai untuk pendaftaran organisasi atau beasiswa.
+### 1.2 Theme alignment
 
-### 1.3 Dasar Riset (Bahan Kuat untuk Proposal Bab 2 & Q&A Final)
-- **Mengapa *Impact Over Points* & Tab *Fastest Growing*?** Kajian gamifikasi pendidikan (seperti *Hanus & Fox, 2015* dan kerangka *Self-Determination Theory*) menunjukkan bahwa sistem *Points–Badges–Leaderboard* dangkal dapat memicu *overjustification effect* (mengejar poin tanpa makna) dan membuat kelompok peringkat bawah kehilangan motivasi. Karena itu, ACTERRA memisahkan misi latihan dari misi berdampak terverifikasi dan menambahkan peringkat **pertumbuhan 7 hari** yang adil bagi tim baru.
-- **Mengapa *Phrase & Culture Deck* (bukan sekadar kamus)?** Literatur *interlanguage pragmatics* dan *Foreign Language Anxiety* menunjukkan bahwa kecemasan berkomunikasi lintas negara paling sering dipicu ketakutan melanggar norma sosial/kesopanan, bukan semata kesalahan tata bahasa. Kartu ungkapan ACTERRA menyertakan **Culture Tip** dan konteks nyata agar pelajar berani memulai kolaborasi.
+- **Technology:** responsive mobile-first build, WCAG 2.1 AA contrast, strict TypeScript contract, transactional writes, offline draft backup, and a service worker for public shell assets.
+- **Language:** full ID/EN dictionary for navigation, forms, missions, phrase cards, and new sections; Language Hub lets guests try cards and merge mastery after signing in.
+- **Leadership:** students form or join cross-school teams, send peer appreciation co-signs, and read a collaboration profile that makes each school's and member's contribution visible.
 
 ---
 
-## 2. Target Pengguna & Persona
+## 2. Users and Roles
 
-| Persona | Role di Sistem | Karakteristik & Kebutuhan Utama |
+| Role | Who they are | What they need |
 |---|---|---|
-| **Pelajar Penjelajah** *(15–18 th)* | `explorer` | Mengakses dari HP (360px–430px), kadang di sinyal sekolah yang lemah. Ingin panduan mulai yang jelas, progres misi tersimpan aman, dan paspor yang membanggakan untuk dibagikan. |
-| **Pelajar Lintas Bahasa / Internasional** | `explorer` (`en`/`id`) | Pelajar luar negeri atau sekolah internasional yang belum fasih Bahasa Indonesia. Butuh pergantian bahasa ID ↔ EN secara menyeluruh plus panduan frasa & kebiasaan lokal. |
-| **Ketua Tim / Koordinator Pelajar** | `team_leader` | Mengoordinasi tim lintas sekolah/negara, melihat kontribusi individu tiap anggota secara adil, dan memantau perkembangan timnya. |
-| **Mentor / Koordinator Komunitas** | `admin` | Guru pendamping atau koordinator organisasi pelajar yang ingin memantau anggota aktif, misi terpopuler, tim berkembang, mengelola misi, dan mengulas bukti kontribusi secara cepat. |
+| `explorer` | Secondary-school learner, often on a phone and sometimes on a weak connection. | A clear next step, safe draft saving, and a passport worth sharing. |
+| `team_leader` | An explorer who created or leads a team. | A fair view of members' contributions, school spread, and team growth. |
+| `admin` | Teacher, mentor, or YEN coordinator. | Fast review of evidence, mission management in both languages, and a record of decisions. |
+| Guest | Judge, prospective student, school partner, or public passport visitor. | Browse public pages, try public passport links, and use demo accounts in demo mode. |
+
+### Personas seeded for demonstration
+
+- **Raka Pratama** — SMAN 3 Bandung, Indonesia; team leader of *Nusantara Bridges*; public passport active; 400 points and 3 stamps (2 standard, 1 gold).
+- **Aiko Tanaka** — Osaka Senior High, Japan; English UI; public passport active; 450 points and 3 stamps across Language and Leadership; leads *Pacific Young Builders*.
+- **Bu Sari Wijaya** — coordinator account with access to the `/admin` dashboard and a queue of pending evidence.
 
 ---
 
-## 3. Alur Pengguna Inti (End-to-End < 2 Menit)
+## 3. End-to-End Journey
 
 ```mermaid
 flowchart LR
-  S1["1. Masuk & Compass\nProfil singkat / Demo 1-Klik\n+ Bahasa ID/EN + Minat"] --> S2["2. Pilih Misi\nJelajah 12 misi\nFilter kategori, kesulitan, waktu"]
-  S2 --> S3["3. Kerjakan Misi\nCentang langkah interaktif\n+ refleksi / kirim bukti"]
-  S3 --> S4["4. Raih Stempel\nAnimasi cap tinta di Paspor\n(Instant atau Verified Gold)"]
-  S4 --> S5["5. Pantau Dampak\nImpact Passport + Papan Tim\n(Top Points & Fastest Growing)"]
+  A["Sign in or onboarding\nlanguage, school, interests"] --> B["Pick a mission\nsearch, filters, 3 starter suggestions"]
+  B --> C["Work through steps\nauto-saved checklist and drafts"]
+  C --> D["Submit reflection or evidence\ninstant stamp or mentor review"]
+  D --> E["View Passport\ntotal points, stamps, pillar map, next mission"]
+  E --> F["Share or collaborate\npublic passport QR, team profile, appreciation"]
 ```
 
-### Mekanisme Kunci: *Dual-Track Verification* + *Quick Demo Switcher*
-1. **Verifikasi Dua Jalur (`verification_mode`):**
-   - **`instant` (6 misi pemanasan/latihan):** Peserta mencentang seluruh langkah + menulis refleksi singkat (≥ 20 karakter) → langsung `approved` → **Modal Animasi Cap Stempel** muncul seketika! Menjamin juri bisa merasakan pengalaman penuh tanpa terhambat.
-   - **`admin_review` (6 misi dampak/kolaborasi):** Peserta mengirim bukti (refleksi + tautan atau file foto/PDF ≤ 5 MB) → status `under_review` → Mentor/Admin menyetujui atau meminta revisi → stempel **Verified Gold Stamp** terbuka di Paspor.
-2. **Demo Switcher 1-Klik (Khusus Pengujian Juri):**
-   - Tersedia di `/login` dan tombol *Demo Switcher* ringkas di kanan atas header (bisa dibuka/tutup) dengan 3 akun siap pakai:
-     - `Explorer (Raka — SMAN 3 Bandung, ID)`
-     - `International Explorer (Aiko — Osaka High, EN)`
-     - `Mentor / Admin (Bu Sari — Coordinator)`
-   - Juri bisa menguji siklus penuh (*Explorer kirim bukti → 1 klik pindah ke Admin → Approve → kembali ke Explorer melihat Gold Stamp masuk Paspor*) dalam **< 45 detik**.
+### 3.1 Verification tracks
+
+- **`instant` — practice missions (6 of 12).** Complete every step and write a reflection of at least 20 characters; the participation becomes `approved` and a standard stamp is issued immediately, triggering the stamp modal.
+- **`admin_review` — impact missions (6 of 12).** Submit a reflection plus an evidence URL or uploaded file (JPG, PNG, WebP, or PDF; up to 5 MB). The participation waits as `under_review` until a mentor approves it (Verified Gold Stamp) or requests a revision with feedback.
+
+### 3.2 Demo mode
+
+`DemoAuthController` exposes one-click account switching at `/login` and from the header when `DEMO_MODE=true`. Seeded demo passwords are random; no shared password is published. The endpoint responds with 404 in production unless demo mode is deliberately enabled, and login attempts are throttled.
 
 ---
 
-## 4. Sitemap & Struktur Halaman
+## 4. Pages and Routes
 
-| Halaman | Route Laravel/Inertia | Akses | Fungsi Utama |
+| Page | Route | Access | What it contains |
 |---|---|---|---|
-| **Beranda** | `/` | Publik & Login | Hero *Professional Expedition*, 3 masalah & pilar ACTERRA, pratinjau 3 misi unggulan, widget *Daily Phrase & Culture*, CTA *"Mulai Ekspedisi"* & *"Coba Mode Demo"*. |
-| **Daftar Misi** | `/missions` | Publik & Login | Katalog 12 misi, pencarian, filter Kategori (`Technology`, `Language`, `Leadership`), Kesulitan, Estimasi Waktu, Jalur Verifikasi, dan banner rekomendasi *Expedition Compass*. |
-| **Detail Misi** | `/missions/{slug}` | Publik (lihat) / Login (kerjakan) | Tujuan, checklist langkah tersimpan otomatis, syarat bukti, tombol Mulai/Klaim/Kirim Bukti (*auto-save draft offline*), serta riwayat status & catatan mentor. |
-| **Paspor Saya** | `/passport` | Login | **Buku Impact Passport interaktif**: halaman identitas (`ACT-2026-XXXX`), total poin & level, progres 3 pilar, galeri stempel SVG bertekstur tinta, linimasa terverifikasi, & kartu ringkasan portofolio siap bagikan/cetak. |
-| **Papan Tim** | `/teams` & `/teams/{slug}` | Publik (lihat) / Login (gabung) | Tab **Top Impact Points** & tab **Fastest Growing (7 Hari)**, tombol **Gabung / Buat Tim Lintas Sekolah**, daftar anggota beserta nama negara/sekolah, dan rincian kontribusi tiap anggota. |
-| **Language Hub** | `/language-hub` | Publik & Login | **Phrase & Culture Deck**: 18 kartu ungkapan kolaborasi lintas budaya (ID ↔ EN), audio *Web Speech API*, *Culture Tip*, dan status penguasaan. |
-| **Tentang ACTERRA** | `/about` | Publik | Latar belakang studi kasus, filosofi *Impact Over Points*, transparansi aturan poin & verifikasi, serta komitmen aksesibilitas WCAG. |
-| **Auth & Onboarding** | `/login`, `/register`, `/forgot-password`, `/reset-password/{token}`, `/onboarding` | Tamu / Baru | Masuk/Daftar, tombol **Quick Demo Login**, pemulihan kata sandi lewat email, dan wizard *Expedition Compass* 1 layar (Bahasa, Sekolah, Negara, Minat). |
-| **Profil Penjelajah** | `/profile` | Login | Perbarui identitas sekolah/kota/negara, bahasa, minat pilar, dan ubah kata sandi (butuh kata sandi saat ini). |
-| **Dashboard Mentor** | `/admin` (tab Ringkasan, Antrean Review, Kelola Misi) | `admin` | 4 kartu KPI (penjelajah aktif, misi terpopuler, tim paling berkembang, antrean bukti), layar **Review Queue** (Approve / Request Revision), CRUD Misi dwibahasa, & Activity Logs. |
+| Home | `GET /` | Public / auth-aware | Hero scene, split-flap telemetry board, three pillar directory, featured mission ticket cards, daily phrase and culture tip, five-step journey, and the `#tentang` section with **Tentang ACTERRA** and **Tentang YEN**. |
+| About redirect | `GET /about` | Public | Redirects to `/#tentang`. |
+| Mission catalog | `GET /missions` | Public | 12 bilingual missions; debounced search; filters for pillar, difficulty, max duration, and verification mode stored in the query string; onboarding recommendation banner. |
+| Mission detail | `GET /missions/{slug}` | Public view / auth actions | Objective, guided steps, local draft and pending-step sync, reflection/evidence form, participation status, mentor feedback. |
+| My Passport | `GET /passport` | Auth | Passport booklet identity, tier, stamp gallery with category tabs, **Pillar Balance Map + Next Mission**, timeline, and printable Summary Card (Kartu Ringkasan) modal with public QR. |
+| Public Passport | `GET /p/{explorerCode}` | Public if owner opted in | Read-only verified passport booklet with identity, school/city/country, tier, points, stamps, pillar progress, and team link. Returns 404 when private or unknown. |
+| Teams board | `GET /teams` | Public / auth-aware | Top points and Fastest Growing (7 days) tabs, team cards with school/country badges and distribution data, join or create team flows. |
+| Team detail | `GET /teams/{slug}` | Public view / auth actions | **Team Collaboration Profile** (school and country spread, pillar composition, appreciation highlight), full-width member contribution list/table, peer appreciation form and history. |
+| Language Hub | `GET /language-hub` | Public / auth-aware | 18 Phrase & Culture Cards across ice breaker, collaboration, polite feedback, and daily categories; speech playback; culture tips; mastery tracking with guest-to-account merge. |
+| Auth | `GET/POST /login`, `/register`, `/forgot-password`, `/reset-password/{token}`, `/reset-password` | Guest | Session auth, throttled login/register/reset, demo login shortcuts, email password reset. |
+| Onboarding | `GET/POST /onboarding` | Auth | Expedition Compass wizard: language, school identity, country, and up to three pillar interests. |
+| Profile | `GET/PATCH /profile`, `POST/DELETE /profile/avatar` | Auth | School/city/country, locale, interests, avatar upload/removal (JPG/PNG/WebP up to 2 MB), optional password change requiring current password, and the public passport privacy switch with URL preview. |
+| Mentor dashboard | `GET /admin` | `admin` | KPI tiles, pending review queue, approve/request revision actions, bilingual mission CRUD, publish/archive toggle, activity log. |
+| Submission attachment | `GET /submissions/{submission}/attachment` | Authorized | Serves stored evidence files with access checks. |
 
 ---
 
-## 5. Spesifikasi Fitur Fungsional (Prioritas P0 / P1 / P2)
+## 5. Functional Requirements
 
-### `P0 — WAJIB SELESAI SEBELUM HARI KE-6`
-1. **`FR-01` Auth, Onboarding *Expedition Compass* & *Quick Demo Switcher*:** Session auth aman (CSRF + middleware peran & pengecekan kepemilikan di controller/action), wizard profil 1 layar yang merekomendasikan 3 misi awal, serta tombol 1-klik pindah akun demo.
-2. **`FR-02` Katalog Misi (`Daftar Misi`):** 12 misi dwibahasa ID/EN dengan pencarian (debounce 250ms), filter Kategori, **Tingkat Kesulitan** (`Beginner`/`Intermediate`/`Advanced`), **Estimasi Waktu**, dan Jalur Verifikasi (`Instant`/`Verified Review`) yang tersinkron di query URL.
-3. **`FR-03` Detail Misi, Checklist Interaktif & Pengiriman Bukti:** Progres langkah tersimpan di DB & dicadangkan di `localStorage`. Jalur `instant` langsung memicu `approved` + animasi stempel; jalur `admin_review` mendukung teks refleksi + tautan/upload file (`.jpg`, `.png`, `.webp`, `.pdf`, maks. 5 MB, divalidasi di server) beserta alur revisi (*resubmit*).
-4. **`FR-04` Buku *Impact Passport* (`Paspor Saya`) — *Hero UI 30%*:** Tampilan ala buku paspor ekspedisi dengan kartu identitas (`ACT-2026-XXXX`), progres 3 pilar, tab galeri stempel SVG unik bertekstur tinta (bedakan *Standard Stamp* vs *Verified Gold Stamp*, slot belum selesai berupa watermark), linimasa kronologis, dan modal pratinjau kartu portofolio (ramah *print/export*).
-5. **`FR-05` Lokalisasi Penuh (ID ↔ EN) + *Phrase & Culture Deck* (`/language-hub`):** Tombol `ID | EN` persisten di navbar untuk UI & konten misi; 18 kartu ungkapan kolaborasi lintas budaya (4 kategori: *Ice Breaker, Team Collaboration, Polite Feedback, Everyday Greetings*), audio pelafalan *Web Speech API*, *Culture Tip*, dan tandai dikuasai.
-6. **`FR-06` Papan Tim Lintas Sekolah (`Papan Tim`):** Dua tab peringkat (**Top Points** & **Fastest Growing 7 Hari**), tombol gabung/buat tim lintas sekolah/negara, dan halaman detail tim yang menampilkan sebaran sekolah/negara serta kontribusi individu agar peran tiap anggota tetap terlihat.
-7. **`FR-07` Dashboard Mentor / Koordinator (`/admin`):** 4 metrik inti, *Review Queue* 1 layar dengan pratinjau bukti + catatan umpan balik + tombol *Approve*/*Request Revision* (transaksional DB), CRUD Misi ID/EN, dan *Activity Logs*.
-8. **`FR-08` Ketahanan Sinyal Lemah & Aksesibilitas (WCAG 2.1 AA):** PWA manifest + Service Worker cache shell & *Phrase Deck*, banner deteksi offline, *auto-save* draf bukti & checklist di `localStorage`, navigasi keyboard penuh, *skip-to-content*, ARIA label, `prefers-reduced-motion`, dan kontras warna tervalidasi.
+### 5.1 Core flow (required baseline)
 
-### `P1 — PENYEMPURNAAN (Hari ke-7)`
-- **Peer Apresiasi / Co-Sign** antar anggota tim di halaman detail tim.
-- **Automated Feature Tests (PHPUnit/Pest)** untuk alur kritis: Auth/RBAC, klaim instan, kirim bukti, Admin approve → stempel & skor tim bertambah, dan gabung tim.
+- **FR-01 Account, session, and onboarding** — register/login/logout, password reset by email, session invalidation on credential change, role middleware, onboarding wizard, and optional demo switcher. Auth views keep the airplane flight transition.
+- **FR-02 Mission discovery** — at least nine bilingual missions across three pillars; seeded with 12 (4 per pillar). Search, pillar/difficulty/duration/mode filters, and URL-synced state.
+- **FR-03 Guided mission work and evidence** — every mission has ordered steps; toggling steps saves to the database and mirrors pending state locally. Reflection drafting is auto-saved per user and mission. Instant missions require a reflection before issuing a stamp; reviewed missions accept a reflection and either a link or an uploaded file validated on the server.
+- **FR-04 Impact Passport** — booklet-style page with identity block, explorer code, tier thresholds (Explorer, Navigator, Captain), total points, category progress, stamp gallery using textured SVG ink stamps, and chronological timeline. The Summary Card modal stays printable under `impact-card-printable`.
+- **FR-05 Bilingual interface + language learning** — complete `id`/`en` dictionaries typed by `TranslationSchema`; locale switcher persisted in session and profile; 12 missions with `_id`/`_en` content; 18 phrase cards with `culture_tip_*`, speech synthesis, and mastery toggles. Guest mastery stored in `localStorage` merges into the account after login.
+- **FR-06 Cross-school Teams** — join/create/leave teams, leader assignment, two ranking tabs (`Top Impact Points` and `Fastest Growing` computed from stamps awarded within 7 days), team pages with school/country spread and individual contributions, and peer appreciation co-signs limited to one per sender-recipient pair per team.
+- **FR-07 Mentor dashboard** — KPI summary, review queue with evidence preview and feedback, approve/revision actions inside transactions that update participation, submission, stamp, user points, team points, and activity log; mission CRUD with validation; publish/archive toggling.
+- **FR-08 Resilience and accessibility** — PWA manifest and service worker caching public shell pages only, offline banner, local draft auto-save, skip link, visible focus rings, semantic forms and tables, keyboard-operable modals and tabs, ARIA progress bars, `prefers-reduced-motion` support, and contrast-validated palette.
 
-### `P2 — ROADMAP PASCA-KOMPETISI (Masuk Proposal Bab Rencana Pengembangan)`
-- Verifikasi publik paspor via QR Code untuk beasiswa/universitas, notifikasi email/WhatsApp status review, dukungan bahasa ke-3 (Jepang/Arab/Mandarin), dan integrasi kurator sekolah mitra.
+### 5.2 ACTERRA differentiators
+
+#### D-01 Public Verified Passport via QR
+
+- **Data:** `users.passport_is_public` boolean, default `false`.
+- **Privacy default:** existing accounts stay private until they opt in from Profile; seeded demo accounts Raka and Aiko are public for judging, while the admin account remains private.
+- **Route:** `GET /p/{explorerCode}` resolves only users with `passport_is_public = true`; private or missing codes return 404.
+- **Exposed fields:** name, avatar, school, city, country code, explorer code, total points, stamps count, gold count, stamps (mission title/slug/category/stamp code/verification badge/points/award date), category progress, and team name/slug/points.
+- **Never exposed:** email, role, locale, interests, timeline, participations, submissions, password reset data, or account settings.
+- **QR integration:** the Summary Card QR encodes `${origin}/p/{explorerCode}`. The modal indicates whether the public page is active, offers a copy-link action when active, and links to Profile privacy settings when inactive. Print layout is unchanged.
+- **Tests:** `tests/Feature/PublicPassportTest.php` verifies guest rendering, private/unknown 404, profile toggle plus shared prop update, and validation.
+
+#### D-02 Pillar Balance Map + Next Mission
+
+- **Computation (`PassportController@pickNextMission`):**
+  1. Sort pillars by earned/total ratio ascending, then by lowest earned count, then by fixed pillar order (`technology`, `language`, `leadership`).
+  2. In each pillar, filter to published missions the user has not earned and choose the lowest difficulty first (`beginner`, `intermediate`, `advanced`), breaking ties by mission ID.
+  3. If the weakest pillar has no unearned mission, continue to the next pillar; return `null` when all published missions are earned.
+- **UI:** three pillar cards with icon, percentage, ARIA progress bar, earned/total stamp count, and a "Fokus berikutnya" badge on the recommended pillar. A navy recommendation card shows the reason, mission code, points, duration, difficulty, verification mode, title, summary, and a link to the mission; an all-balanced state appears when `nextMission` is null.
+- **Seeded example:** Raka has Technology 2/4, Language 1/4, Leadership 0/4, so the recommendation is `campus-micro-action-plan` (Leadership, beginner).
+- **Tests:** `tests/Feature/PassportRecommendationTest.php` covers weakest-pillar selection, fallthrough when a pillar is complete, and the all-earned null state.
+
+#### D-03 Team Collaboration Profile
+
+- **Payload additions in `TeamController@serializeTeam`:** `school_distribution` (school, country code, member count, stamps count, total points), `country_distribution` (country code, member count, distinct schools count), alongside existing `category_breakdown`.
+- **Detail additions in `TeamController@show`:** `appreciation_total` and `top_appreciated_member` (id, name, school, country code, co-sign count), grouped by recipient with deterministic ordering.
+- **UI on `Teams/Show`:** one collaboration section with school/country distribution, pillar composition bars, and a navy appreciation highlight (total co-signs, top appreciated member, latest appreciation message or empty-state invitation). The individual member contribution section sits full-width below; mobile uses stacked rows and desktop uses a table. The existing peer appreciation form, validation, and history remain unchanged.
+- **Tests:** `tests/Feature/TeamCollaborationProfileTest.php` asserts distributions, zero-appreciation state, top-member aggregation after two co-signs, and Teams index payloads.
 
 ---
 
-## 6. Design System — *"Professional Expedition"* (WCAG 2.1 AA Verified)
+## 6. Design System and Motion
 
-Arah visual mempertahankan identitas **ACTERRA**: bersih, terpercaya, dan elegan layaknya dokumen & jurnal ekspedisi modern, dengan penyesuaian kontras agar lulus **Lighthouse Accessibility ≥ 95**:
+### 6.1 Brand and palette
 
-| Token | Hex | Rasio Kontras & Aturan Pemakaian Ketat |
+ACTERRA uses *The Terrace* identity: a geometric "A" whose left leg climbs three terraces (*act + terra*). Logo files live in `public/images/brand/`; React components (`BrandIcon`, `BrandLockup`, `BrandSymbol`) use `currentColor`. Amber is reserved for accents, gold stamps, and dark-navy surfaces where contrast is sufficient.
+
+| Token | Hex | Role |
 |---|---|---|
-| **Deep Navy** (`--brand-navy`) | `#10264C` | Heading utama, navbar/brand, teks di permukaan terang & di atas Amber (13,83:1 di Cloud White — **AAA**). |
-| **Atlas Blue** (`--brand-blue`) | `#2864DB` | Tombol aksi utama (CTA), tautan, tab aktif (5,34:1 di putih — **AA**; 4,93:1 di Cloud White). |
-| **Expedition Amber** (`--accent-amber`) | `#F2A93B` | **Hanya** latar badge, aksen stempel emas (*Verified Gold*), & elemen grafis. **Wajib** pakai teks `#10264C` di atasnya (7,49:1 — **AAA**). **Dilarang** jadi teks di latar putih (2,00:1)! |
-| **Cloud White** (`--surface-bg`) | `#F4F6FA` | Latar halaman utama; kartu memakai `#FFFFFF` + border `#E0E5EE`. |
-| **Impact Green (Text)** (`--status-success-text`) | `#157557` | Teks & badge status selesai/terverifikasi di latar putih (5,65:1 — **AA**). |
-| **Impact Green (Fill)** (`--status-success-fill`) | `#168362` | Ikon, progress bar, & tombol sukses dengan teks `#FFFFFF` (4,71:1 — **AA**). |
-| **Slate Ink** (`--text-body`) | `#374151` | Teks paragraf utama (10,31:1 di putih); teks muted memakai `#596375` (6,06:1 di putih — **AA**); heading `#111827` (`--ink-primary`). |
+| `--brand-navy` | `#10264C` | Primary headings, brand surfaces, dark panels |
+| `--brand-blue` | `#2864DB` | Primary actions, links, active tabs |
+| `--accent-amber` | `#F2A93B` | Gold badge, highlights, accents on navy |
+| `--surface-bg` | `#F4F6FA` | Page canvas; cards use white with `#E0E5EE` hairline border |
+| `--status-success-text` | `#157557` | Verified/success text and badge on light surfaces |
+| `--status-success-fill` | `#168362` | Success fills and progress |
+| `--text-body` | `#374151` | Body copy; muted text uses `#596375` |
 
-- **Tipografi:** `Manrope` (heading, angka poin, tajuk paspor), `Instrument Sans` (body, form, tabel), dan `JetBrains Mono` (kode paspor `ACT-2026-0142` & tanggal stempel).
-- **Identitas 3 Pilar Misi:**
-  - `Technology` → Atlas Blue (`#2864DB`) + ikon `Cpu`
-  - `Language` → Deep Teal (`#0F766E`) + ikon `Languages`
-  - `Leadership` → Warm Amber Badge (`#FEF3C7` bg + `#92400E` text) + ikon `Compass`
+Pillar colors: Technology = Atlas Blue (`#2864DB`, `Cpu`), Language = Deep Teal (`#0F766E`, `Languages`), Leadership = Navy on warm amber surfaces (`#FEF3C7` / `#92400E`, `Compass`).
+
+Typefaces: `Manrope` for display headings and numerals, `Instrument Sans` for body/forms/tables, `JetBrains Mono` for explorer codes, MRZ lines, and stamp metadata.
+
+### 6.2 Motion rules
+
+- Use GSAP through the scoped `useGSAP()` hook with automatic cleanup, plus `prefers-reduced-motion` guards. ScrollSmoother is intentionally not used.
+- CSS shell animations (theme transition, CSS reveal states, flight scrollbar) stay in CSS.
+- Preserve signature transitions: the auth airplane flight (`AuthFlightOverlay`, `AuthSkyBackdrop`, `authFlightTransition`) and the mission ticket tear (`MissionTicketCard`, `missionTransition`).
+- Keep `FlightScrollbar` accessible and keyboard-visible.
+- New sections use the existing reveal utilities, subtle progress-bar animations, and `CountUp`; they avoid decorative emoji and generic icon confetti.
 
 ---
 
-## 7. Arsitektur Teknis & Pembagian Kerja FE / BE
+## 7. Architecture
 
-Menggunakan **Laravel 13.17 Modular Monolith + Inertia.js v3 (`@inertiajs/react ^3.12`) + React 19 + TypeScript + PostgreSQL + Tailwind CSS v4 + Vite 8** dalam **satu repositori publik**.
+### 7.1 Stack
 
-> **Keunggulan Inertia.js v3 untuk alur kerja berbantu AI:**
-> FE dan BE berbagi **satu kontrak TypeScript** (`resources/js/types/models.ts`) tanpa menulis boilerplate REST client/CORS ganda. Fitur *prefetching* & *partial reloads* membuat perpindahan halaman terasa instan sekaligus hemat bandwidth di koneksi lambat.
+| Layer | Choice |
+|---|---|
+| Backend | PHP 8.3+, Laravel 13.17, Actions for transactional domain logic, thin Inertia controllers |
+| Bridge | Inertia.js v3 (`inertia-laravel ^3.8`, `@inertiajs/react ^3.12`) |
+| Frontend | React 19, TypeScript (strict), Tailwind CSS v4, Radix UI primitives, Lucide icons, GSAP (`@gsap/react`), `react-qr-code` |
+| Database | PostgreSQL in production; SQLite in local development and PHPUnit |
+| Build | Vite 8 with Laravel plugin and Bunny font fallback setup |
+| Auth and security | Session auth, CSRF, throttled auth/demo/profile routes, role middleware, security headers, `NoStoreAuthenticatedResponses` for logged-in responses |
+| Tests | PHPUnit 12 feature tests with `RefreshDatabase` and `DatabaseSeeder`; Laravel Pint for PHP style |
 
-### Struktur Folder Disarankan
+### 7.2 Repository layout
+
 ```text
-Acterra/
-├── docs/
-│   ├── PRD.md                 # Dokumen baseline produk & kontrak FE-BE ini
-│   └── brand.md               # Panduan brand The Terrace
+acterra-apps/
 ├── app/
-│   ├── Actions/               # Logika bisnis terisolasi (CompleteOrSubmitMissionAction, ReviewSubmissionAction, JoinOrCreateTeamAction)
+│   ├── Actions/                    # CompleteOrSubmitMissionAction, ReviewSubmissionAction, JoinOrCreateTeamAction, InvalidateUserSessionsAction
 │   ├── Http/
-│   │   ├── Controllers/       # Tipis: FormRequest → Action → Inertia::render(), termasuk Admin/*
-│   │   ├── Middleware/        # HandleInertiaRequests (auth, locale, flash), EnsureUserHasRole, NoStoreAuthenticatedResponses
-│   │   └── Requests/          # Validasi input & upload file (StoreSubmissionRequest)
-│   └── Models/                # User, Team, TeamAppreciation, Mission, MissionStep, Participation, Submission, PassportStamp, PhraseCard, UserPhraseProgress, ActivityLog
+│   │   ├── Controllers/            # Home, Auth, Mission, Participation, Submission, Passport, PublicPassport, Team, TeamAppreciation, LanguageHub, Onboarding, Profile, Locale, DemoAuth, Admin/*
+│   │   ├── Middleware/             # HandleInertiaRequests, EnsureUserHasRole, NoStoreAuthenticatedResponses, SecurityHeaders
+│   │   └── Requests/               # StoreSubmissionRequest (evidence + file rules)
+│   └── Models/                     # User, Team, TeamAppreciation, Mission, MissionStep, Participation, Submission, PassportStamp, PhraseCard, UserPhraseProgress, ActivityLog
 ├── database/
-│   ├── migrations/            # Skema ketat dengan foreign key & index
-│   └── seeders/               # MissionSeeder (12 misi), PhraseCardSeeder (18 kartu), CommunitySeeder (3 akun demo, 15 explorer, 6 tim)
-├── resources/js/
-│   ├── types/                 # Kontrak TypeScript pusat (models.ts) — SINGLE SOURCE OF TRUTH
-│   ├── i18n/                  # Kamus statis UI (id.ts, en.ts) + hook useT()
-│   ├── layouts/               # AppLayout.tsx (Navbar + ID/EN + Offline Banner + Demo Switcher)
-│   ├── components/
-│   │   ├── ui/                # Badge.tsx, Button.tsx, CategoryBadge.tsx, Modal.tsx
-│   │   ├── passport/          # InkStamp.tsx (SVG + animasi cap), StampModal.tsx
-│   │   ├── missions/          # MissionTicketCard.tsx
-│   │   └── brand/             # Logo.tsx
-│   ├── hooks/                 # useOfflineDraft.ts, useOnlineStatus.ts, useSpeech.ts
-│   └── pages/                 # Home, About, Missions/{Index,Show}, Passport/Show, Teams/{Index,Show}, LanguageHub/Index, Onboarding/Index, Auth/{Login,Register}, Admin/Dashboard
+│   ├── migrations/                 # Schema, avatar_path, passport_is_public
+│   └── seeders/                    # MissionSeeder (12), PhraseCardSeeder (18), CommunitySeeder (demo + community), AdminUserSeeder
+├── docs/
+│   ├── PRD.md                      # This document
+│   ├── brand.md                    # Brand and logo guidelines
+│   └── security-audit-2026-12-24.md
 ├── public/
-│   ├── sw.js                  # Service worker (cache aset publik saja)
-│   └── manifest.webmanifest   # Manifest PWA
-└── tests/Feature/             # Automated PHPUnit tests untuk alur kritis
+│   ├── sw.js                       # Service worker; caches public shell pages only
+│   └── manifest.webmanifest
+├── resources/js/
+│   ├── components/                 # auth/, brand/, home/, missions/, passport/, ui/
+│   ├── hooks/                      # useOnlineStatus, useOfflineDraft, useSpeech, useTheme, usePageReveal
+│   ├── i18n/                       # id.ts, en.ts, useT.ts
+│   ├── layouts/AppLayout.tsx       # Header, mobile dock, theme toggle, offline flag, flight overlay, demo entry
+│   ├── lib/                        # gsap.ts, authFlightTransition.ts, missionTransition.ts, utils.ts
+│   ├── pages/                      # Home, Auth/*, Onboarding, Missions/*, Passport/*, Profile, Teams/*, LanguageHub, Admin/Dashboard, Error
+│   └── types/models.ts             # Single source of truth for shared TypeScript contracts
+└── tests/Feature/                  # Feature coverage for auth, RBAC, flow, privacy headers, passports, teams, recommendations, security
 ```
 
-### Konvensi Git Branching (Nilai Plus Clean Code & Kolaborasi Tim)
-Gunakan penamaan branch yang jelas dan terstruktur per modul:
-- `main` → branch stabil siap deploy ke server produksi
-- `docs/*` → dokumentasi & perencanaan (contoh: `docs/prd-acterra-v2`)
-- `chore/*` → konfigurasi TypeScript, Tailwind/shadcn, PWA, CI
-- `feat/<modul>` → pengembangan fitur vertikal (contoh: `feat/db-schema-seeder`, `feat/auth-onboarding`, `feat/missions-catalog`, `feat/impact-passport`, `feat/language-hub`, `feat/teams-leaderboard`, `feat/admin-dashboard`)
-- `fix/*` → perbaikan bug & hasil uji coba pengguna (contoh: `fix/a11y-mobile-audit`)
+### 7.3 Shared Inertia props
+
+`HandleInertiaRequests` shares `auth.user` (including `avatar_url`, `passport_is_public`, locale, interests, team, points, onboarding flag), `locale`, `flash` (including `new_stamp`), and `demo_accounts` when enabled.
+
+### 7.4 Data model highlights
+
+- `users` — role, school identity, `explorer_code`, `avatar_path`, `passport_is_public` (default false), locale, `interests_json`, team foreign key, total points, onboarding timestamp.
+- `teams` — bilingual descriptions, leader, total points; 7-day growth computed from `passport_stamps.awarded_at`, not a stored counter.
+- `missions` and `mission_steps` — bilingual title/summary/objective/evidence prompt, category, difficulty, duration, points, verification mode, stamp code, featured flag, status; ordered bilingual steps.
+- `participations` — unique `(user_id, mission_id)`, completed step IDs JSON, status, timestamps.
+- `submissions` — reflection text, optional URL, attachment path/MIME, status, reviewer, feedback, reviewed timestamp.
+- `passport_stamps` — unique `(user_id, mission_id)`, stamp code, badge type, points, award timestamp.
+- `phrase_cards` and `user_phrase_progress` — bilingual phrases, pronunciation hint, context, culture tip, mastery unique per user/card.
+- `team_appreciations` — unique `(team_id, sender_id, recipient_id)`, message up to 240 characters.
+- `activity_logs` — actor, action string, subject type/id, metadata JSON.
+
+All state-changing mission/review/team operations run inside `DB::transaction()`.
+
+### 7.5 Privacy and response caching
+
+- Authenticated responses pass through `NoStoreAuthenticatedResponses`, receiving `Cache-Control: private, no-store, max-age=0, must-revalidate`, `Pragma: no-cache`, and `X-Acterra-Private: 1`.
+- Guest responses such as `/p/{explorerCode}` are not marked private; the service worker only caches the public shell paths (`/`, `/missions`, `/language-hub`, `/teams`, `/about`) and static assets, never Inertia XHR responses.
+- Public passport serialization is allow-list based; no private fields are passed to the page.
+
+### 7.6 Seed catalog
+
+- **12 missions**, 4 per pillar:
+  - Technology: School Web Accessibility Audit, Student Digital Safety Guide, Neighborhood Issue Micro-Map, Community Digital Prototype.
+  - Language: Master 5 Cross-Culture Phrases, 60-Second Bilingual Intro, Translate Local Tips for Global Peers, Cross-Border Culture Exchange Log.
+  - Leadership: Campus Micro-Action Plan, Inclusive Leadership Reflection, Lead a Cross-Class Mini Social Action, Cross-School Team Impact Project.
+- **18 phrase cards**: 5 ice breaker, 5 collaboration, 4 polite feedback, 4 daily.
+- **Community seed**: 6 cross-school teams, 3 demo accounts, 15 community explorers, timestamped stamps in the last 7 days so Fastest Growing differs from total points, and 3 pending submissions ready for mentor review.
+- Raka and Aiko are seeded with `passport_is_public = true` for demo QR links; `AdminUserSeeder` and other explorers remain private.
 
 ---
 
-## 8. Skema Database PostgreSQL Eksplisit
+## 8. Testing and Verification
 
-Seluruh operasi yang mengubah status misi, stempel, dan skor tim **wajib dijalankan di dalam `DB::transaction()`**.
+| Command | Purpose |
+|---|---|
+| `npx tsc --noEmit` | Strict TypeScript check of pages, types, and dictionaries |
+| `npx vite build` | Production asset build through Vite 8 and Tailwind v4 |
+| `php -d memory_limit=256M artisan test` | Feature suite with SQLite test database |
+| `php vendor/bin/pint --test` | PHP formatting check |
 
-| Tabel | Kolom Utama | Constraint & Catatan |
-|---|---|---|
-| `users` | `id`, `name`, `email` (unique), `password`, `role` (`explorer`\|`team_leader`\|`admin`), `school_name`, `city`, `country_code` (`ID`,`JP`,`MY`,`SG`,`AU`,`PH`), `explorer_code` (unique, mis. `ACT-2026-0041`), `locale` (`id`\|`en`), `interests_json` (jsonb), `team_id` (FK nullable), `total_points` (int default 0), `onboarding_completed_at` | Index pada `role`, `team_id`, `total_points`. |
-| `teams` | `id`, `name`, `slug` (unique), `description_id`, `description_en`, `leader_id` (FK `users`), `total_points` (int default 0), `created_at` | Pertumbuhan 7 hari dihitung dari agregasi `passport_stamps.points_awarded` anggota tim dengan `awarded_at >= now() - 7 days`, bukan kolom counter. |
-| `missions` | `id`, `slug` (unique), `category` (`technology`\|`language`\|`leadership`), `difficulty` (`beginner`\|`intermediate`\|`advanced`), `estimated_minutes` (int), `points` (int), `verification_mode` (`instant`\|`admin_review`), `stamp_code`, `title_id`, `title_en`, `summary_id`, `summary_en`, `objective_id`, `objective_en`, `evidence_prompt_id`, `evidence_prompt_en`, `is_featured` (bool), `status` (`draft`\|`published`\|`archived`) | Index pada `category`, `difficulty`, `status`. Kolom dwibahasa `_id`/`_en` menjaga query tetap cepat tanpa join berlebih. |
-| `mission_steps` | `id`, `mission_id` (FK cascade), `step_order` (int), `text_id`, `text_en` | 3–4 langkah jelas per misi. |
-| `participations` | `id`, `user_id` (FK), `mission_id` (FK), `completed_step_ids` (jsonb default `[]`), `status` (`in_progress`\|`under_review`\|`approved`\|`revision_requested`), `started_at`, `completed_at` | **Unique `(user_id, mission_id)`** — mencegah klaim poin ganda. |
-| `submissions` | `id`, `participation_id` (FK), `reflection_text` (text), `evidence_url` (nullable), `attachment_path` (nullable), `attachment_mime` (nullable), `status` (`submitted`\|`approved`\|`revision_requested`), `reviewer_id` (FK `users` nullable), `reviewer_feedback` (text nullable), `reviewed_at` | Validasi server: MIME `image/jpeg,image/png,image/webp,application/pdf`, maks. 5 MB. |
-| `passport_stamps` | `id`, `user_id` (FK), `mission_id` (FK), `stamp_code`, `verification_badge` (`standard`\|`verified_gold`), `points_awarded` (int), `awarded_at` | **Unique `(user_id, mission_id)`**. Sumber kebenaran Paspor Saya. |
-| `phrase_cards` | `id`, `category` (`ice_breaker`\|`collaboration`\|`polite_feedback`\|`daily`), `phrase_id`, `phrase_en`, `pronunciation_hint`, `context_id`, `context_en`, `culture_tip_id`, `culture_tip_en` | 18 kartu terkurasi di `PhraseCardSeeder`. |
-| `team_appreciations` | `id`, `team_id` (FK cascade), `sender_id` (FK), `recipient_id` (FK), `message` (string 240), `created_at` | **Unique `(team_id, sender_id, recipient_id)`** — satu co-sign per pasangan anggota per tim. |
-| `user_phrase_progress` | `id`, `user_id` (FK), `phrase_card_id` (FK), `mastered_at` | Unique `(user_id, phrase_card_id)`. |
-| `activity_logs` | `id`, `actor_id` (FK `users`), `action` (string), `subject_type`, `subject_id`, `meta_json` (jsonb), `created_at` | Audit trail aksi mentor & pencapaian utama. |
+Feature coverage includes public passport privacy, passport recommendation logic, team collaboration payloads, auth and password reset, demo mode guards, participation guards, submission evidence rules, team membership and appreciation, language mastery merge, onboarding and locale, profile updates, error pages, security headers, private response headers, seed security, and the main end-to-end flow.
+
+Manual/browser checks (when local MySQL or SQLite is available): desktop and 390 px/320 px layouts, 200% zoom reflow, keyboard modal handling, QR link opening from the Summary Card, and print preview of the impact card.
 
 ---
 
-## 9. Kontrak Route & Inertia Props (TypeScript Interface)
+## 9. Delivery Notes and Remaining Work
 
-### Shared Props (via `HandleInertiaRequests`)
-```ts
-export interface SharedProps {
-  auth: {
-    user: {
-      id: number;
-      name: string;
-      email: string;
-      role: 'explorer' | 'team_leader' | 'admin';
-      school_name: string;
-      country_code: string;
-      explorer_code: string;
-      locale: 'id' | 'en';
-      team_id: number | null;
-      total_points: number;
-      onboarding_completed: boolean;
-    } | null;
-  };
-  locale: 'id' | 'en';
-  flash: {
-    success?: string;
-    error?: string;
-    new_stamp?: {
-      mission_title: string;
-      category: 'technology' | 'language' | 'leadership';
-      stamp_code: string;
-      verification_badge: 'standard' | 'verified_gold';
-      points_awarded: number;
-    } | null;
-  };
-  demo_accounts: Array<{ key: 'explorer_id' | 'explorer_intl' | 'admin'; label: string; role: string }>;
-}
-```
-
-### Daftar Route Utama
-| Method | Path | Controller / Aksi | Fungsi |
-|---|---|---|---|
-| `GET` | `/` | `HomeController@index` | Beranda + 3 misi unggulan + *Daily Phrase* + statistik dampak |
-| `POST` | `/locale` | `LocaleController@update` | Ganti bahasa `id` ↔ `en` (simpan di session & DB user) |
-| `POST` | `/demo-login/{key}` | `DemoAuthController@switch` | Quick Switch akun demo (`explorer_id`, `explorer_intl`, `admin`); nonaktif (404) bila `config('demo.enabled')` false |
-| `GET` / `POST` | `/onboarding` | `OnboardingController` | Profil singkat + *Expedition Compass* |
-| `GET` | `/profile` | `ProfileController@edit` | Halaman profil penjelajah |
-| `PATCH` | `/profile` | `ProfileController@update` | Perbarui identitas, locale, minat, dan/atau kata sandi |
-| `GET` / `POST` | `/forgot-password` | `AuthController@showForgotPassword` / `sendResetLink` | Minta tautan reset kata sandi via email |
-| `GET` | `/reset-password/{token}` | `AuthController@showResetPassword` | Formulir kata sandi baru |
-| `POST` | `/reset-password` | `AuthController@resetPassword` | Simpan kata sandi baru dengan token yang valid |
-| `GET` | `/missions` | `MissionController@index` | Katalog misi + query `?q=&category=&difficulty=&max_time=&mode=` |
-| `GET` | `/missions/{slug}` | `MissionController@show` | Detail misi + langkah + progres + riwayat submission |
-| `POST` | `/missions/{mission}/start` | `ParticipationController@start` | Mulai misi |
-| `PATCH` | `/missions/{mission}/steps` | `ParticipationController@toggleStep` | Simpan checklist langkah |
-| `POST` | `/missions/{mission}/submit` | `SubmissionController@store` | Klaim instan (`instant`) atau kirim bukti (`admin_review`) |
-| `GET` | `/passport` | `PassportController@show` | Buku Paspor Digital: profil, stempel, progres 3 pilar, linimasa |
-| `GET` | `/language-hub` | `LanguageHubController@index` | 18 *Phrase & Culture Cards* + status dikuasai |
-| `POST` | `/language-hub/{card}/master` | `LanguageHubController@toggleMaster` | Tandai kartu dikuasai |
-| `POST` | `/language-hub/merge-mastery` | `LanguageHubController@mergeMastery` | Gabungkan progres kartu tamu (`localStorage`) ke akun setelah login |
-| `GET` | `/teams` & `/teams/{slug}` | `TeamController@index` / `show` | Papan Tim (`Top Points` & `Fastest Growing`) + detail anggota |
-| `POST` | `/teams` & `POST /teams/{team}/join` | `TeamController@store` / `join` | Buat tim baru atau bergabung ke tim lintas sekolah |
-| `DELETE` | `/teams/leave` | `TeamController@leave` | Keluar dari tim saat ini |
-| `POST` | `/teams/{team}/appreciations` | `TeamAppreciationController@store` | Peer appreciation / co-sign antar anggota tim |
-| `GET` | `/about` | `AboutController@index` | Tentang ACTERRA, filosofi *Impact Over Points*, aturan poin & aksesibilitas |
-| `GET` | `/admin` | `Admin\DashboardController@index` | Dashboard Mentor/Koordinator dengan tab Ringkasan, Antrean Review, dan Kelola Misi |
-| `POST` | `/admin/reviews/{submission}` | `Admin\ReviewController@review` | Aksi `approve` / `request_revision` atas bukti |
-| `POST` | `/admin/missions` | `Admin\MissionController@store` | Terbitkan misi dwibahasa baru |
-| `PATCH` | `/admin/missions/{mission}/toggle-status` | `Admin\MissionController@toggleStatus` | Terbitkan / arsipkan misi |
-
-> Quick Demo Switcher aktif di `local`/`testing` dan bisa dipaksa lewat `DEMO_MODE`; di `production` endpoint mengembalikan 404 secara default.
+- **Repository hygiene:** keep `.env`, credentials, and local database files out of version control; publish a clean public repository with this README and PRD.
+- **Deployment:** run migrations with `php artisan migrate --force`, build assets, enable HTTPS, keep `DEMO_MODE=false` unless a judge demo requires seeded accounts, and configure a real `ADMIN_*` account for production.
+- **Submission package:** proposal (max 30 pages) covering the six required process stages, AI usage disclosure, signed originality letter, test evidence, and a public pitch video under 5 minutes.
+- **Post-competition roadmap:** richer public passport verification metadata for scholarship reviewers, optional third interface language, curator accounts for partner schools, and email/WhatsApp review notifications. Chat, AI generation, real-time collaboration, and payment features are intentionally out of scope for this release to protect reliability before the deadline.
 
 ---
 
-## 10. Paket Data Seed Terkurasi (`CommunitySeeder`)
+## 10. AI Assistance Disclosure
 
-### A. 12 Misi Orisinal (4 per Pilar)
-| # | Pilar | Judul Misi (ID / EN) | Kesulitan | Waktu | Jalur | Poin |
-|---|---|---|---|---|---|---|
-| 1 | **Technology** | Audit Aksesibilitas Web Sekolah / *School Web Accessibility Audit* | Beginner | 20 min | `instant` | 100 |
-| 2 | **Technology** | Panduan Keamanan Digital untuk Pelajar / *Student Digital Safety Guide* | Beginner | 25 min | `instant` | 100 |
-| 3 | **Technology** | Peta Masalah Lingkungan Sekitar / *Neighborhood Issue Micro-Map* | Intermediate | 45 min | `admin_review` | 200 |
-| 4 | **Technology** | Prototipe Solusi Digital Komunitas / *Community Digital Prototype* | Advanced | 60 min | `admin_review` | 300 |
-| 5 | **Language** | Kuasai 5 Ungkapan Kolaborasi Lintas Budaya / *Master 5 Cross-Culture Phrases* | Beginner | 15 min | `instant` | 100 |
-| 6 | **Language** | Perkenalan Dwibahasa 60 Detik / *60-Second Bilingual Intro* | Beginner | 20 min | `instant` | 100 |
-| 7 | **Language** | Terjemahkan Panduan Lokal untuk Pelajar Global / *Translate Local Tips for Global Peers* | Intermediate | 35 min | `admin_review` | 200 |
-| 8 | **Language** | Jurnal Pertukaran Budaya Lintas Negara / *Cross-Border Culture Exchange Log* | Advanced | 50 min | `admin_review` | 250 |
-| 9 | **Leadership** | Rencana Aksi Kecil di Lingkungan Sekolah / *Campus Micro-Action Plan* | Beginner | 20 min | `instant` | 100 |
-| 10 | **Leadership** | Refleksi Kepemimpinan Inklusif / *Inclusive Leadership Reflection* | Beginner | 15 min | `instant` | 100 |
-| 11 | **Leadership** | Pimpin Aksi Sosial Mini Lintas Kelas / *Lead a Cross-Class Mini Social Action* | Intermediate | 45 min | `admin_review` | 250 |
-| 12 | **Leadership** | Proyek Dampak Tim Lintas Sekolah / *Cross-School Team Impact Project* | Advanced | 60 min | `admin_review` | 300 |
-
-### B. Data Seed Komunitas
-- **6 Tim Lintas Sekolah & Negara** (*Nusantara Bridges* [Bandung, Surabaya, Kuala Lumpur], *Pacific Young Builders* [Jakarta, Osaka, Singapore], *Archipelago Voices* [Yogyakarta, Makassar, Manila], *Meridian Civic Lab* [Bogor, Melbourne], *Lentera Digital* [Semarang, Penang], *Horizon Youth Collective* [Malang, Tokyo]) dengan stempel berstempel waktu (`passport_stamps.awarded_at`) dalam 7 hari terakhir sehingga tab **Fastest Growing** menampilkan urutan berbeda dari total poin dan adil untuk tim baru.
-- **3 Akun Demo + 15 Penjelajah Dummy** + **3 pengajuan bukti berstatus `under_review`** siap di-approve juri di Dashboard Mentor.
-- **18 Kartu Ungkapan & Budaya (*Phrase & Culture Deck*)** lengkap ID + EN + *Culture Tip*.
-
----
-
-## 11. Rencana Eksekusi 10 Hari (20–30 Desember 2026)
-
-| Hari | Tanggal | Target Utama FE & BE | Output Terukur |
-|---|---|---|---|
-| **1** | 20 Des | Konfirmasi hosting ke panitia · Setup TypeScript, shadcn/ui, Lucide, PostgreSQL · Migrasi, `models.ts`, & `CommunitySeeder` | DB termigrasi + 12 misi, 6 tim, 18 kartu bahasa ter-seed |
-| **2** | 21 Des | Auth + Quick Demo Switcher + Onboarding Compass + `AppLayout` (Navbar ID/EN, Offline Banner, Demo Bar) + **Beranda** & **Tentang ACTERRA** | Layout responsif & alih bahasa ID/EN aktif global |
-| **3** | 22 Des | **Daftar Misi** (pencarian + filter lengkap + banner Compass) & **Detail Misi** (checklist tersimpan + auto-save draft offline + Form Bukti & Klaim Instan) | Alur 1–3 jalan mulus di desktop & mobile 360px |
-| **4** | 23 Des | **Paspor Saya** (*PassportBook* + stempel SVG unik + animasi cap tinta + kartu ringkasan portofolio) | **Hero UI (30%)** selesai dan memukau |
-| **5** | 24 Des | **Language Hub** (*Phrase & Culture Deck* + audio Web Speech API) & **Papan Tim** (2 tab + Join/Create Team) | Seluruh fitur inti & 7 halaman publik/explorer 100% selesai |
-| **6** | 25 Des | **Dashboard Mentor/Admin** (4 KPI + Review Queue Approve/Revision + CRUD Misi + Activity Logs) · **DEADLINE PENDAFTARAN 25 DES!** | Alur Explorer → Admin Approve → Verified Gold Stamp berjalan penuh |
-| **7** | 26 Des | **Deploy pertama ke server teman (HTTPS)** · PWA Service Worker & uji sinyal lemah/offline · Audit **WCAG 2.1 AA** (Lighthouse ≥ 95, Chrome/Edge/Firefox) · Feature Tests | Live URL stabil 24/7, audit aksesibilitas & tes otomatis hijau |
-| **8** | 27 Des | **Uji coba pengguna (5–10 teman)** → dokumentasikan temuan & perbaikan nyata (bahan kuat langkah *Menguji* & *Meluncurkan* di proposal) | Catatan hasil pengujian + perbandingan sebelum/sesudah |
-| **9** | 28–29 Des | Tulis **Proposal Final PDF (≤ 30 halaman)** mencakup 6 langkah proses produk + dasar riset + transparansi penggunaan AI · Lengkapi README · Siapkan Surat Orisinalitas (meterai Rp10.000) | Proposal PDF, README, dan Surat Orisinalitas siap |
-| **10** | 30 Des | Rekam & unggah **Video Pitching YouTube publik (≤ 5 menit)** (diawali perkenalan seluruh anggota dengan kamera menyala!) · Verifikasi ulang repo publik & live URL · **Submit sebelum 20.00 WIB** | **Final Submission terkirim aman** |
-
----
-
-## 12. Checklist Kepatuhan Final Submission (30 Desember 2026)
-
-- [ ] Seluruh halaman inti aktif & responsif di HP (360px) dan desktop pada Chrome, Edge, Firefox.
-- [ ] Alur 5 langkah (*Masuk → Pilih Misi → Kerjakan → Dapat Stempel → Lihat Progres & Tim*) lancar lewat registrasi baru maupun *Quick Demo Login*.
-- [ ] 12 misi dwibahasa ID/EN lengkap dengan tingkat kesulitan & estimasi waktu + 18 *Phrase & Culture Cards* aktif.
-- [ ] Dashboard Mentor/Admin, audit aksesibilitas WCAG (Lighthouse dilampirkan), dan ketahanan sinyal lemah/offline teruji.
-- [ ] Repositori publik bersih (tanpa `.env`/kredensial) dengan README lengkap (deskripsi, tech stack, struktur folder, cara jalankan lokal, live URL, dan akun demo).
-- [ ] Proposal PDF ≤ 30 halaman memuat **6 langkah wajib** (*Memahami, Merumuskan, Merancang, Membangun, Menguji, Meluncurkan*) + **deklarasi penggunaan AI**.
-- [ ] Surat Orisinalitas bertanda tangan seluruh anggota + meterai Rp10.000.
-- [ ] Video YouTube publik ≤ 5 menit dibuka dengan perkenalan diri, nama tim, & asal sekolah dengan kamera menyala menampilkan seluruh anggota tim.
-- [ ] Salinan offline/lokal siap dijalankan di laptop untuk persiapan Final Onsite (16–17 Januari 2027).
+AI coding and writing tools assisted with research synthesis, document restructuring, boilerplate scaffolding, test suggestions, and code review. The team reviewed the product decisions, copy, architecture, test results, and final deliverables, and remains responsible for the submitted work.
