@@ -70,6 +70,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('profile-update', function (Request $request): Limit {
             return Limit::perMinute(20)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
         });
+
+        RateLimiter::for('team-logo', function (Request $request): Limit {
+            return Limit::perMinute(20)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
+        });
     }
 
     private function emailThrottleKey(Request $request): string

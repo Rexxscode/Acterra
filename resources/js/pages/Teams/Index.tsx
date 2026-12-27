@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { countryLabel } from '@/components/ui/CategoryBadge';
 import { Modal } from '@/components/ui/Modal';
+import { TeamLogo } from '@/components/ui/TeamLogo';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
 import { startAuthFlight } from '@/lib/authFlightTransition';
@@ -201,6 +202,13 @@ export default function TeamsIndex({ teams }: TeamsIndexProps) {
                                             >
                                                 {rank}
                                             </span>
+                                            <TeamLogo
+                                                name={team.name}
+                                                src={team.logo_url}
+                                                size="sm"
+                                                className="border-white/15"
+                                                fallbackClassName="border-white/15 bg-white/10 text-accent-amber"
+                                            />
                                             <div>
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <Link

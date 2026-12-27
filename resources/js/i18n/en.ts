@@ -441,6 +441,12 @@ export const en: TranslationSchema = {
         topAppreciatedCoSigns: 'co-signs received',
         latestAppreciationLabel: 'Latest appreciation',
         noAppreciationHighlight: 'No co-signs yet. Send the first appreciation to your teammate.',
+        logoUpload: 'Upload Logo',
+        logoChange: 'Change Logo',
+        logoRemove: 'Remove Logo',
+        logoUploading: 'Uploading logo...',
+        logoLeaderHint: 'Only the team leader can upload a JPG, PNG, or WebP logo up to 2 MB.',
+        logoInvalid: 'Choose a JPG, PNG, or WebP image up to 2 MB.',
     },
     admin: {
         title: 'Mentor & Coordinator Dashboard',

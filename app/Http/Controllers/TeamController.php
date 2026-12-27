@@ -8,6 +8,7 @@ use App\Models\TeamAppreciation;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -114,6 +115,48 @@ class TeamController extends Controller
         );
     }
 
+    public function updateLogo(Request $request, Team $team): RedirectResponse
+    {
+        $this->ensureLeader($request, $team);
+
+        $validated = $request->validate([
+            'logo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $disk = Storage::disk('public');
+        $previous = $team->logo_path;
+
+        $path = $validated['logo']->store('team-logos', 'public');
+        $team->forceFill(['logo_path' => $path])->save();
+
+        if ($previous && $previous !== $path) {
+            $disk->delete($previous);
+        }
+
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with('success', $isEn ? 'Team logo updated.' : 'Logo tim diperbarui.');
+    }
+
+    public function destroyLogo(Request $request, Team $team): RedirectResponse
+    {
+        $this->ensureLeader($request, $team);
+
+        if ($team->logo_path) {
+            Storage::disk('public')->delete($team->logo_path);
+            $team->forceFill(['logo_path' => null])->save();
+        }
+
+        $isEn = $request->session()->get('locale') === 'en';
+
+        return back()->with('success', $isEn ? 'Team logo removed.' : 'Logo tim dihapus.');
+    }
+
+    private function ensureLeader(Request $request, Team $team): void
+    {
+        abort_unless($request->user() && (int) $request->user()->id === (int) $team->leader_id, 403);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -183,6 +226,8 @@ class TeamController extends Controller
             'id' => $team->id,
             'name' => $team->name,
             'slug' => $team->slug,
+            'leader_id' => $team->leader_id,
+            'logo_url' => $team->logo_path ? '/storage/'.ltrim($team->logo_path, '/') : null,
             'description_id' => $team->description_id,
             'description_en' => $team->description_en,
             'total_points' => $team->total_points,

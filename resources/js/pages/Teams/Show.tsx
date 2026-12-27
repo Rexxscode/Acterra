@@ -1,11 +1,23 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, Award, Building2, Globe2, HeartHandshake, LogOut, TrendingUp, Users } from 'lucide-react';
-import { type FormEvent, useRef, useState } from 'react';
+import {
+    ArrowLeft,
+    Award,
+    Building2,
+    Camera,
+    Globe2,
+    HeartHandshake,
+    LogOut,
+    Trash2,
+    TrendingUp,
+    Users,
+} from 'lucide-react';
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { countryLabel } from '@/components/ui/CategoryBadge';
 import { CountUp } from '@/components/ui/CountUp';
 import { Modal } from '@/components/ui/Modal';
+import { TeamLogo } from '@/components/ui/TeamLogo';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
 import { GSAP_EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
@@ -15,10 +27,14 @@ interface TeamShowProps {
     team: Team;
 }
 
+const TEAM_LOGO_ACCEPT = 'image/jpeg,image/png,image/webp';
+const TEAM_LOGO_MAX_BYTES = 2 * 1024 * 1024;
+
 export default function TeamShow({ team }: TeamShowProps) {
     const { auth } = usePage<SharedProps>().props;
     const { t, pick } = useT();
     const isMyTeam = auth.user?.team_id === team.id;
+    const isLeader = auth.user?.id === team.leader_id;
     const appreciatedIds = team.appreciated_recipient_ids ?? [];
 
     const [confirmAction, setConfirmAction] = useState<'switch' | 'leave' | null>(null);
@@ -26,6 +42,18 @@ export default function TeamShow({ team }: TeamShowProps) {
     const [appreciateTarget, setAppreciateTarget] = useState<TeamMemberSummary | null>(null);
     const appreciationForm = useForm({ recipient_id: 0, message: '' });
     const pageRef = useRef<HTMLDivElement>(null);
+    const logoInputRef = useRef<HTMLInputElement>(null);
+    const [logoPreview, setLogoPreview] = useState<string | null>(null);
+    const [logoError, setLogoError] = useState<string | null>(null);
+    const [logoBusy, setLogoBusy] = useState<'upload' | 'remove' | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (logoPreview) {
+                URL.revokeObjectURL(logoPreview);
+            }
+        };
+    }, [logoPreview]);
 
     useGSAP(
         () => {
@@ -86,6 +114,64 @@ export default function TeamShow({ team }: TeamShowProps) {
         appreciationForm.clearErrors();
     };
 
+    const openLogoPicker = () => {
+        setLogoError(null);
+        logoInputRef.current?.click();
+    };
+
+    const handleLogoChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+
+        if (!file) {
+            return;
+        }
+
+        if (!TEAM_LOGO_ACCEPT.split(',').includes(file.type) || file.size > TEAM_LOGO_MAX_BYTES) {
+            setLogoError(t.teams.logoInvalid);
+            return;
+        }
+
+        setLogoError(null);
+        setLogoBusy('upload');
+        setLogoPreview(URL.createObjectURL(file));
+
+        router.post(
+            `/teams/${team.slug}/logo`,
+            { logo: file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onFinish: () => {
+                    setLogoBusy(null);
+                    setLogoPreview(null);
+                },
+                onSuccess: () => {
+                    if (logoInputRef.current) {
+                        logoInputRef.current.value = '';
+                    }
+                },
+                onError: () => {
+                    setLogoError(t.teams.logoInvalid);
+                },
+            },
+        );
+    };
+
+    const handleLogoRemove = () => {
+        setLogoError(null);
+        setLogoBusy('remove');
+
+        router.delete(`/teams/${team.slug}/logo`, {
+            preserveScroll: true,
+            onFinish: () => setLogoBusy(null),
+            onError: () => setLogoError(t.teams.logoInvalid),
+        });
+    };
+
+    const logoSrc = logoPreview ?? team.logo_url ?? null;
+    const logoProcessing = logoBusy !== null;
+
     const totalBreakdown =
         team.category_breakdown.technology + team.category_breakdown.language + team.category_breakdown.leadership;
 
@@ -140,16 +226,77 @@ export default function TeamShow({ team }: TeamShowProps) {
                     className="mt-2 rounded-xl border border-brand-navy-solid bg-brand-navy-solid p-6 text-white sm:p-8"
                 >
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                        <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="font-display text-2xl font-medium tracking-[-0.015em] text-white sm:text-3xl">
-                                    {team.name}
-                                </h1>
-                                {isMyTeam && <Badge variant="gold">{t.teams.currentTeamBadge}</Badge>}
+                        <div className="min-w-0">
+                            <div className="flex items-start gap-4">
+                                <TeamLogo
+                                    name={team.name}
+                                    src={logoSrc}
+                                    size="lg"
+                                    className="border-white/20"
+                                    fallbackClassName="border-white/20 bg-white/10 text-accent-amber"
+                                />
+                                <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <h1 className="font-display text-2xl font-medium tracking-[-0.015em] text-white sm:text-3xl">
+                                            {team.name}
+                                        </h1>
+                                        {isMyTeam && <Badge variant="gold">{t.teams.currentTeamBadge}</Badge>}
+                                    </div>
+                                    <p className="mt-2 max-w-2xl text-sm leading-6 text-flap-muted">
+                                        {pick(team.description_id, team.description_en)}
+                                    </p>
+                                </div>
                             </div>
-                            <p className="mt-2 max-w-2xl text-sm leading-6 text-flap-muted">
-                                {pick(team.description_id, team.description_en)}
-                            </p>
+                            {isLeader && (
+                                <div className="mt-4">
+                                    <input
+                                        ref={logoInputRef}
+                                        type="file"
+                                        accept={TEAM_LOGO_ACCEPT}
+                                        onChange={handleLogoChange}
+                                        className="hidden"
+                                        tabIndex={-1}
+                                        aria-hidden="true"
+                                    />
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={openLogoPicker}
+                                            disabled={logoProcessing}
+                                            className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                                        >
+                                            <Camera className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                                            {logoBusy === 'upload'
+                                                ? t.teams.logoUploading
+                                                : team.logo_url
+                                                  ? t.teams.logoChange
+                                                  : t.teams.logoUpload}
+                                        </Button>
+                                        {team.logo_url && !logoProcessing && (
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={handleLogoRemove}
+                                                className="text-white hover:bg-white/10 hover:text-white"
+                                            >
+                                                <Trash2 className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                                                {t.teams.logoRemove}
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <p className="mt-2 text-xs leading-5 text-flap-muted">
+                                        {t.teams.logoLeaderHint}
+                                    </p>
+                                    {logoError && (
+                                        <p role="alert" className="mt-1 text-xs font-medium text-rose-300">
+                                            {logoError}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {team.schools.map((school) => (
                                     <span

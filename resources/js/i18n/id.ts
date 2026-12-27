@@ -439,6 +439,12 @@ export const id = {
         topAppreciatedCoSigns: 'co-sign diterima',
         latestAppreciationLabel: 'Apresiasi terbaru',
         noAppreciationHighlight: 'Belum ada co-sign. Beri apresiasi pertama untuk rekan timmu.',
+        logoUpload: 'Unggah Logo',
+        logoChange: 'Ganti Logo',
+        logoRemove: 'Hapus Logo',
+        logoUploading: 'Mengunggah logo...',
+        logoLeaderHint: 'Hanya ketua tim yang dapat mengunggah logo JPG, PNG, atau WebP maksimal 2 MB.',
+        logoInvalid: 'Pilih gambar JPG, PNG, atau WebP maksimal 2 MB.',
     },
     admin: {
         title: 'Dasbor Mentor & Koordinator',

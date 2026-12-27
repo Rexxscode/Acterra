@@ -84,6 +84,12 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
     Route::post('/teams/{team:slug}/join', [TeamController::class, 'join'])->name('teams.join');
     Route::delete('/teams/leave', [TeamController::class, 'leave'])->name('teams.leave');
+    Route::post('/teams/{team:slug}/logo', [TeamController::class, 'updateLogo'])
+        ->middleware('throttle:team-logo')
+        ->name('teams.logo.update');
+    Route::delete('/teams/{team:slug}/logo', [TeamController::class, 'destroyLogo'])
+        ->middleware('throttle:team-logo')
+        ->name('teams.logo.destroy');
     Route::post('/teams/{team:slug}/appreciations', [TeamAppreciationController::class, 'store'])
         ->name('teams.appreciations.store');
 });

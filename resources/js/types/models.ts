@@ -156,6 +156,8 @@ export interface Team {
     id: number;
     name: string;
     slug: string;
+    leader_id: number;
+    logo_url: string | null;
     description_id: string;
     description_en: string;
     total_points: number;

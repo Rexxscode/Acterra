@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 #[Fillable([
     'name',
     'slug',
+    'logo_path',
     'description_id',
     'description_en',
     'leader_id',
