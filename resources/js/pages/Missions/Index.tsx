@@ -6,6 +6,7 @@ import { AccordionPanel } from '@/components/ui/AccordionPanel';
 import { Button } from '@/components/ui/Button';
 import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
+import { primePaperTearSound } from '@/lib/paperTear';
 import { cn } from '@/lib/utils';
 import type { Mission, MissionCategory, MissionDifficulty, SharedProps, VerificationMode } from '@/types/models';
 
@@ -30,6 +31,19 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
     useEffect(() => {
         setSearchText(filters.q);
     }, [filters.q]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const idle = window.requestIdleCallback
+            ? window.requestIdleCallback(() => primePaperTearSound(), { timeout: 2000 })
+            : window.setTimeout(() => primePaperTearSound(), 800);
+        return () => {
+            if (window.cancelIdleCallback && typeof idle === 'number') {
+                window.cancelIdleCallback(idle);
+            }
+            window.clearTimeout(idle as number);
+        };
+    }, []);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -326,7 +340,11 @@ export default function MissionsIndex({ missions, compassMissions, filters }: Mi
                 </section>
 
                 {/* Mission Ticket List */}
-                <section className="mt-6 flex flex-col gap-4" aria-labelledby="mission-list-heading">
+                <section
+                    data-mission-list
+                    className="mt-6 flex flex-col gap-4"
+                    aria-labelledby="mission-list-heading"
+                >
                     <h2 id="mission-list-heading" className="sr-only">
                         {t.missions.listHeading}
                     </h2>

@@ -1,11 +1,11 @@
 import { Link, router } from '@inertiajs/react';
 import { ArrowRight, CheckCircle2, Clock, ShieldCheck, Zap } from 'lucide-react';
-import { type MouseEvent, useEffect, useRef, useState } from 'react';
+import { type MouseEvent, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { CategoryBadge } from '@/components/ui/CategoryBadge';
 import { useT } from '@/i18n/useT';
-import { markMissionTicketArrival } from '@/lib/missionTransition';
-import { playPaperTearSound } from '@/lib/paperTear';
+import { abortMissionTransition, beginMissionTicketFlight } from '@/lib/missionTransition';
+import { playPaperTearSound, primePaperTearSound } from '@/lib/paperTear';
 import { cn } from '@/lib/utils';
 import type { Mission } from '@/types/models';
 
@@ -39,61 +39,48 @@ function TicketBarcode({ seed }: { seed: string }) {
 
 export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicketCardProps) {
     const { t, pick } = useT();
-    const [tearing, setTearing] = useState(false);
-    const navigationTimer = useRef<number | null>(null);
+    const [opening, setOpening] = useState(false);
+    const cardRef = useRef<HTMLElement | null>(null);
     const bodyRef = useRef<HTMLDivElement | null>(null);
     const stubRef = useRef<HTMLDivElement | null>(null);
 
-    useEffect(() => {
-        return () => {
-            if (navigationTimer.current !== null) {
-                window.clearTimeout(navigationTimer.current);
-            }
-        };
-    }, []);
-
     const missionHref = `/missions/${mission.slug}`;
 
+    const warmMission = () => {
+        primePaperTearSound();
+        router.prefetch(missionHref);
+        void import('@/pages/Missions/Show');
+    };
+
     const handleOpenMission = (event: MouseEvent<Element>) => {
-        if (tearing) {
+        if (opening) {
             event.preventDefault();
             return;
         }
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
         event.preventDefault();
 
-        setTearing(true);
+        setOpening(true);
         playPaperTearSound();
 
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reducedMotion) {
-            navigationTimer.current = window.setTimeout(() => router.visit(missionHref), 140);
+        const visitOptions = {
+            onError: () => {
+                abortMissionTransition();
+                setOpening(false);
+            },
+            onCancel: () => {
+                abortMissionTransition();
+                setOpening(false);
+            },
+        };
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            router.visit(missionHref, visitOptions);
             return;
         }
 
-        // Name the torn left piece so the browser morphs it straight into the mission header card,
-        // and give the detached stub its own layer so it keeps flying while the catalog fades.
-        const body = bodyRef.current;
-        if (body) {
-            body.style.viewTransitionName = 'mission-ticket-body';
-            body.querySelectorAll<HTMLElement>('[data-mission-title]').forEach((el) => {
-                el.style.viewTransitionName = 'mission-title-morph';
-            });
-            body.querySelectorAll<HTMLElement>('[data-mission-summary]').forEach((el) => {
-                el.style.viewTransitionName = 'mission-summary-morph';
-            });
-        }
-        if (stubRef.current) {
-            stubRef.current.style.viewTransitionName = 'mission-ticket-stub';
-        }
-
-        markMissionTicketArrival();
-
-        // Let the stub lift off the perforation, then start the page transition.
-        navigationTimer.current = window.setTimeout(
-            () => router.visit(missionHref, { viewTransition: true }),
-            360,
-        );
+        beginMissionTicketFlight(missionHref, cardRef.current, bodyRef.current, stubRef.current);
+        router.visit(missionHref, visitOptions);
     };
 
     const title = pick(mission.title_id, mission.title_en);
@@ -124,7 +111,10 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
 
     return (
         <article
-            data-tearing={tearing ? 'true' : 'false'}
+            ref={cardRef}
+            data-opening={opening ? 'true' : 'false'}
+            onPointerEnter={warmMission}
+            onFocus={warmMission}
             className="ticket-card group relative flex flex-col overflow-hidden rounded-xl border border-border-hairline transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-brand-blue/50 focus-within:border-brand-blue md:flex-row"
         >
             {/* Main ticket body */}
@@ -212,7 +202,7 @@ export function MissionTicketCard({ mission, headingLevel = 'h3' }: MissionTicke
                 <Link
                     href={missionHref}
                     onClick={handleOpenMission}
-                    aria-busy={tearing}
+                    aria-busy={opening}
                     className={cn(
                         'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue md:min-h-9 md:w-full',
                         status === 'approved'

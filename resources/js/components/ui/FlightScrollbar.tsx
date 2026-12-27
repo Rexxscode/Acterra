@@ -15,10 +15,12 @@ export function FlightScrollbar() {
     const thumbRef = useRef<HTMLDivElement>(null);
     const dragRef = useRef<{ pointerId: number; grabOffset: number } | null>(null);
     const idleTimerRef = useRef<number | undefined>(undefined);
+    const lastScrollYRef = useRef(0);
     const [progress, setProgress] = useState(0);
     const [overflowing, setOverflowing] = useState(false);
     const [scrolling, setScrolling] = useState(false);
     const [dragging, setDragging] = useState(false);
+    const [direction, setDirection] = useState<'up' | 'down'>('up');
 
     useLayoutEffect(() => {
         const root = document.documentElement;
@@ -52,6 +54,13 @@ export function FlightScrollbar() {
         };
 
         const handleScroll = () => {
+            const y = window.scrollY;
+            if (y > lastScrollYRef.current + 0.5) {
+                setDirection('down');
+            } else if (y < lastScrollYRef.current - 0.5) {
+                setDirection('up');
+            }
+            lastScrollYRef.current = y;
             requestMeasure();
             setScrolling(true);
             if (idleTimerRef.current) {
@@ -60,6 +69,7 @@ export function FlightScrollbar() {
             idleTimerRef.current = window.setTimeout(() => setScrolling(false), 550);
         };
 
+        lastScrollYRef.current = window.scrollY;
         measure();
         window.addEventListener('scroll', handleScroll, { passive: true });
         window.addEventListener('resize', requestMeasure);
@@ -91,7 +101,14 @@ export function FlightScrollbar() {
         if (range <= 0 || max <= 0) return;
 
         const top = Math.min(Math.max(clientY - rect.top - grabOffset, 0), range);
-        window.scrollTo({ top: (top / range) * max, behavior: 'auto' });
+        const target = (top / range) * max;
+        const current = window.scrollY;
+        if (target > current + 0.5) {
+            setDirection('down');
+        } else if (target < current - 0.5) {
+            setDirection('up');
+        }
+        window.scrollTo({ top: target, behavior: 'auto' });
     };
 
     const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -192,7 +209,10 @@ export function FlightScrollbar() {
     const percent = Math.round(progress * 100);
 
     return (
-        <div className="flight-scrollbar fixed top-[84px] right-1 bottom-5 z-30 w-6 select-none">
+        <div
+            data-direction={direction}
+            className="flight-scrollbar fixed top-[84px] right-1 bottom-5 z-30 w-6 select-none"
+        >
             <Cloud
                 className="flight-scrollbar-cloud mb-1 h-4 w-4 shrink-0 text-brand-blue/45"
                 strokeWidth={1.5}

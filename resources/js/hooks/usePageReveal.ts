@@ -38,7 +38,7 @@ export function usePageReveal(scopeRef: RefObject<HTMLElement | null>, dependenc
 
             const elements = gsap.utils.toArray<HTMLElement>('[data-reveal]', scope);
 
-            if (isViewTransitionActive()) {
+            if (isViewTransitionActive() || scope.querySelector('.mission-transition')) {
                 return;
             }
 
