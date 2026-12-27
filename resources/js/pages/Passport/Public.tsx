@@ -39,6 +39,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
     const { t, locale, pick } = useT();
     const [activeCategory, setActiveCategory] = useState<'all' | MissionCategory>('all');
     const pageRef = useRef<HTMLDivElement>(null);
+    const firstStampRender = useRef(true);
 
     useGSAP(
         () => {
@@ -76,6 +77,41 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
         { scope: pageRef },
     );
 
+    useGSAP(
+        () => {
+            if (firstStampRender.current) {
+                firstStampRender.current = false;
+                return;
+            }
+
+            const root = pageRef.current;
+            if (!root) return;
+
+            const items = gsap.utils.toArray<HTMLElement>('[data-stamp-item]', root);
+            if (items.length === 0) return;
+
+            if (prefersReducedMotion()) {
+                gsap.set(items, { clearProps: 'all' });
+                return;
+            }
+
+            gsap.fromTo(
+                items,
+                { autoAlpha: 0, y: 12, scale: 0.97 },
+                {
+                    autoAlpha: 1,
+                    y: 0,
+                    scale: 1,
+                    duration: 0.38,
+                    stagger: 0.025,
+                    ease: GSAP_EASE.out,
+                    clearProps: 'transform,opacity,visibility',
+                },
+            );
+        },
+        { dependencies: [activeCategory], scope: pageRef, revertOnUpdate: true },
+    );
+
     const tiers = [
         { key: 'explorer', label: t.passport.tierExplorer, minPoints: 0 },
         { key: 'navigator', label: t.passport.tierNavigator, minPoints: 350 },
@@ -100,7 +136,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
                         <ShieldCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
                         {t.passportPublic.eyebrow}
                     </p>
-                    <h1 className="mt-3 font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy sm:text-4xl">
+                    <h1 className="mt-3 font-display text-3xl font-medium tracking-[-0.015em] text-brand-navy">
                         {t.passportPublic.title}
                     </h1>
                     <p className="mt-2 text-sm leading-6 text-ink-muted">{t.passportPublic.subtitle}</p>
@@ -297,6 +333,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
                             </p>
                         ) : (
                             <div
+                                key={activeCategory}
                                 id="public-passport-stamps-panel"
                                 role="tabpanel"
                                 aria-labelledby={`public-passport-tab-${activeCategory}`}
@@ -306,6 +343,7 @@ export default function PublicPassport({ explorer, stamps, categoryProgress, tea
                                     <Link
                                         key={stamp.id}
                                         href={`/missions/${stamp.mission_slug}`}
+                                        data-stamp-item
                                         data-reveal="zoom"
                                         data-reveal-delay={Math.min((idx % 6) * 40, 160)}
                                         className="group flex flex-col items-center justify-between bg-surface-card px-3 py-5 text-center transition-colors duration-150 hover:bg-info-soft/45"

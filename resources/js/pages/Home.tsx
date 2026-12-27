@@ -558,11 +558,13 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                                 <p>{t.about.yenRole}</p>
                             </div>
                             <ul className="space-y-3 lg:col-span-6">
-                                {yenPoints.map((point) => {
+                                {yenPoints.map((point, idx) => {
                                     const Icon = point.icon;
                                     return (
                                         <li
                                             key={point.title}
+                                            data-reveal="up"
+                                            data-reveal-delay={Math.min(idx * 60, 240)}
                                             className="flex items-start gap-3 rounded-lg border border-border-hairline bg-surface-bg p-3.5"
                                         >
                                             <span
