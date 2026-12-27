@@ -118,12 +118,15 @@ export interface PhraseCard {
     culture_tip_id: string;
     culture_tip_en: string;
     is_mastered?: boolean;
+    likes_count?: number;
+    is_liked?: boolean;
     user_id?: number | null;
     is_own?: boolean;
     source?: 'curated' | 'community';
     author_name?: string | null;
     author_school?: string | null;
     author_country_code?: string | null;
+    author_avatar_url?: string | null;
 }
 
 export interface TeamMemberSummary {

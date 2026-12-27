@@ -79,6 +79,11 @@ class User extends Authenticatable
         return $this->hasMany(PhraseCard::class);
     }
 
+    public function phraseCardLikes(): HasMany
+    {
+        return $this->hasMany(PhraseCardLike::class);
+    }
+
     public function sentFriendships(): HasMany
     {
         return $this->hasMany(Friendship::class, 'requester_id');

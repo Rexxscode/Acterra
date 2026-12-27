@@ -8,6 +8,7 @@ use App\Models\Mission;
 use App\Models\Participation;
 use App\Models\PassportStamp;
 use App\Models\PhraseCard;
+use App\Models\PhraseCardLike;
 use App\Models\Submission;
 use App\Models\Team;
 use App\Models\User;
@@ -416,7 +417,49 @@ class CommunitySeeder extends Seeder
             );
         }
 
-        // 8. Seed Initial Activity Logs
+        // 8. Seed Phrase Likes (curated and community cards)
+        $likePool = [
+            $raka,
+            $aiko,
+            $seededUsers['liam@acterra.demo'],
+            $seededUsers['salma@acterra.demo'],
+            $seededUsers['daniel@acterra.demo'],
+            $seededUsers['nadia@acterra.demo'],
+        ];
+
+        $curatedForLikes = PhraseCard::where('source', PhraseCard::SOURCE_CURATED)
+            ->orderBy('id')
+            ->take(6)
+            ->get();
+        foreach ($curatedForLikes as $index => $card) {
+            $likerCount = min(count($likePool), ($index % 4) + 2);
+            foreach (array_slice($likePool, 0, $likerCount) as $liker) {
+                PhraseCardLike::firstOrCreate([
+                    'user_id' => $liker->id,
+                    'phrase_card_id' => $card->id,
+                ]);
+            }
+        }
+
+        $communityForLikes = PhraseCard::where('source', PhraseCard::SOURCE_COMMUNITY)
+            ->whereNotNull('user_id')
+            ->orderBy('id')
+            ->get();
+        foreach ($communityForLikes as $card) {
+            foreach ($likePool as $index => $liker) {
+                if ((int) $liker->id === (int) $card->user_id) {
+                    continue;
+                }
+                if (($index + $card->id) % 2 === 0) {
+                    PhraseCardLike::firstOrCreate([
+                        'user_id' => $liker->id,
+                        'phrase_card_id' => $card->id,
+                    ]);
+                }
+            }
+        }
+
+        // 9. Seed Initial Activity Logs
         if (ActivityLog::count() === 0) {
             ActivityLog::create([
                 'actor_id' => $buSari->id,

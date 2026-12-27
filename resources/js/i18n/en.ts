@@ -396,7 +396,6 @@ export const en: TranslationSchema = {
         cultureTipOptional: 'Optional',
         communityBadge: 'Community',
         ownCardBadge: 'Your card',
-        byAuthor: 'By',
         editCardBtn: 'Edit',
         deleteCardBtn: 'Delete',
         deleteCardConfirmTitle: 'Delete This Phrase Card?',
@@ -406,6 +405,9 @@ export const en: TranslationSchema = {
         communitySectionLabel: 'Community Cards',
         curatedSectionLabel: 'Acterra Curated Cards',
         noPronunciation: 'No pronunciation guide yet',
+        likeBtn: 'Like',
+        likedBtn: 'Liked',
+        loginToLike: 'Sign in to like this phrase card',
     },
     teams: {
         title: 'Cross-School Teams Board',

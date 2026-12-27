@@ -87,6 +87,9 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('/language-hub/{phraseCard}', [LanguageHubController::class, 'destroy'])
         ->middleware('throttle:language-hub-write')
         ->name('language.destroy');
+    Route::post('/language-hub/{phraseCard}/like', [LanguageHubController::class, 'toggleLike'])
+        ->middleware('throttle:60,1')
+        ->name('language.like');
     Route::post('/language-hub/{phraseCard}/master', [LanguageHubController::class, 'toggleMaster'])
         ->name('language.master');
     Route::post('/language-hub/merge-mastery', [LanguageHubController::class, 'mergeMastery'])

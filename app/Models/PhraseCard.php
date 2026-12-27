@@ -34,4 +34,9 @@ class PhraseCard extends Model
     {
         return $this->hasMany(UserPhraseProgress::class);
     }
+
+    public function likes(): HasMany
+    {
+        return $this->hasMany(PhraseCardLike::class);
+    }
 }

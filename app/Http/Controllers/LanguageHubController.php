@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PhraseCard;
+use App\Models\PhraseCardLike;
 use App\Models\UserPhraseProgress;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,18 +31,23 @@ class LanguageHubController extends Controller
         $masteredIds = $user
             ? $user->phraseProgress()->pluck('phrase_card_id')->all()
             : [];
+        $likedIds = $user
+            ? $user->phraseCardLikes()->pluck('phrase_card_id')->all()
+            : [];
 
         $cards = PhraseCard::query()
-            ->with('user:id,name,school_name,country_code')
+            ->with('user:id,name,school_name,country_code,avatar_path')
+            ->withCount('likes')
             ->orderByRaw("CASE WHEN source = 'curated' THEN 0 ELSE 1 END")
             ->orderBy('id')
             ->get()
-            ->map(function (PhraseCard $card) use ($user, $masteredIds): array {
+            ->map(function (PhraseCard $card) use ($user, $masteredIds, $likedIds): array {
                 $isCommunity = $card->source === PhraseCard::SOURCE_COMMUNITY;
                 $isOwn = $isCommunity
                     && $user !== null
                     && $card->user_id !== null
                     && (int) $card->user_id === (int) $user->id;
+                $author = $isCommunity ? $card->user : null;
 
                 return [
                     'id' => $card->id,
@@ -54,12 +60,17 @@ class LanguageHubController extends Controller
                     'culture_tip_id' => $card->culture_tip_id,
                     'culture_tip_en' => $card->culture_tip_en,
                     'is_mastered' => in_array($card->id, $masteredIds, true),
+                    'likes_count' => (int) ($card->likes_count ?? 0),
+                    'is_liked' => in_array($card->id, $likedIds, true),
                     'user_id' => $card->user_id,
                     'is_own' => $isOwn,
                     'source' => $isCommunity ? PhraseCard::SOURCE_COMMUNITY : PhraseCard::SOURCE_CURATED,
-                    'author_name' => $isCommunity ? $card->user?->name : null,
-                    'author_school' => $isCommunity ? $card->user?->school_name : null,
-                    'author_country_code' => $isCommunity ? $card->user?->country_code : null,
+                    'author_name' => $author?->name,
+                    'author_school' => $author?->school_name,
+                    'author_country_code' => $author?->country_code,
+                    'author_avatar_url' => $author?->avatar_path
+                        ? '/storage/'.ltrim($author->avatar_path, '/')
+                        : null,
                 ];
             });
 
@@ -102,6 +113,26 @@ class LanguageHubController extends Controller
         return back()->with('success', $this->isEn($request)
             ? 'Phrase card removed.'
             : 'Kartu ungkapan dihapus.');
+    }
+
+    public function toggleLike(Request $request, PhraseCard $phraseCard): RedirectResponse
+    {
+        $userId = $request->user()->id;
+
+        $existing = PhraseCardLike::where('user_id', $userId)
+            ->where('phrase_card_id', $phraseCard->id)
+            ->first();
+
+        if ($existing) {
+            $existing->delete();
+        } else {
+            PhraseCardLike::create([
+                'user_id' => $userId,
+                'phrase_card_id' => $phraseCard->id,
+            ]);
+        }
+
+        return back();
     }
 
     public function mergeMastery(Request $request): RedirectResponse

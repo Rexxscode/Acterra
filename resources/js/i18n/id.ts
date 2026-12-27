@@ -394,7 +394,6 @@ export const id = {
         cultureTipOptional: 'Opsional',
         communityBadge: 'Komunitas',
         ownCardBadge: 'Kartumu',
-        byAuthor: 'Oleh',
         editCardBtn: 'Ubah',
         deleteCardBtn: 'Hapus',
         deleteCardConfirmTitle: 'Hapus Kartu Ungkapan Ini?',
@@ -404,6 +403,9 @@ export const id = {
         communitySectionLabel: 'Kartu dari Komunitas',
         curatedSectionLabel: 'Kartu Pilihan Acterra',
         noPronunciation: 'Belum ada panduan pelafalan',
+        likeBtn: 'Suka',
+        likedBtn: 'Disukai',
+        loginToLike: 'Masuk untuk menyukai kartu ungkapan',
     },
     teams: {
         title: 'Papan Tim Lintas Sekolah',

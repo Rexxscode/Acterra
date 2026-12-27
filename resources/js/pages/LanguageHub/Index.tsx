@@ -2,13 +2,13 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     CheckCircle2,
     ChevronDown,
+    Heart,
     Languages,
     Lightbulb,
     Pencil,
     Plus,
     Search,
     Trash2,
-    UserRound,
     Volume2,
 } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
@@ -16,6 +16,7 @@ import { AccordionPanel } from '@/components/ui/AccordionPanel';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useOfflineDraft } from '@/hooks/useOfflineDraft';
 import { useSpeech } from '@/hooks/useSpeech';
 import { useT } from '@/i18n/useT';
@@ -62,6 +63,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
     const [onlyUnmastered, setOnlyUnmastered] = useState(false);
     const [openTips, setOpenTips] = useState<Record<number, boolean>>({});
     const [togglingCardId, setTogglingCardId] = useState<number | null>(null);
+    const [likingCardId, setLikingCardId] = useState<number | null>(null);
     const [cardModalOpen, setCardModalOpen] = useState(false);
     const [editingCard, setEditingCard] = useState<PhraseCard | null>(null);
     const [deletingCard, setDeletingCard] = useState<PhraseCard | null>(null);
@@ -133,6 +135,19 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
         } else {
             setGuestMastered([...guestMastered, card.id]);
         }
+    };
+
+    const toggleLike = (card: PhraseCard) => {
+        if (!auth.user) return;
+        setLikingCardId(card.id);
+        router.post(
+            `/language-hub/${card.id}/like`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setLikingCardId(null),
+            },
+        );
     };
 
     const toggleTip = (cardId: number) => {
@@ -236,6 +251,7 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
         const isToggling = togglingCardId === card.id;
         const isCommunity = card.source === 'community';
         const isOwn = Boolean(card.is_own);
+        const liked = Boolean(card.is_liked);
         const tipText = pick(card.culture_tip_id, card.culture_tip_en).trim();
         const hasTip = tipText.length > 0;
 
@@ -264,15 +280,26 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                     </div>
 
                     {isCommunity && card.author_name && (
-                        <p className="mt-2.5 inline-flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
-                            <UserRound className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                            <span>
-                                {t.languageHub.byAuthor}{' '}
-                                <span className="font-medium text-brand-navy">{card.author_name}</span>
-                                {card.author_school ? ` · ${card.author_school}` : ''}
-                                {card.author_country_code ? ` · ${card.author_country_code}` : ''}
-                            </span>
-                        </p>
+                        <div className="mt-3 flex items-center gap-2.5">
+                            <UserAvatar
+                                name={card.author_name}
+                                src={card.author_avatar_url}
+                                size="sm"
+                                className="h-7 w-7 text-[10px]"
+                            />
+                            <div className="min-w-0">
+                                <p className="truncate text-xs font-medium text-brand-navy">
+                                    {card.author_name}
+                                </p>
+                                {(card.author_school || card.author_country_code) && (
+                                    <p className="truncate text-[11px] text-ink-muted">
+                                        {[card.author_school, card.author_country_code]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
                     )}
 
                     <p className="mt-3 text-base leading-snug font-medium text-brand-navy">“{card.phrase_id}”</p>
@@ -364,20 +391,55 @@ export default function LanguageHubIndex({ cards }: LanguageHubProps) {
                         )}
                     </div>
 
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant={mastered ? 'success' : 'navy'}
-                        disabled={isToggling}
-                        onClick={() => toggleMaster(card)}
-                    >
-                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        {isToggling
-                            ? t.common.processing
-                            : mastered
-                              ? t.languageHub.masteredBadge
-                              : t.languageHub.markMastered}
-                    </Button>
+                    <div className="flex items-center gap-1.5">
+                        {auth.user ? (
+                            <button
+                                type="button"
+                                aria-pressed={liked}
+                                aria-label={`${liked ? t.languageHub.likedBtn : t.languageHub.likeBtn} — ${card.phrase_id}`}
+                                disabled={likingCardId === card.id}
+                                onClick={() => toggleLike(card)}
+                                className={cn(
+                                    'inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors cursor-pointer disabled:opacity-60 md:min-h-9',
+                                    liked
+                                        ? 'text-brand-blue hover:bg-info-soft'
+                                        : 'text-ink-muted hover:bg-secondary hover:text-brand-navy',
+                                )}
+                            >
+                                <Heart
+                                    className={cn('h-4 w-4', liked && 'fill-current')}
+                                    strokeWidth={1.5}
+                                    aria-hidden="true"
+                                />
+                                <span className="font-mono tabular-nums">{card.likes_count ?? 0}</span>
+                            </button>
+                        ) : (
+                            <Link
+                                href="/login"
+                                title={t.languageHub.loginToLike}
+                                aria-label={`${t.languageHub.loginToLike} (${card.likes_count ?? 0})`}
+                                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-ink-muted transition-colors hover:bg-secondary hover:text-brand-navy md:min-h-9"
+                            >
+                                <Heart className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                <span className="font-mono tabular-nums">{card.likes_count ?? 0}</span>
+                            </Link>
+                        )}
+
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant={mastered ? 'success' : 'navy'}
+                            disabled={isToggling}
+                            onClick={() => toggleMaster(card)}
+                        >
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            {isToggling
+                                ? t.common.processing
+                                : mastered
+                                  ? t.languageHub.masteredBadge
+                                  : t.languageHub.markMastered}
+                        </Button>
+                    </div>
                 </div>
             </article>
         );
