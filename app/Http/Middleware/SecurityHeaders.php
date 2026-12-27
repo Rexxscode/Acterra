@@ -43,23 +43,32 @@ class SecurityHeaders
 
     private function contentSecurityPolicy(string $nonce): string
     {
+        [$httpOrigin, $wsOrigin] = $this->developmentOrigins();
+
         $scriptSrc = "'self' 'nonce-{$nonce}'";
+        $styleSrc = "'self' 'unsafe-inline'";
+        $imgSrc = "'self' data: blob:";
+        $fontSrc = "'self'";
         $connectSrc = "'self'";
 
-        foreach ($this->developmentOrigins() as $index => $origin) {
-            if ($index === 0) {
-                $scriptSrc .= ' '.$origin;
-            }
+        if ($httpOrigin !== null) {
+            $scriptSrc .= ' '.$httpOrigin;
+            $styleSrc .= ' '.$httpOrigin;
+            $imgSrc .= ' '.$httpOrigin;
+            $fontSrc .= ' '.$httpOrigin;
+            $connectSrc .= ' '.$httpOrigin;
+        }
 
-            $connectSrc .= ' '.$origin;
+        if ($wsOrigin !== null) {
+            $connectSrc .= ' '.$wsOrigin;
         }
 
         return implode('; ', [
             "default-src 'self'",
             "script-src {$scriptSrc}",
-            "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: blob:",
-            "font-src 'self'",
+            "style-src {$styleSrc}",
+            "img-src {$imgSrc}",
+            "font-src {$fontSrc}",
             "connect-src {$connectSrc}",
             "worker-src 'self'",
             "manifest-src 'self'",
@@ -71,32 +80,46 @@ class SecurityHeaders
     }
 
     /**
-     * @return list<string>
+     * Resolve the Vite dev server origins from public/hot, if running locally.
+     *
+     * CSP source expressions do not accept bracketed IPv6 literals, so a
+     * loopback hot file is normalized to its IPv4 equivalent.
+     *
+     * @return array{0: string|null, 1: string|null}
      */
     private function developmentOrigins(): array
     {
         if (! app()->environment('local')) {
-            return [];
+            return [null, null];
         }
 
         $hotFile = public_path('hot');
 
         if (! is_file($hotFile)) {
-            return [];
+            return [null, null];
         }
 
         $hotUrl = trim((string) file_get_contents($hotFile));
         $parts = parse_url($hotUrl);
 
         if (! is_array($parts) || empty($parts['host'])) {
-            return [];
+            return [null, null];
+        }
+
+        $host = trim($parts['host'], '[]');
+
+        if ($host === '::1' || $host === '0:0:0:0:0:0:0:1') {
+            $host = '127.0.0.1';
+        }
+
+        if (str_contains($host, ':')) {
+            return [null, null];
         }
 
         $scheme = $parts['scheme'] ?? 'http';
         $port = isset($parts['port']) ? ':'.$parts['port'] : '';
-        $httpOrigin = "{$scheme}://{$parts['host']}{$port}";
         $wsScheme = $scheme === 'https' ? 'wss' : 'ws';
 
-        return [$httpOrigin, "{$wsScheme}://{$parts['host']}{$port}"];
+        return ["{$scheme}://{$host}{$port}", "{$wsScheme}://{$host}{$port}"];
     }
 }

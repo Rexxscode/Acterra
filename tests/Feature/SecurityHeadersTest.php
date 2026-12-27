@@ -74,4 +74,62 @@ class SecurityHeadersTest extends TestCase
             (string) $response->headers->get('Content-Security-Policy'),
         );
     }
+
+    public function test_local_development_origin_is_allowed_across_csp_directives(): void
+    {
+        [$previousEnvironment, $previousHotFile, $hotFile] = $this->useLocalHotFile('http://[::1]:5173');
+
+        try {
+            $csp = (string) $this->get('/')->assertOk()->headers->get('Content-Security-Policy');
+
+            $this->assertStringNotContainsString('[::1]', $csp);
+            $this->assertMatchesRegularExpression("/script-src [^;]*http:\/\/127\.0\.0\.1:5173/", $csp);
+            $this->assertMatchesRegularExpression("/style-src [^;]*http:\/\/127\.0\.0\.1:5173/", $csp);
+            $this->assertMatchesRegularExpression("/font-src [^;]*http:\/\/127\.0\.0\.1:5173/", $csp);
+            $this->assertMatchesRegularExpression("/connect-src [^;]*http:\/\/127\.0\.0\.1:5173/", $csp);
+            $this->assertMatchesRegularExpression("/connect-src [^;]*ws:\/\/127\.0\.0\.1:5173/", $csp);
+        } finally {
+            $this->restoreHotFile($previousEnvironment, $previousHotFile, $hotFile);
+        }
+    }
+
+    public function test_development_origin_is_ignored_outside_local_environment(): void
+    {
+        [$previousEnvironment, $previousHotFile, $hotFile] = $this->useLocalHotFile('http://127.0.0.1:5173', 'production');
+
+        try {
+            $csp = (string) $this->get('/')->assertOk()->headers->get('Content-Security-Policy');
+
+            $this->assertStringNotContainsString('127.0.0.1:5173', $csp);
+            $this->assertStringNotContainsString('ws://', $csp);
+        } finally {
+            $this->restoreHotFile($previousEnvironment, $previousHotFile, $hotFile);
+        }
+    }
+
+    /**
+     * @return array{0: string, 1: string|null, 2: string}
+     */
+    private function useLocalHotFile(string $url, string $environment = 'local'): array
+    {
+        $hotFile = public_path('hot');
+        $previousEnvironment = app()->environment();
+        $previousHotFile = is_file($hotFile) ? (string) file_get_contents($hotFile) : null;
+
+        file_put_contents($hotFile, $url);
+        $this->app['env'] = $environment;
+
+        return [$previousEnvironment, $previousHotFile, $hotFile];
+    }
+
+    private function restoreHotFile(string $previousEnvironment, ?string $previousHotFile, string $hotFile): void
+    {
+        $this->app['env'] = $previousEnvironment;
+
+        if ($previousHotFile === null) {
+            @unlink($hotFile);
+        } else {
+            file_put_contents($hotFile, $previousHotFile);
+        }
+    }
 }
