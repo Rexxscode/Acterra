@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MissionController as AdminMissionController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\AiGuideController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DemoAuthController;
 use App\Http\Controllers\FriendshipController;
@@ -26,6 +27,9 @@ Route::redirect('/about', '/#tentang')->name('about');
 Route::post('/locale', [LocaleController::class, 'update'])
     ->middleware('throttle:locale-write')
     ->name('locale.update');
+Route::post('/ai/chat', [AiGuideController::class, 'chat'])
+    ->middleware('throttle:ai-chat')
+    ->name('ai.chat');
 Route::post('/demo-login/{key}', [DemoAuthController::class, 'switch'])
     ->middleware('throttle:demo-login')
     ->name('demo.switch');

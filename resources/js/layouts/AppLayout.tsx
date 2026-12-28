@@ -18,6 +18,7 @@ import {
     X,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AerionChatWidget } from '@/components/ai/AerionChatWidget';
 import { AuthSkyBackdrop } from '@/components/auth/AuthSkyBackdrop';
 import { AuthFlightOverlay } from '@/components/auth/AuthFlightOverlay';
 import { BrandIcon, BrandLockup } from '@/components/brand/Logo';
@@ -225,6 +226,14 @@ export function AppLayout({ children }: AppLayoutProps) {
 
     const flashMessage = flash.success || flash.error;
     const isErrorFlash = Boolean(flash.error && !flash.success);
+    const rawMission = props.mission as { slug?: unknown; status?: unknown } | undefined;
+    const missionSlug =
+        pathname.startsWith('/missions/') &&
+        rawMission?.status === 'published' &&
+        typeof rawMission.slug === 'string' &&
+        rawMission.slug !== ''
+            ? rawMission.slug
+            : null;
 
     return (
         <div className="relative isolate flex min-h-dvh flex-col bg-surface-bg text-ink-body">
@@ -664,6 +673,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                     })}
                 </nav>
             </div>
+
+            {/* Aerion — Acterra AI Guide (cache-only, never stored in DB) */}
+            <AerionChatWidget missionSlug={missionSlug} />
 
             {/* Stamp Celebration Modal */}
             <StampModal stamp={activeStamp} onClose={() => setActiveStamp(null)} />

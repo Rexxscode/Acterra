@@ -126,6 +126,17 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('admin-write', function (Request $request): Limit {
             return Limit::perMinute(60)->by(($request->user()?->id ?? 'guest').'|'.$request->ip());
         });
+
+        RateLimiter::for('ai-chat', function (Request $request): Limit {
+            $user = $request->user();
+            if ($user) {
+                return Limit::perMinute(20)->by('ai-chat|user|'.$user->id);
+            }
+
+            $sessionId = $request->hasSession() ? $request->session()->getId() : '';
+
+            return Limit::perMinute(20)->by('ai-chat|guest|'.hash('sha256', $sessionId.'|'.$request->ip()));
+        });
     }
 
     private function emailThrottleKey(Request $request): string
