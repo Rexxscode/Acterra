@@ -64,6 +64,33 @@ class HomeController extends Controller
             ->pluck('aggregate', 'category')
             ->all();
 
+        $heroMissions = collect(['technology', 'language', 'leadership'])
+            ->map(function (string $category): ?Mission {
+                $base = Mission::query()
+                    ->where('status', 'published')
+                    ->where('category', $category)
+                    ->orderBy('id');
+
+                $preferredMode = $category === 'leadership' ? 'admin_review' : 'instant';
+
+                return (clone $base)->where('verification_mode', $preferredMode)->first()
+                    ?? $base->first();
+            })
+            ->filter()
+            ->map(fn (Mission $m) => [
+                'slug' => $m->slug,
+                'code' => $m->code,
+                'category' => $m->category,
+                'difficulty' => $m->difficulty,
+                'verification_mode' => $m->verification_mode,
+                'points' => $m->points,
+                'stamp_code' => $m->stamp_code,
+                'title_id' => $m->title_id,
+                'title_en' => $m->title_en,
+            ])
+            ->values()
+            ->all();
+
         return Inertia::render('Home', [
             'stats' => [
                 'explorers' => User::where('role', '!=', 'admin')->count(),
@@ -77,6 +104,7 @@ class HomeController extends Controller
                 'leadership' => (int) ($pillarCounts['leadership'] ?? 0),
             ],
             'featuredMissions' => $missionsPayload,
+            'heroMissions' => $heroMissions,
             'dailyPhrase' => $dailyPhrase,
         ]);
     }

@@ -25,7 +25,7 @@ import { useT } from '@/i18n/useT';
 import { AppLayout } from '@/layouts/AppLayout';
 import { startAuthFlight } from '@/lib/authFlightTransition';
 import { GSAP_EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/gsap';
-import type { Mission, MissionCategory, PhraseCard, SharedProps } from '@/types/models';
+import type { HeroMission, Mission, MissionCategory, PhraseCard, SharedProps } from '@/types/models';
 
 interface HomeProps {
     stats: {
@@ -36,10 +36,11 @@ interface HomeProps {
     };
     pillarCounts?: Record<MissionCategory, number>;
     featuredMissions: Mission[];
+    heroMissions: HeroMission[];
     dailyPhrase: PhraseCard | null;
 }
 
-export default function Home({ stats, pillarCounts, featuredMissions, dailyPhrase }: HomeProps) {
+export default function Home({ stats, pillarCounts, featuredMissions, heroMissions, dailyPhrase }: HomeProps) {
     const { auth, demo_accounts } = usePage<SharedProps>().props;
     const { t, pick } = useT();
     const { speak, speakingKey, isSupported } = useSpeech();
@@ -251,7 +252,7 @@ export default function Home({ stats, pillarCounts, featuredMissions, dailyPhras
                     </div>
 
                     <div className="hidden lg:col-span-5 lg:block">
-                        <HeroFloatingScene />
+                        <HeroFloatingScene missions={heroMissions} />
                     </div>
                 </div>
             </section>

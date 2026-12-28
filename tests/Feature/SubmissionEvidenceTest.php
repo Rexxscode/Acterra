@@ -32,7 +32,7 @@ class SubmissionEvidenceTest extends TestCase
     private function submitPayload(array $overrides = []): array
     {
         return array_merge([
-            'reflection_text' => 'Saya menyusun panduan keamanan digital untuk teman sekelas dan membagikannya.',
+            'reflection_text' => 'I drafted a concise phishing checklist, tested every link, and shared it with classmates.',
         ], $overrides);
     }
 
@@ -222,7 +222,9 @@ class SubmissionEvidenceTest extends TestCase
             ->count();
 
         $this->actingAs($raka)
-            ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload([
+                'evidence_url' => 'https://docs.google.com/document/d/demo-acterra-civic-map',
+            ]))
             ->assertRedirect();
 
         $this->assertSame($initialPoints, $raka->fresh()->total_points);
@@ -253,7 +255,9 @@ class SubmissionEvidenceTest extends TestCase
             ->firstOrFail();
 
         $this->actingAs($raka)
-            ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload([
+                'evidence_url' => 'https://docs.google.com/document/d/demo-acterra-book-drive-pending',
+            ]))
             ->assertRedirect()
             ->assertSessionHas(
                 'success',
@@ -322,6 +326,75 @@ class SubmissionEvidenceTest extends TestCase
         $this->assertTrue(
             PassportStamp::where('user_id', $aiko->id)->where('mission_id', $mission->id)->exists(),
         );
+    }
+
+    public function test_admin_review_mission_rejects_submission_without_evidence(): void
+    {
+        $aiko = User::where('email', 'aiko@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'neighborhood-issue-micro-map')->firstOrFail();
+
+        $this->actingAs($aiko)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload())
+            ->assertRedirect()
+            ->assertSessionHasErrors('evidence_url');
+
+        $this->assertFalse(
+            Submission::whereHas('participation', fn ($q) => $q
+                ->where('user_id', $aiko->id)
+                ->where('mission_id', $mission->id))
+                ->exists(),
+        );
+    }
+
+    public function test_admin_review_mission_accepts_url_only_evidence(): void
+    {
+        $aiko = User::where('email', 'aiko@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'neighborhood-issue-micro-map')->firstOrFail();
+        $this->completeAllSteps($aiko, $mission);
+
+        $this->actingAs($aiko)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload([
+                'evidence_url' => 'https://docs.google.com/document/d/demo-acterra-civic-map',
+            ]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $submission = Submission::whereHas('participation', fn ($q) => $q
+            ->where('user_id', $aiko->id)
+            ->where('mission_id', $mission->id))
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertSame('https://docs.google.com/document/d/demo-acterra-civic-map', $submission->evidence_url);
+        $this->assertSame('submitted', $submission->status);
+        $this->assertSame(
+            'under_review',
+            Participation::where('user_id', $aiko->id)->where('mission_id', $mission->id)->value('status'),
+        );
+    }
+
+    public function test_admin_review_mission_accepts_attachment_only_evidence(): void
+    {
+        $aiko = User::where('email', 'aiko@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'neighborhood-issue-micro-map')->firstOrFail();
+        $this->completeAllSteps($aiko, $mission);
+
+        $this->actingAs($aiko)
+            ->post("/missions/{$mission->slug}/submit", $this->submitPayload([
+                'attachment' => UploadedFile::fake()->create('peta.pdf', 120, 'application/pdf'),
+            ]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $submission = Submission::whereHas('participation', fn ($q) => $q
+            ->where('user_id', $aiko->id)
+            ->where('mission_id', $mission->id))
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertNotNull($submission->attachment_path);
+        $this->assertNull($submission->evidence_url);
+        $this->assertSame('submitted', $submission->status);
     }
 
     public function test_admin_cannot_participate_in_missions_or_review_own_submission(): void
@@ -434,6 +507,50 @@ class SubmissionEvidenceTest extends TestCase
 
         $this->assertSame($pointsBefore, $raka->fresh()->total_points);
         $this->assertSame($teamPointsBefore, $raka->team->fresh()->total_points);
+    }
+
+    public function test_instant_mission_rejects_low_quality_reflections(): void
+    {
+        $aiko = User::where('email', 'aiko@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'student-digital-safety-guide')->firstOrFail();
+
+        $badReflections = [
+            'Terlalu singkat untuk refleksi misi.', // 4 words
+            'Refleksi kami bagus sekali aaaaaaaa untuk misi sekolah', // repeated character run
+            'a b ab ba a b ab ba', // low character variety
+            'komunikasi kolaborasi komunikasi kolaborasi komunikasi kolaborasi komunikasi kolaborasi', // repeated words only
+        ];
+
+        foreach ($badReflections as $reflection) {
+            $this->actingAs($aiko)
+                ->post("/missions/{$mission->slug}/submit", [
+                    'reflection_text' => $reflection,
+                ])
+                ->assertRedirect()
+                ->assertSessionHasErrors('reflection_text');
+        }
+
+        $this->assertFalse(
+            PassportStamp::where('user_id', $aiko->id)->where('mission_id', $mission->id)->exists(),
+        );
+    }
+
+    public function test_instant_mission_accepts_eight_word_varied_reflection(): void
+    {
+        $aiko = User::where('email', 'aiko@acterra.demo')->firstOrFail();
+        $mission = Mission::where('slug', 'student-digital-safety-guide')->firstOrFail();
+        $this->completeAllSteps($aiko, $mission);
+
+        $this->actingAs($aiko)
+            ->post("/missions/{$mission->slug}/submit", [
+                'reflection_text' => 'Saya belajar membuat checklist keamanan digital bersama teman.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue(
+            PassportStamp::where('user_id', $aiko->id)->where('mission_id', $mission->id)->exists(),
+        );
     }
 
     public function test_revision_flow_requests_changes_then_allows_resubmission_and_gold_approval(): void

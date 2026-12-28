@@ -33,6 +33,7 @@ export interface UserSummary {
     explorer_code: string;
     avatar_url: string | null;
     passport_is_public: boolean;
+    is_searchable: boolean;
     locale: Locale;
     interests: MissionCategory[];
     team_id: number | null;
@@ -69,6 +70,18 @@ export interface Mission {
     status: 'draft' | 'published' | 'archived';
     steps?: MissionStep[];
     participation_status?: ParticipationStatus | null;
+}
+
+export interface HeroMission {
+    slug: string;
+    code: string;
+    category: MissionCategory;
+    difficulty: MissionDifficulty;
+    verification_mode: VerificationMode;
+    points: number;
+    stamp_code: string;
+    title_id: string;
+    title_en: string;
 }
 
 export interface SubmissionRecord {
@@ -237,15 +250,16 @@ export type FriendshipState = 'none' | 'pending_in' | 'pending_out' | 'friends';
 export interface FriendPerson {
     id: number;
     name: string;
-    school_name: string;
-    city: string;
-    country_code: string;
+    school_name: string | null;
+    city: string | null;
+    country_code: string | null;
     explorer_code: string;
     avatar_url: string | null;
     team_name: string | null;
     team_slug: string | null;
     total_points: number;
     passport_is_public?: boolean;
+    is_searchable?: boolean;
     relationship?: FriendshipState;
     friendship_id?: number | null;
 }

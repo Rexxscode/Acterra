@@ -1,12 +1,33 @@
 import { InkStamp } from '@/components/passport/InkStamp';
 import { useT } from '@/i18n/useT';
 import { cn } from '@/lib/utils';
-import type { MissionCategory, StampBadgeType } from '@/types/models';
+import type { HeroMission, MissionCategory, StampBadgeType } from '@/types/models';
 
 const CATEGORY_DOT: Record<MissionCategory, string> = {
     technology: 'bg-brand-blue',
     language: 'bg-status-teal',
     leadership: 'bg-accent-amber',
+};
+
+const SLOT_CLASSES: Record<
+    MissionCategory,
+    { stampClass: string; className: string; angleClass: string }
+> = {
+    technology: {
+        stampClass: 'scale-[0.62] -rotate-6',
+        className: 'top-0 left-0 z-10 w-[248px]',
+        angleClass: '-rotate-[5deg]',
+    },
+    language: {
+        stampClass: 'scale-[0.6] rotate-3',
+        className: 'top-[132px] right-0 z-20 w-[242px]',
+        angleClass: 'rotate-[3deg]',
+    },
+    leadership: {
+        stampClass: 'scale-[0.66] -rotate-3',
+        className: 'bottom-0 left-[18px] z-30 w-[268px]',
+        angleClass: '-rotate-[2deg]',
+    },
 };
 
 function TicketBarcode({ seed, className }: { seed: string; className?: string }) {
@@ -134,8 +155,8 @@ function HeroTicket({
     );
 }
 
-export function HeroFloatingScene() {
-    const { t } = useT();
+export function HeroFloatingScene({ missions }: { missions: HeroMission[] }) {
+    const { t, pick } = useT();
 
     return (
         <div aria-hidden="true" className="relative mx-auto h-[430px] w-full max-w-[410px] select-none">
@@ -157,50 +178,32 @@ export function HeroFloatingScene() {
                 <circle cx="36" cy="360" r="3.5" fill="#F2A93B" fillOpacity="0.85" />
             </svg>
 
-            {/* Technology mission ticket: standard stamp */}
-            <HeroTicket
-                code="ACT-TECH-04"
-                category="technology"
-                title={t.home.heroTicketTechTitle}
-                difficulty={t.difficulties.beginner}
-                mode={t.common.instantMode}
-                points={120}
-                stampCode="ACT-TECH-04"
-                badge="standard"
-                stampClass="scale-[0.62] -rotate-6"
-                className="top-0 left-0 z-10 w-[248px]"
-                angleClass="-rotate-[5deg]"
-            />
+            {missions.map((mission) => {
+                const slot = SLOT_CLASSES[mission.category];
+                const badge: StampBadgeType =
+                    mission.verification_mode === 'admin_review' ? 'verified_gold' : 'standard';
 
-            {/* Language mission ticket: standard stamp */}
-            <HeroTicket
-                code="ACT-LANG-02"
-                category="language"
-                title={t.home.heroTicketLangTitle}
-                difficulty={t.difficulties.beginner}
-                mode={t.common.instantMode}
-                points={100}
-                stampCode="ACT-LANG-02"
-                badge="standard"
-                stampClass="scale-[0.6] rotate-3"
-                className="top-[132px] right-0 z-20 w-[242px]"
-                angleClass="rotate-[3deg]"
-            />
-
-            {/* Leadership impact ticket: gold stamp */}
-            <HeroTicket
-                code="ACT-LEAD-03"
-                category="leadership"
-                title={t.home.heroTicketLeadTitle}
-                difficulty={t.difficulties.intermediate}
-                mode={t.common.reviewMode}
-                points={250}
-                stampCode="ACT-LEAD-03"
-                badge="verified_gold"
-                stampClass="scale-[0.66] -rotate-3"
-                className="bottom-0 left-[18px] z-30 w-[268px]"
-                angleClass="-rotate-[2deg]"
-            />
+                return (
+                    <HeroTicket
+                        key={mission.code}
+                        code={mission.code}
+                        category={mission.category}
+                        title={pick(mission.title_id, mission.title_en)}
+                        difficulty={t.difficulties[mission.difficulty]}
+                        mode={
+                            mission.verification_mode === 'admin_review'
+                                ? t.common.reviewMode
+                                : t.common.instantMode
+                        }
+                        points={mission.points}
+                        stampCode={mission.stamp_code}
+                        badge={badge}
+                        stampClass={slot.stampClass}
+                        className={slot.className}
+                        angleClass={slot.angleClass}
+                    />
+                );
+            })}
 
             {/* Paper plane badge */}
             <div className="absolute right-1 bottom-5 z-40 -rotate-[10deg]">

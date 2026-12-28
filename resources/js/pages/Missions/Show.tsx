@@ -40,6 +40,22 @@ interface MissionShowProps {
 
 const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 
+function reflectionQualityIssue(text: string): boolean {
+    const trimmed = text.trim();
+    const words = trimmed.split(/\s+/).filter(Boolean);
+
+    if (words.length < 8) return true;
+    if (/(.)\1{3,}/u.test(trimmed)) return true;
+
+    const chars = Array.from(trimmed.replace(/[^\p{L}\p{N}]/gu, ''));
+    if (chars.length >= 8 && new Set(chars).size / chars.length < 0.25) return true;
+
+    const uniqueWords = new Set(words.map((word) => word.toLowerCase()));
+    if (words.length >= 8 && uniqueWords.size < 4) return true;
+
+    return false;
+}
+
 export default function MissionShow({ mission, participation }: MissionShowProps) {
     const { auth } = usePage<SharedProps>().props;
     const { t, pick, locale } = useT();
@@ -215,6 +231,15 @@ export default function MissionShow({ mission, participation }: MissionShowProps
         }
     }, [draftKey, draft.reflection_text, draft.evidence_url]);
 
+    const isAdminReview = mission.verification_mode === 'admin_review';
+    const isInstant = mission.verification_mode === 'instant';
+    const evidenceMissing =
+        isAdminReview && form.data.evidence_url.trim() === '' && form.data.attachment === null;
+    const reflectionInvalid =
+        isInstant &&
+        form.data.reflection_text.trim().length > 0 &&
+        reflectionQualityIssue(form.data.reflection_text);
+
     const updateReflection = (nextVal: string) => {
         form.setData('reflection_text', nextVal);
         setDraft({
@@ -307,6 +332,7 @@ export default function MissionShow({ mission, participation }: MissionShowProps
 
     const handleSubmitEvidence = (e: FormEvent) => {
         e.preventDefault();
+        if (!allStepsDone || reflectionInvalid || evidenceMissing) return;
         form.post(`/missions/${mission.slug}/submit`, {
             forceFormData: true,
             preserveScroll: true,
@@ -668,14 +694,14 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                     placeholder={t.missions.reflectionPlaceholder}
                                     className="mt-2 w-full rounded-lg border border-input bg-surface-card p-3 text-sm text-ink-body"
                                 />
-                                {form.errors.reflection_text && (
+                                {(form.errors.reflection_text || reflectionInvalid) && (
                                     <p id="reflection-error" role="alert" className="mt-1 text-xs text-destructive">
-                                        {form.errors.reflection_text}
+                                        {form.errors.reflection_text || t.missions.reflectionQualityError}
                                     </p>
                                 )}
                             </div>
 
-                            {mission.verification_mode === 'admin_review' && (
+                            {isAdminReview && (
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div>
                                         <label
@@ -743,6 +769,11 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                                             </p>
                                         )}
                                     </div>
+                                    {evidenceMissing && (
+                                        <p role="status" className="text-xs font-medium text-accent-amber-ink sm:col-span-2">
+                                            {t.missions.evidenceRequired}
+                                        </p>
+                                    )}
                                 </div>
                             )}
 
@@ -761,8 +792,8 @@ export default function MissionShow({ mission, participation }: MissionShowProps
                             <Button
                                 type="submit"
                                 size="lg"
-                                variant={mission.verification_mode === 'instant' ? 'success' : 'primary'}
-                                disabled={!allStepsDone || form.processing}
+                                variant={isInstant ? 'success' : 'primary'}
+                                disabled={!allStepsDone || form.processing || reflectionInvalid || evidenceMissing}
                                 className="w-full sm:w-auto"
                             >
                                 {form.processing

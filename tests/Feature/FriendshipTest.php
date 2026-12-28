@@ -138,39 +138,80 @@ class FriendshipTest extends TestCase
         $this->assertDatabaseMissing('friendships', ['id' => $second->id]);
     }
 
-    public function test_search_finds_explorers_by_name_school_and_explorer_code(): void
+    public function test_search_empty_query_returns_no_results(): void
     {
         $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
-
-        $this->actingAs($raka)
-            ->get('/friends/search?q=Osaka')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Friends/Index')
-                ->where('searchTerm', 'Osaka')
-                ->has('searchResults', 1)
-                ->where('searchResults.0.name', 'Aiko Tanaka')
-                ->where('searchResults.0.relationship', 'none')
-                ->where('searchResults.0.passport_is_public', true));
-
-        $this->actingAs($raka)
-            ->get('/friends/search?q=ACT-2026-0202')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('searchResults.0.name', 'Farhan Hakim'));
-
-        $this->actingAs($raka)
-            ->get('/friends/search?q=SMAN')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('searchResults', fn ($results) => collect($results)
-                    ->every(fn ($person) => str_contains($person['school_name'], 'SMAN'))));
+        User::where('email', 'aiko@acterra.demo')->firstOrFail()->update(['is_searchable' => true]);
 
         $this->actingAs($raka)
             ->get('/friends/search?q=')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('searchResults', fn ($results) => collect($results)
-                    ->every(fn ($person) => $person['id'] !== $raka->id)));
+                ->component('Friends/Index')
+                ->where('searchTerm', '')
+                ->where('searchResults', []));
+    }
+
+    public function test_search_hides_non_searchable_explorers_from_name_keyword(): void
+    {
+        $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        $farhan = User::where('email', 'farhan@acterra.demo')->firstOrFail();
+        $this->assertFalse((bool) $farhan->is_searchable);
+
+        $this->actingAs($raka)
+            ->get('/friends/search?q=Farhan')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('searchTerm', 'Farhan')
+                ->where('searchResults', []));
+
+        $this->actingAs($raka)
+            ->get('/friends/search?q=Bandar')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('searchResults', []));
+    }
+
+    public function test_search_exact_explorer_code_finds_non_searchable_explorer_without_private_fields(): void
+    {
+        $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
+
+        $this->actingAs($raka)
+            ->get('/friends/search?q=act-2026-0202')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Friends/Index')
+                ->has('searchResults', 1)
+                ->where('searchResults.0.name', 'Farhan Hakim')
+                ->where('searchResults.0.is_searchable', false)
+                ->where('searchResults.0.school_name', null)
+                ->where('searchResults.0.city', null)
+                ->where('searchResults.0.country_code', null)
+                ->where('searchResults.0.relationship', 'none'));
+    }
+
+    public function test_search_finds_searchable_explorers_by_name_and_school_or_city(): void
+    {
+        $raka = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        User::where('email', 'aiko@acterra.demo')->firstOrFail()->update(['is_searchable' => true]);
+
+        $this->actingAs($raka)
+            ->get('/friends/search?q=Aiko')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('searchResults', 1)
+                ->where('searchResults.0.name', 'Aiko Tanaka')
+                ->where('searchResults.0.school_name', 'Osaka Senior High')
+                ->where('searchResults.0.city', 'Osaka')
+                ->where('searchResults.0.country_code', 'JP')
+                ->where('searchResults.0.is_searchable', true)
+                ->where('searchResults.0.relationship', 'none')
+                ->where('searchResults.0.passport_is_public', true));
+
+        $this->actingAs($raka)
+            ->get('/friends/search?q=Osaka')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('searchResults', 1)
+                ->where('searchResults.0.name', 'Aiko Tanaka'));
     }
 }

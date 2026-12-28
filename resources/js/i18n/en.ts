@@ -102,9 +102,6 @@ export const en: TranslationSchema = {
         headline: 'Turn student action into a verified impact passport',
         subheadline:
             'Acterra connects high school and international students to complete technology, language, and leadership missions inside one mentor-verified digital passport',
-        heroTicketTechTitle: 'School Accessibility Audit',
-        heroTicketLangTitle: 'Cross-Cultural Phrase Cards',
-        heroTicketLeadTitle: 'Inter-School Impact Project',
         ctaPrimary: 'Start Expedition',
         ctaExplore: 'Browse Mission Catalog',
         ctaDemo: 'Try Demo Account',
@@ -233,6 +230,12 @@ export const en: TranslationSchema = {
         publicPassportToggle: 'Enable or disable public passport',
         publicPassportView: 'Open public page',
         publicPassportUrlLabel: 'Public passport link',
+        searchableTitle: 'Friend Search Visibility',
+        searchableHint:
+            'Enable so your name, school, and city can be found through friend search. Your explorer code can still be looked up exactly even while this option is off.',
+        searchableOn: 'Discoverable as a friend',
+        searchableOff: 'Hidden from name/school search',
+        searchableToggle: 'Enable or disable friend search visibility',
     },
     onboarding: {
         title: 'Expedition Compass',
@@ -273,8 +276,11 @@ export const en: TranslationSchema = {
         reflectionLabel: 'Reflection / Outcome Summary (minimum 20 characters)',
         reflectionPlaceholder: 'Describe what you built, did, or learned',
         charsCount: 'chars',
-        evidenceUrlLabel: 'Evidence Link (Google Docs / Figma / GitHub / Photo, optional)',
-        attachmentLabel: 'Upload Photo or PDF Proof (max 5 MB, optional)',
+        evidenceUrlLabel: 'Evidence Link (Google Docs / Figma / GitHub / Photo)',
+        attachmentLabel: 'Upload Photo or PDF Proof (max 5 MB)',
+        evidenceRequired: 'Upload an evidence link OR a photo/PDF attachment for mentor-verified missions.',
+        reflectionQualityError:
+            'Write a meaningful reflection of at least 8 words with natural variation (avoid repeated words or characters).',
         removeFile: 'Remove file',
         fileTooLarge: 'File exceeds 5 MB. Please choose a smaller photo or PDF.',
         claimInstantBtn: 'Complete & Claim Stamp',
@@ -538,6 +544,8 @@ export const en: TranslationSchema = {
         searchBtn: 'Search',
         searchIdle: 'Type a name, explorer code, or school to find new friends.',
         searchNoResults: 'No explorers match your search.',
+        searchPrivacyNote:
+            'Only explorers who enable "Discoverable as a friend" appear by name, school, or city. An exact explorer code still finds anyone without revealing their school or city.',
         addFriend: 'Add Friend',
         acceptBtn: 'Accept',
         declineBtn: 'Decline',

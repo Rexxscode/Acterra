@@ -1,5 +1,5 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Camera, Check, Compass, Cpu, ExternalLink, Globe2, Languages, Lock, Trash2, UserRound } from 'lucide-react';
+import { Camera, Check, Compass, Cpu, ExternalLink, Globe2, Languages, Lock, Search, Trash2, UserRound } from 'lucide-react';
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { UserAvatar } from '@/components/ui/UserAvatar';
@@ -24,6 +24,7 @@ export default function ProfileIndex() {
         locale: 'id' | 'en';
         interests: MissionCategory[];
         passport_is_public: boolean;
+        is_searchable: boolean;
         current_password: string;
         password: string;
         password_confirmation: string;
@@ -35,6 +36,7 @@ export default function ProfileIndex() {
         locale: user?.locale ?? 'id',
         interests: user?.interests?.length ? user.interests : ['technology', 'language'],
         passport_is_public: user?.passport_is_public ?? false,
+        is_searchable: user?.is_searchable ?? false,
         current_password: '',
         password: '',
         password_confirmation: '',
@@ -457,6 +459,69 @@ export default function ProfileIndex() {
                             {form.errors.passport_is_public && (
                                 <p role="alert" className="text-xs font-medium text-destructive">
                                     {form.errors.passport_is_public}
+                                </p>
+                            )}
+                        </fieldset>
+
+                        <fieldset data-reveal="up" data-reveal-delay="60" className="space-y-3 border-t border-border-hairline pt-5">
+                            <legend className="font-display text-sm font-medium text-brand-navy">
+                                {t.profile.searchableTitle}
+                            </legend>
+                            <div className="flex flex-col gap-4 rounded-xl border border-border-hairline bg-surface-bg p-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="flex min-w-0 items-start gap-3">
+                                    <span
+                                        aria-hidden="true"
+                                        className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-info-soft text-brand-blue"
+                                    >
+                                        <Search className="h-4 w-4" strokeWidth={1.5} />
+                                    </span>
+                                    <div className="min-w-0">
+                                        <p
+                                            id="profile_searchable_label"
+                                            className="text-sm font-medium text-brand-navy"
+                                        >
+                                            {form.data.is_searchable
+                                                ? t.profile.searchableOn
+                                                : t.profile.searchableOff}
+                                        </p>
+                                        <p
+                                            id="profile_searchable_hint"
+                                            className="mt-1 text-xs leading-5 text-ink-muted"
+                                        >
+                                            {t.profile.searchableHint}
+                                        </p>
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={form.data.is_searchable}
+                                    aria-describedby="profile_searchable_hint"
+                                    aria-label={t.profile.searchableToggle}
+                                    onClick={() => form.setData('is_searchable', !form.data.is_searchable)}
+                                    className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue sm:self-center"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className={cn(
+                                            'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150',
+                                            form.data.is_searchable
+                                                ? 'border-brand-blue bg-brand-blue-solid'
+                                                : 'border-border-hairline bg-muted',
+                                        )}
+                                    >
+                                        <span
+                                            className={cn(
+                                                'inline-block h-5 w-5 rounded-full bg-white shadow-[0_1px_3px_rgba(16,38,76,0.25)] transition-transform duration-150',
+                                                form.data.is_searchable ? 'translate-x-[22px]' : 'translate-x-0.5',
+                                            )}
+                                        />
+                                    </span>
+                                </button>
+                            </div>
+                            {form.errors.is_searchable && (
+                                <p role="alert" className="text-xs font-medium text-destructive">
+                                    {form.errors.is_searchable}
                                 </p>
                             )}
                         </fieldset>

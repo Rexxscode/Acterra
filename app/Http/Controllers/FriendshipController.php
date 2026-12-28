@@ -86,25 +86,32 @@ class FriendshipController extends Controller
         $user = $request->user();
         $term = trim((string) $request->query('q', ''));
 
-        $query = User::query()
-            ->whereKeyNot($user->id)
-            ->where('role', '!=', 'admin')
-            ->with('team:id,name,slug')
-            ->orderBy('name');
+        $results = collect();
 
         if ($term !== '') {
             $like = '%'.$term.'%';
 
-            $query->where(function ($inner) use ($like): void {
-                $inner
-                    ->where('name', 'like', $like)
-                    ->orWhere('explorer_code', 'like', $like)
-                    ->orWhere('school_name', 'like', $like)
-                    ->orWhere('city', 'like', $like);
-            });
+            $results = User::query()
+                ->whereKeyNot($user->id)
+                ->where('role', '!=', 'admin')
+                ->with('team:id,name,slug')
+                ->where(function ($inner) use ($term, $like): void {
+                    $inner
+                        ->whereRaw('UPPER(explorer_code) = ?', [strtoupper($term)])
+                        ->orWhere(function ($searchable) use ($like): void {
+                            $searchable->where('is_searchable', true)
+                                ->where(function ($fields) use ($like): void {
+                                    $fields
+                                        ->where('name', 'like', $like)
+                                        ->orWhere('school_name', 'like', $like)
+                                        ->orWhere('city', 'like', $like);
+                                });
+                        });
+                })
+                ->orderBy('name')
+                ->take(40)
+                ->get();
         }
-
-        $results = $query->take(40)->get();
 
         $existing = Friendship::query()
             ->where('requester_id', $user->id)
@@ -134,21 +141,26 @@ class FriendshipController extends Controller
             'incoming' => [],
             'outgoing' => [],
             'searchTerm' => $term,
-            'searchResults' => $results->map(fn (User $candidate) => [
-                'id' => $candidate->id,
-                'name' => $candidate->name,
-                'school_name' => $candidate->school_name ?? '',
-                'city' => $candidate->city ?? '',
-                'country_code' => $candidate->country_code ?? 'ID',
-                'explorer_code' => $candidate->explorer_code,
-                'avatar_url' => $candidate->avatar_path ? '/storage/'.ltrim($candidate->avatar_path, '/') : null,
-                'team_name' => $candidate->team?->name,
-                'team_slug' => $candidate->team?->slug,
-                'total_points' => (int) $candidate->total_points,
-                'passport_is_public' => (bool) $candidate->passport_is_public,
-                'relationship' => $stateByUserId[$candidate->id] ?? 'none',
-                'friendship_id' => $friendshipIdByUserId[$candidate->id] ?? null,
-            ])->values()->all(),
+            'searchResults' => $results->map(function (User $candidate) use ($stateByUserId, $friendshipIdByUserId): array {
+                $searchable = (bool) $candidate->is_searchable;
+
+                return [
+                    'id' => $candidate->id,
+                    'name' => $candidate->name,
+                    'school_name' => $searchable ? ($candidate->school_name ?? '') : null,
+                    'city' => $searchable ? ($candidate->city ?? '') : null,
+                    'country_code' => $searchable ? ($candidate->country_code ?? 'ID') : null,
+                    'explorer_code' => $candidate->explorer_code,
+                    'avatar_url' => $candidate->avatar_path ? '/storage/'.ltrim($candidate->avatar_path, '/') : null,
+                    'team_name' => $candidate->team?->name,
+                    'team_slug' => $candidate->team?->slug,
+                    'total_points' => (int) $candidate->total_points,
+                    'passport_is_public' => (bool) $candidate->passport_is_public,
+                    'is_searchable' => $searchable,
+                    'relationship' => $stateByUserId[$candidate->id] ?? 'none',
+                    'friendship_id' => $friendshipIdByUserId[$candidate->id] ?? null,
+                ];
+            })->values()->all(),
         ]);
     }
 

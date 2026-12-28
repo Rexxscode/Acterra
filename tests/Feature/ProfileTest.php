@@ -65,6 +65,43 @@ class ProfileTest extends TestCase
         $this->assertSame('en', session('locale'));
     }
 
+    public function test_profile_update_persists_searchable_preference_and_defaults_to_false(): void
+    {
+        $user = User::where('email', 'raka@acterra.demo')->firstOrFail();
+        $this->assertFalse((bool) $user->is_searchable);
+
+        $this->actingAs($user)
+            ->get('/profile')
+            ->assertInertia(fn (Assert $page) => $page->where('auth.user.is_searchable', false));
+
+        $base = [
+            'name' => $user->name,
+            'school_name' => $user->school_name,
+            'city' => $user->city,
+            'country_code' => $user->country_code,
+            'locale' => $user->locale,
+            'interests' => $user->interests_json,
+        ];
+
+        $this->actingAs($user)
+            ->patch('/profile', [...$base, 'is_searchable' => true])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertTrue((bool) $user->fresh()->is_searchable);
+
+        $this->actingAs($user)
+            ->get('/profile')
+            ->assertInertia(fn (Assert $page) => $page->where('auth.user.is_searchable', true));
+
+        $this->actingAs($user)
+            ->patch('/profile', [...$base, 'is_searchable' => false])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertFalse((bool) $user->fresh()->is_searchable);
+    }
+
     public function test_profile_update_requires_at_least_one_interest(): void
     {
         $user = User::where('email', 'raka@acterra.demo')->firstOrFail();

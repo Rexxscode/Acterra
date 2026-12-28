@@ -27,6 +27,7 @@ class ProfileController extends Controller
             'interests' => ['required', 'array', 'min:1', 'max:3'],
             'interests.*' => ['in:technology,language,leadership'],
             'passport_is_public' => ['sometimes', 'boolean'],
+            'is_searchable' => ['sometimes', 'boolean'],
             'current_password' => ['nullable', 'required_with:password', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
@@ -45,6 +46,10 @@ class ProfileController extends Controller
 
         if (array_key_exists('passport_is_public', $validated)) {
             $updates['passport_is_public'] = (bool) $validated['passport_is_public'];
+        }
+
+        if (array_key_exists('is_searchable', $validated)) {
+            $updates['is_searchable'] = (bool) $validated['is_searchable'];
         }
 
         if ($passwordChanged) {

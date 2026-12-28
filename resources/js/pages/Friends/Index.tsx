@@ -106,7 +106,15 @@ export default function FriendsIndex({
         });
     };
 
-    const renderPerson = (person: FriendPerson, actions: ReactNode) => (
+    const renderPerson = (person: FriendPerson, actions: ReactNode) => {
+        const locationText = [
+            person.school_name,
+            person.country_code ? countryLabel(person.country_code, t.common.countryNames) : null,
+        ]
+            .filter(Boolean)
+            .join(' · ');
+
+        return (
         <li
             key={person.id}
             className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
@@ -123,9 +131,9 @@ export default function FriendsIndex({
                         <span className="font-medium text-brand-navy">{person.name}</span>
                         <span className="font-mono text-[11px] text-ink-muted">{person.explorer_code}</span>
                     </div>
-                    <p className="mt-0.5 text-xs text-ink-muted">
-                        {person.school_name || '-'} · {countryLabel(person.country_code, t.common.countryNames)}
-                    </p>
+                    {locationText && (
+                        <p className="mt-0.5 text-xs text-ink-muted">{locationText}</p>
+                    )}
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                         {person.team_slug && (
                             <Link
@@ -144,7 +152,8 @@ export default function FriendsIndex({
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">{actions}</div>
         </li>
-    );
+        );
+    };
 
     return (
         <AppLayout>
@@ -357,6 +366,8 @@ export default function FriendsIndex({
                                     {t.friends.searchBtn}
                                 </Button>
                             </form>
+
+                            <p className="mt-3 text-xs leading-5 text-ink-muted">{t.friends.searchPrivacyNote}</p>
 
                             {searchResults === undefined ? (
                                 <p className="mt-5 text-sm text-ink-muted">{t.friends.searchIdle}</p>

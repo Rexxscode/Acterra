@@ -100,9 +100,6 @@ export const id = {
         headline: 'Ubah aksi pelajar jadi paspor dampak terverifikasi',
         subheadline:
             'Acterra menghubungkan pelajar SMA, SMK, MA, dan sekolah internasional untuk menjalankan misi teknologi, bahasa, dan kepemimpinan dalam satu paspor digital terverifikasi mentor',
-        heroTicketTechTitle: 'Audit Aksesibilitas Sekolah',
-        heroTicketLangTitle: 'Kartu Ungkapan Lintas Budaya',
-        heroTicketLeadTitle: 'Proyek Dampak Lintas Sekolah',
         ctaPrimary: 'Mulai Ekspedisi',
         ctaExplore: 'Jelajah Katalog Misi',
         ctaDemo: 'Coba Akun Demo',
@@ -231,6 +228,12 @@ export const id = {
         publicPassportToggle: 'Aktifkan atau nonaktifkan paspor publik',
         publicPassportView: 'Buka halaman publik',
         publicPassportUrlLabel: 'Tautan paspor publik',
+        searchableTitle: 'Visibilitas Pencarian Teman',
+        searchableHint:
+            'Aktifkan agar namamu, sekolah, dan kota dapat ditemukan lewat pencarian teman. Kode penjelajahmu tetap bisa dicari persis meski opsi ini nonaktif.',
+        searchableOn: 'Bisa dicari sebagai teman',
+        searchableOff: 'Tidak bisa dicari lewat nama/sekolah',
+        searchableToggle: 'Aktifkan atau nonaktifkan pencarian profil teman',
     },
     onboarding: {
         title: 'Kompas Ekspedisi',
@@ -271,8 +274,11 @@ export const id = {
         reflectionLabel: 'Refleksi / Ringkasan Hasil (minimal 20 karakter)',
         reflectionPlaceholder: 'Tulis langkah yang kamu lakukan dan hasil nyatanya',
         charsCount: 'karakter',
-        evidenceUrlLabel: 'Tautan Bukti (Google Docs / Figma / GitHub / Foto, opsional)',
-        attachmentLabel: 'Unggah Bukti Foto atau PDF (maks. 5 MB, opsional)',
+        evidenceUrlLabel: 'Tautan Bukti (Google Docs / Figma / GitHub / Foto)',
+        attachmentLabel: 'Unggah Bukti Foto atau PDF (maks. 5 MB)',
+        evidenceRequired: 'Wajib unggah tautan bukti ATAU lampiran foto/PDF untuk misi verifikasi mentor.',
+        reflectionQualityError:
+            'Tulis refleksi bermakna minimal 8 kata dengan variasi kalimat yang wajar (hindari kata atau karakter berulang).',
         removeFile: 'Hapus file',
         fileTooLarge: 'Ukuran file melebihi 5 MB. Pilih foto atau PDF yang lebih kecil.',
         claimInstantBtn: 'Selesaikan & Klaim Stempel',
@@ -536,6 +542,8 @@ export const id = {
         searchBtn: 'Cari',
         searchIdle: 'Ketik nama, kode penjelajah, atau sekolah untuk mencari teman baru.',
         searchNoResults: 'Tidak ada penjelajah yang cocok dengan pencarianmu.',
+        searchPrivacyNote:
+            'Hanya penjelajah yang mengaktifkan "Bisa dicari" yang muncul lewat nama, sekolah, atau kota. Kode penjelajah yang persis tetap menemukan siapa pun tanpa membuka data sekolah dan kotanya.',
         addFriend: 'Tambah Teman',
         acceptBtn: 'Terima',
         declineBtn: 'Tolak',
