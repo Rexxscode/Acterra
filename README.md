@@ -19,7 +19,7 @@
   <a href="https://github.com/Rexxscode/Acterra"><img alt="GitHub repository" src="https://img.shields.io/badge/GitHub-Rexxscode%2FActerra-10264C?logo=github"></a>
   <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white">
-  <img alt="Tests 179 passed" src="https://img.shields.io/badge/tests-179%20passed-2E7D32">
+  <img alt="Tests 198 passed" src="https://img.shields.io/badge/tests-198%20passed-2E7D32">
 </p>
 
 **Languages / Bahasa:** [English](#english) | [Bahasa Indonesia](#bahasa-indonesia)
@@ -68,9 +68,9 @@ Acterra is built for the **Web Design and Development Competition at IDN Interna
 
 Student actions often stay buried in group chats, where schools or scholarship reviewers cannot check them. Conversely, simple points apps reward clicks and make new teams give up against old scores. Acterra handles both problems with a verified digital passport:
 
-1. **Find a relevant project.** The onboarding Compass recommends three starter missions, and the catalog lists 12 bilingual missions across Technology, Language, and Leadership with search, pillar/difficulty/duration/verification filters. Each mission is seeded with real steps, reflection prompts, and evidence requirements.
+1. **Find a relevant project.** The onboarding Compass recommends three starter missions, and the catalog lists 12 bilingual missions across Technology, Language, and Leadership with search, pillar/difficulty/duration/verification filters. The home hero features one published mission per pillar drawn from the database, and each mission is seeded with real steps, reflection prompts, and evidence requirements.
 2. **Work across languages and schools.** The entire interface and all mission content switch between Indonesian and English. Language Hub offers 18 Phrase and Culture Cards with speech pronunciation, usage context, culture notes, and mastery tracking that merges from guest storage after login, plus community-created cards.
-3. **Earn credible stamps.** Practice missions issue a standard stamp instantly after the checklist and reflection are complete. Impact missions wait for mentor review and earn a Verified Gold Stamp. Both appear as ink stamps in the passport booklet alongside the timeline and printable Summary Card.
+3. **Earn credible stamps.** Practice missions issue a standard stamp instantly after the checklist and a meaningful reflection are complete. Impact missions require a reflection plus an evidence link or an uploaded photo/PDF, then wait for mentor review and earn a Verified Gold Stamp. Both appear as ink stamps in the passport booklet alongside the timeline and printable Summary Card.
 4. **Collaborate and show progress.** Teams can span schools and countries, with rankings for total points and 7-day growth (computed from stamp award dates), peer appreciation co-signs, and a collaboration profile that breaks down school/country spread, pillar balance, and appreciation highlights.
 5. **Ask Aerion when stuck.** A floating bilingual AI guide named **Aerion** (half airplane, half cloud) is available to guests, explorers, team leaders, and admins on every page. It answers questions about missions, stamps, Language Hub, and teams in Indonesian or English, and signed-in users can ask about their own progress. Aerion is read-only: chat content is never stored in the database, quotas and the short answer cache live in the Laravel cache, and an admin can switch the assistant off with `AI_CHAT_ENABLED=false`.
 
@@ -78,15 +78,16 @@ Student actions often stay buried in group chats, where schools or scholarship r
 
 | Area | What is implemented |
 |---|---|
-| Onboarding and discovery | Three-mission Compass starter plan, 12 published missions, search and filters by pillar, difficulty, duration, and verification path |
-| Participation | Mission checklist, reflection draft saved locally, evidence upload for impact missions, instant practice stamps, mentor review queue with approve/revision decisions |
+| Onboarding and discovery | Three-mission Compass starter plan, 12 published missions, database-backed home hero, search and filters by pillar, difficulty, duration, and verification path |
+| Participation | Mission checklist, reflection draft saved locally, meaningful-reflection validation for instant stamps, mandatory link or photo/PDF evidence for mentor-verified missions, instant practice stamps, mentor review queue with approve/revision decisions |
 | Passport | Stamp booklet, points and tier progress, Pillar Balance Map, next-mission recommendation, printable Summary Card with QR code |
 | Public passport | Opt-in read-only page at `/p/{explorerCode}` exposing only school identity, tier, points, stamps, category progress, and team name |
 | Language Hub | 18 curated Phrase and Culture Cards, speech playback, usage and culture notes, mastery merge after login, community cards and likes |
-| Teams | Cross-school membership via code or approved request, total-points and 7-day-growth rankings, collaboration profile, peer appreciation |
-| Admin | KPI dashboard, submission review with private evidence preview, bilingual mission management, activity log |
+| Teams | Cross-school membership via code or approved request, total-points and 7-day-growth rankings, collaboration profile, peer appreciation; hidden appreciations excluded from lists, counts, and activity feed |
+| Admin | KPI dashboard, submission review with private evidence preview, bilingual mission management, content moderation tab for community phrase cards and team appreciations (hide, restore, delete, audit-logged), activity log |
 | Accessibility and resilience | Responsive 320 to 1440 px layouts, keyboard-operable controls and modal, visible focus states, reduced-motion support, offline drafts and a service worker cache for public shell pages |
-| AI guide | Aerion floating launcher and animated modal on every page, per-actor quotas, global cap, cooldown, scoped answer cache, kill switch, no database persistence |
+| AI guide | Aerion floating launcher and animated modal on every page, per-actor quotas (30/day signed-in, 10/day guest), global cap, cooldown, scoped answer cache, provider selected in config, kill switch, no database persistence |
+| Friends and privacy | Friend requests between explorers; search matches name/school/city only for accounts that opt in with `is_searchable` (off by default), exact explorer-code lookup still works |
 
 ### Acterra Differentiators
 
@@ -94,7 +95,7 @@ Student actions often stay buried in group chats, where schools or scholarship r
 - **Pillar Balance Map + Next Mission**: `/passport` visualizes stamp spread across the three pillars and recommends the easiest unearned published mission from the least-balanced pillar, with a fallback to the next pillar when one is complete.
 - **Team Collaboration Profile**: `/teams/{slug}` combines school and country distribution, pillar composition, and an appreciation highlight (total co-signs, top appreciated member, latest message) above the full member contribution list.
 - **Tentang Acterra**: the Home `#tentang` section explains Acterra's five product principles and transparent scoring and stamp rules in Indonesian and English; `/about` redirects there.
-- **Aerion, the Acterra AI Guide**: a custom SVG mascot and accessible chat modal (`POST /ai/chat`) powered by `laravel/ai` and Google Gemini. It enforces a 20/min named limiter, per-actor daily quota (30), global daily cap (500), 10-second cooldown, scoped 60-minute answer cache, and a kill switch. Signed-in users get read-only tools for published missions and their own non-sensitive snapshot; guests get no tools. No `ai_chats` table exists and no chat content is persisted in the database. The modal opens and closes with a short fade/scale/slide animation and a soft backdrop, disabled under `prefers-reduced-motion`.
+- **Aerion, the Acterra AI Guide**: a custom SVG mascot and accessible chat modal (`POST /ai/chat`) powered by `laravel/ai` and Google Gemini by default, with the provider resolved from `AI_GUIDE_PROVIDER` against `config/ai.php`. It enforces a 20/min named limiter, per-actor daily quota (30 for signed-in explorers, 10 for guests), global daily cap (500), 10-second cooldown, scoped 60-minute answer cache, and a kill switch. Signed-in users get read-only tools for published missions and their own non-sensitive snapshot; guests get no tools. No `ai_chats` table exists and no chat content is persisted in the database. The modal opens and closes with a short fade/scale/slide animation and a soft backdrop, disabled under `prefers-reduced-motion`.
 
 ### Tech Stack
 
@@ -124,7 +125,7 @@ Use the demo entry on `/login` or the header switcher to enter a role without re
 |---|---|---|---|
 | **Raka Pratama** (SMAN 3 Bandung, ID) | `raka@acterra.demo` | `team_leader` | 400 points, 3 stamps (2 standard + 1 Gold), public passport at `/p/ACT-2026-0101`, leads *Nusantara Bridges* |
 | **Aiko Tanaka** (Osaka Senior High, JP) | `aiko@acterra.demo` | `explorer` | English UI, 450 points, 3 stamps across Language and Leadership, public passport at `/p/ACT-2026-0102`, leads *Pacific Young Builders* |
-| **Bu Sari Wijaya** (Coordinator, ID) | `mentor@acterra.demo` | `admin` | Access to `/admin` with KPI tiles, review queue containing 3 pending submissions, mission management, and activity log |
+| **Bu Sari Wijaya** (Coordinator, ID) | `mentor@acterra.demo` | `admin` | Access to `/admin` with KPI tiles, review queue containing 3 pending submissions, mission management, content moderation tab, and activity log |
 
 ### Local Setup
 
@@ -144,8 +145,11 @@ cp .env.example .env
 #   DEMO_MODE=true   # enables demo account switching
 # Optional Aerion AI guide (server-side only; never commit the key):
 #   AI_CHAT_ENABLED=true
+#   AI_GUIDE_PROVIDER=gemini
 #   GEMINI_API_KEY=your-local-gemini-key
 #   GEMINI_MODEL=gemini-3.8-flash
+#   AI_USER_HARIAN=30
+#   AI_GUEST_HARIAN=10
 php artisan key:generate
 php artisan storage:link
 
@@ -170,10 +174,11 @@ Open `http://127.0.0.1:8000` (or the URL printed by `php artisan serve`). For fr
 | `DB_CONNECTION` and `DB_*` | `sqlite` locally/tests or `pgsql` with PostgreSQL credentials |
 | `SESSION_SECURE_COOKIE` | Set `true` when served over HTTPS in production |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Optional real production administrator bootstrap for `AdminUserSeeder` (password 12+ characters) |
-| `GEMINI_API_KEY` | Server-side Google AI Studio / Gemini key; never commit or expose to the browser. Empty means friendly "not configured" replies |
+| `GEMINI_API_KEY` | Server-side API key for the default Google AI Studio / Gemini provider; never commit or expose to the browser. Empty means friendly "not configured" replies. Other providers read their own key from `config/ai.php` |
 | `GEMINI_MODEL` | Gemini model name, default `gemini-3.8-flash` |
 | `AI_CHAT_ENABLED` | Emergency kill switch for Aerion; set `false` to disable live answers while keeping the widget visible |
-| `AI_USER_HARIAN`, `AI_GLOBAL_HARIAN` | Per-actor daily question quota (30) and global daily cap (500) |
+| `AI_GUIDE_PROVIDER` | Provider key used by Aerion, matched against `config/ai.php` providers; default `gemini` |
+| `AI_USER_HARIAN`, `AI_GUEST_HARIAN`, `AI_GLOBAL_HARIAN` | Daily question quotas: 30 per signed-in explorer, 10 per guest actor (hashed session, IP, and user agent), and global daily cap (500) |
 | `AI_COOLDOWN_DETIK`, `AI_CACHE_MENIT` | Cooldown in seconds (10) and answer-cache lifetime in minutes (60) |
 
 ### Deployment
@@ -187,7 +192,7 @@ Production checklist:
 3. Install and build: `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`.
 4. Prepare storage and database: `php artisan storage:link`, `php artisan migrate --force --seed`.
 5. Cache configuration/routes/views (for example `php artisan config:cache`, `php artisan route:cache`, `php artisan view:cache`) and serve `public/` behind HTTPS with a web server such as Nginx or Apache.
-6. Configure Aerion server-side only: set `AI_CHAT_ENABLED=true` and `GEMINI_API_KEY` in the server environment, or set `AI_CHAT_ENABLED=false` to keep the guide off. Do not commit `.env` or the key.
+6. Configure Aerion server-side only: set `AI_CHAT_ENABLED=true`, `AI_GUIDE_PROVIDER` (default `gemini`), and the matching provider key (for example `GEMINI_API_KEY`) in the server environment, or set `AI_CHAT_ENABLED=false` to keep the guide off. Optionally tune `AI_USER_HARIAN`, `AI_GUEST_HARIAN`, and `AI_GLOBAL_HARIAN`. Do not commit `.env` or the key.
 7. Verify the live site: public pages, login/demo, mission submission, passport, admin review, and one Aerion question.
 
 ### Verification Commands
@@ -199,7 +204,7 @@ php -d memory_limit=256M artisan test
 php vendor/bin/pint --test
 ```
 
-The test suite runs against the isolated test database configured in `phpunit.xml` and covers auth/RBAC, privacy headers, public passport access control, passport recommendation algorithm, team collaboration aggregation, mission flow, submission evidence, language mastery merge, onboarding/locale, profile updates, and Aerion (chat endpoint, quotas/cooldown/cache rollback, error mapping, published-only catalog, safe explorer snapshot, guest tool denial). Latest full run: **179 tests, 179 passed, 1,721 assertions** in 28 feature files (+2 unit files), about 65 to 85 seconds. The AI tests use `AerionAgent::fake(...)`; live Gemini connectivity still needs a smoke test on a host with outbound access because a local test on 28 December 2026 timed out at the provider connection.
+The test suite runs against the isolated test database configured in `phpunit.xml` and covers auth/RBAC, privacy headers, public passport access control, passport recommendation algorithm, team collaboration aggregation, mission flow, submission evidence and reflection rules, the database-backed home hero, friend-search privacy, content moderation for community cards and team appreciations, language mastery merge, onboarding/locale, profile updates, and Aerion (chat endpoint, provider resolved from config, signed-in and guest quotas, cooldown/cache rollback, error mapping, published-only catalog, safe explorer snapshot, guest tool denial). Latest full run: **198 tests, 198 passed, 2,000 assertions** in 30 feature files (+2 unit files), about 2 to 4 minutes on the development machine. The AI tests use `AerionAgent::fake(...)`; live provider connectivity is still unverified because no provider API key is configured in this workspace and the local attempt on 28 December 2026 timed out at the provider connection.
 
 ### Project Structure
 
@@ -219,7 +224,7 @@ Acterra/
 │   ├── ai.php                     # Laravel AI provider config (Gemini)
 │   └── ai_guide.php               # Aerion kill switch, quotas, cooldown, cache limits
 ├── database/
-│   ├── migrations/                # Schema including avatar_path and passport_is_public (no AI chat table)
+│   ├── migrations/                # Schema including avatar_path, passport_is_public, is_searchable, hidden_at (no AI chat table)
 │   └── seeders/                   # MissionSeeder (12), PhraseCardSeeder (18), CommunitySeeder (6 teams, demo + community users), AdminUserSeeder
 ├── resources/js/
 │   ├── components/                # ai/ (AerionChatWidget, AerionMascot), auth/, brand/, home/, missions/, passport/, ui/
@@ -234,7 +239,7 @@ Acterra/
 │   ├── sw.js                      # Service worker caching public shell pages only
 │   └── manifest.webmanifest
 └── tests/
-    ├── Feature/                   # 28 PHPUnit feature test files
+    ├── Feature/                   # 30 PHPUnit feature test files
     └── Unit/                      # 2 PHPUnit unit test files
 ```
 
@@ -242,13 +247,15 @@ Acterra/
 
 Acterra uses AI in two separate ways, disclosed here and in the competition proposal:
 
-- **In the product (Aerion).** When a visitor sends a message, Aerion forwards the message, a short window of prior turns, the selected locale, and optional published-mission context to Google Gemini through `laravel/ai`. Signed-in users also have access to two read-only allow-listed tools: published mission catalog lookup and their own non-sensitive explorer snapshot. Guests receive no tools. Aerion never writes chat content to the database, quotas/cooldown/cache use the Laravel cache, and the widget keeps no chat history in browser storage. `GEMINI_API_KEY` belongs only in the server's local environment.
-- **In development.** AI tools helped with research synthesis, document structuring, boilerplate scaffolding, test suggestions, and code review. The team reviewed the architecture, product copy, tests, and final submission. Automated AI tests fake the Gemini gateway; a live Gemini smoke test is still pending because the local attempt on 28 December 2026 timed out at the provider connection.
+- **In the product (Aerion).** When a visitor sends a message, Aerion forwards the message, a short window of prior turns, the selected locale, and optional published-mission context to the provider selected in server config (`AI_GUIDE_PROVIDER`, default Google Gemini) through `laravel/ai`. Signed-in users also have access to two read-only allow-listed tools: published mission catalog lookup and their own non-sensitive explorer snapshot. Guests receive no tools. Aerion never writes chat content to the database, quotas/cooldown/cache use the Laravel cache, and the widget keeps no chat history in browser storage. `GEMINI_API_KEY` and other provider keys belong only in the server's local environment.
+- **In development.** AI tools helped with research synthesis, document structuring, boilerplate scaffolding, test suggestions, and code review. The team reviewed the architecture, product copy, tests, and final submission. Automated AI tests fake the provider gateway; a live provider smoke test is still pending because no provider API key is configured in this workspace and the local attempt on 28 December 2026 timed out at the provider connection.
 
 ### Privacy and Security Notes
 
 - Public passport sharing is opt-in and defaults to private. Only the allow-listed public fields are rendered for active pages; private or unknown codes return 404.
+- Friend search matches name, school, or city only for accounts with `is_searchable` enabled (off by default); exact explorer-code lookup still works.
 - Impact evidence is stored on a private disk and is accessible only to the owner and reviewing mentors; private responses use `Cache-Control: no-store` headers.
+- Moderators can hide, restore, or delete community phrase cards and team appreciations; hidden items are filtered from Language Hub, Home, team pages, counts, and activity feeds, and every moderation action is written to the activity log.
 - Authentication sessions are invalidated when roles or credentials change; admin routes are protected by role middleware and rate-limited writes.
 - Aerion rate limits: `throttle:ai-chat` at 20 requests/minute per actor plus the cache-based daily quota, global cap, cooldown, and kill switch described above.
 - Security headers, state-changing CSRF protection, and seed safety are covered by feature tests and documented in [docs/security-audit-2026-12-24.md](docs/security-audit-2026-12-24.md).
@@ -295,9 +302,9 @@ Acterra dibuat untuk **Web Design and Development Competition di IDN Internation
 
 Aksi pelajar sering terkubur di grup chat sehingga sekolah atau penilai beasiswa tidak dapat memeriksanya. Sebaliknya, aplikasi poin biasa memberi hadiah untuk klik dan membuat tim baru menyerah melawan skor tim lama. Acterra menjawab kedua masalah itu dengan paspor digital terverifikasi:
 
-1. **Menemukan proyek yang relevan.** Kompas onboarding merekomendasikan tiga misi awal, dan katalog memuat 12 misi dwibahasa di pilar Technology, Language, dan Leadership dengan pencarian serta filter pilar, kesulitan, durasi, dan jalur verifikasi. Setiap misi di-seed dengan langkah nyata, panduan refleksi, dan syarat bukti.
+1. **Menemukan proyek yang relevan.** Kompas onboarding merekomendasikan tiga misi awal, dan katalog memuat 12 misi dwibahasa di pilar Technology, Language, dan Leadership dengan pencarian serta filter pilar, kesulitan, durasi, dan jalur verifikasi. Hero beranda menampilkan satu misi terbit per pilar yang diambil dari basis data, dan setiap misi di-seed dengan langkah nyata, panduan refleksi, dan syarat bukti.
 2. **Bekerja lintas bahasa dan sekolah.** Seluruh antarmuka dan konten misi dapat berganti antara Bahasa Indonesia dan Inggris. Language Hub menyediakan 18 Phrase and Culture Card dengan pelafalan suara, konteks pemakaian, catatan budaya, dan pelacakan penguasaan yang digabungkan dari penyimpanan tamu setelah login, ditambah kartu komunitas.
-3. **Mengumpulkan stempel yang kredibel.** Misi latihan langsung memberi stempel standar setelah checklist dan refleksi selesai. Misi dampak menunggu tinjauan mentor dan mendapat Verified Gold Stamp. Keduanya tampil sebagai stempel tinta di buku paspor bersama linimasa dan Kartu Ringkasan siap cetak.
+3. **Mengumpulkan stempel yang kredibel.** Misi latihan langsung memberi stempel standar setelah checklist dan refleksi bermakna selesai. Misi dampak wajib berisi refleksi plus tautan bukti atau foto/PDF yang diunggah, lalu menunggu tinjauan mentor dan mendapat Verified Gold Stamp. Keduanya tampil sebagai stempel tinta di buku paspor bersama linimasa dan Kartu Ringkasan siap cetak.
 4. **Berkolaborasi dan menunjukkan progres.** Tim dapat melintasi sekolah dan negara, dengan peringkat total poin dan pertumbuhan 7 hari (dihitung dari tanggal pemberian stempel), apresiasi antarteman, dan profil kolaborasi yang menampilkan sebaran sekolah/negara, keseimbangan pilar, serta sorotan apresiasi.
 5. **Bertanya ke Aerion saat bingung.** Pemandu AI dwibahasa bernama **Aerion** (setengah pesawat, setengah awan) tersedia untuk tamu, explorer, ketua tim, dan admin di setiap halaman. Aerion menjawab pertanyaan tentang misi, stempel, Language Hub, dan tim dalam Bahasa Indonesia atau Inggris, serta progres pribadi untuk pengguna yang masuk. Aerion bersifat baca-saja: isi percakapan tidak pernah disimpan di basis data, kuota dan cache jawaban singkat berada di cache Laravel, dan admin dapat mematikan asisten dengan `AI_CHAT_ENABLED=false`.
 
@@ -305,15 +312,16 @@ Aksi pelajar sering terkubur di grup chat sehingga sekolah atau penilai beasiswa
 
 | Area | Yang diimplementasikan |
 |---|---|
-| Onboarding dan eksplorasi | Kompas berisi tiga misi awal, 12 misi terbit, pencarian dan filter pilar, kesulitan, durasi, serta jalur verifikasi |
-| Partisipasi | Checklist misi, draf refleksi tersimpan lokal, unggah bukti untuk misi dampak, stempel latihan instan, antrean tinjauan mentor dengan keputusan setujui/revisi |
+| Onboarding dan eksplorasi | Kompas berisi tiga misi awal, 12 misi terbit, hero beranda dari basis data, pencarian dan filter pilar, kesulitan, durasi, serta jalur verifikasi |
+| Partisipasi | Checklist misi, draf refleksi tersimpan lokal, validasi refleksi bermakna untuk stempel instan, bukti tautan atau foto/PDF wajib untuk misi verifikasi mentor, stempel latihan instan, antrean tinjauan mentor dengan keputusan setujui/revisi |
 | Paspor | Buku stempel, poin dan progres tier, Peta Keseimbangan Pilar, rekomendasi misi berikutnya, Kartu Ringkasan siap cetak dengan kode QR |
 | Paspor publik | Halaman baca-saja opt-in di `/p/{explorerCode}` yang hanya menampilkan identitas sekolah, tier, poin, stempel, progres kategori, dan nama tim |
 | Language Hub | 18 Phrase and Culture Card kurasi, pemutaran suara, konteks pemakaian dan budaya, penggabungan penguasaan setelah login, kartu komunitas dan suka |
-| Tim | Keanggotaan lintas sekolah lewat kode atau permintaan yang disetujui, peringkat total poin dan pertumbuhan 7 hari, profil kolaborasi, apresiasi antarteman |
-| Admin | Dasbor KPI, tinjauan submission dengan pratinjau bukti privat, pengelolaan misi dwibahasa, log aktivitas |
+| Tim | Keanggotaan lintas sekolah lewat kode atau permintaan yang disetujui, peringkat total poin dan pertumbuhan 7 hari, profil kolaborasi, apresiasi antarteman; apresiasi tersembunyi dikeluarkan dari daftar, hitungan, dan feed aktivitas |
+| Admin | Dasbor KPI, tinjauan submission dengan pratinjau bukti privat, pengelolaan misi dwibahasa, tab moderasi konten untuk kartu ungkapan komunitas dan apresiasi tim (sembunyikan, tampilkan, hapus, tercatat di log aktivitas), log aktivitas |
 | Aksesibilitas dan ketahanan | Tata letak responsif 320 sampai 1440 px, kontrol dan modal ramah keyboard, fokus terlihat, dukungan reduced-motion, draf offline, dan cache service worker untuk halaman publik |
-| Pemandu AI | Tombol Aerion dan modal beranimasi di setiap halaman, kuota per aktor, batas global, jeda, cache jawaban terbatas, kill switch, tanpa penyimpanan basis data |
+| Pemandu AI | Tombol Aerion dan modal beranimasi di setiap halaman, kuota per aktor (30/hari pengguna masuk, 10/hari tamu), batas global, jeda, cache jawaban terbatas, provider dari config, kill switch, tanpa penyimpanan basis data |
+| Pertemanan dan privasi | Permintaan pertemanan antar-explorer; pencarian mencocokkan nama/sekolah/kota hanya untuk akun yang mengaktifkan `is_searchable` (default mati), pencarian kode explorer persis tetap berfungsi |
 
 ### Pembeda Acterra
 
@@ -321,7 +329,7 @@ Aksi pelajar sering terkubur di grup chat sehingga sekolah atau penilai beasiswa
 - **Peta Keseimbangan Pilar + Misi Berikutnya**: `/passport` memvisualisasikan sebaran stempel di tiga pilar dan merekomendasikan misi terbit termudah yang belum dikerjakan dari pilar paling belum seimbang, dengan cadangan ke pilar berikutnya saat satu pilar selesai.
 - **Profil Kolaborasi Tim**: `/teams/{slug}` menggabungkan sebaran sekolah dan negara, komposisi pilar, dan sorotan apresiasi (total co-sign, anggota paling diapresiasi, pesan terbaru) di atas daftar kontribusi seluruh anggota.
 - **Tentang Acterra**: bagian `#tentang` di Beranda menjelaskan lima prinsip produk Acterra serta aturan poin dan stempel secara transparan dalam Bahasa Indonesia dan Inggris; `/about` mengarah ke sana.
-- **Aerion, Pemandu AI Acterra**: maskot SVG khusus dan modal chat aksesibel (`POST /ai/chat`) berbasis `laravel/ai` dan Google Gemini. Aerion menerapkan limiter bernama 20 permintaan/menit, kuota harian per aktor (30), batas harian global (500), jeda 10 detik, cache jawaban 60 menit dengan cakupan terbatas, dan kill switch. Pengguna masuk mendapat tool baca-saja untuk misi terbit dan snapshot aman miliknya sendiri; tamu tidak mendapat tool. Tidak ada tabel `ai_chats` dan tidak ada konten chat yang disimpan di basis data. Modal dibuka dan ditutup dengan animasi fade/scale/slide singkat serta backdrop lembut, dan dinonaktifkan saat `prefers-reduced-motion` aktif.
+- **Aerion, Pemandu AI Acterra**: maskot SVG khusus dan modal chat aksesibel (`POST /ai/chat`) berbasis `laravel/ai` dan Google Gemini secara default, dengan provider yang dibaca dari `AI_GUIDE_PROVIDER` terhadap `config/ai.php`. Aerion menerapkan limiter bernama 20 permintaan/menit, kuota harian per aktor (30 untuk pengguna masuk, 10 untuk tamu), batas harian global (500), jeda 10 detik, cache jawaban 60 menit dengan cakupan terbatas, dan kill switch. Pengguna masuk mendapat tool baca-saja untuk misi terbit dan snapshot aman miliknya sendiri; tamu tidak mendapat tool. Tidak ada tabel `ai_chats` dan tidak ada konten chat yang disimpan di basis data. Modal dibuka dan ditutup dengan animasi fade/scale/slide singkat serta backdrop lembut, dan dinonaktifkan saat `prefers-reduced-motion` aktif.
 
 ### Teknologi yang Digunakan
 
@@ -351,7 +359,7 @@ Gunakan pintasan demo di `/login` atau pemilih di header untuk masuk ke suatu pe
 |---|---|---|---|
 | **Raka Pratama** (SMAN 3 Bandung, ID) | `raka@acterra.demo` | `team_leader` | 400 poin, 3 stempel (2 standar + 1 Gold), paspor publik di `/p/ACT-2026-0101`, memimpin *Nusantara Bridges* |
 | **Aiko Tanaka** (Osaka Senior High, JP) | `aiko@acterra.demo` | `explorer` | UI Inggris, 450 poin, 3 stempel di Language dan Leadership, paspor publik di `/p/ACT-2026-0102`, memimpin *Pacific Young Builders* |
-| **Bu Sari Wijaya** (Koordinator, ID) | `mentor@acterra.demo` | `admin` | Akses ke `/admin` dengan kartu KPI, antrean tinjauan berisi 3 submission menunggu, pengelolaan misi, dan log aktivitas |
+| **Bu Sari Wijaya** (Koordinator, ID) | `mentor@acterra.demo` | `admin` | Akses ke `/admin` dengan kartu KPI, antrean tinjauan berisi 3 submission menunggu, pengelolaan misi, tab moderasi konten, dan log aktivitas |
 
 ### Menjalankan Proyek Secara Lokal
 
@@ -371,8 +379,11 @@ cp .env.example .env
 #   DEMO_MODE=true   # mengaktifkan pemilih akun demo
 # Opsional untuk pemandu AI Aerion (hanya di server; jangan pernah commit kuncinya):
 #   AI_CHAT_ENABLED=true
+#   AI_GUIDE_PROVIDER=gemini
 #   GEMINI_API_KEY=your-local-gemini-key
 #   GEMINI_MODEL=gemini-3.8-flash
+#   AI_USER_HARIAN=30
+#   AI_GUEST_HARIAN=10
 php artisan key:generate
 php artisan storage:link
 
@@ -397,10 +408,11 @@ Buka `http://127.0.0.1:8000` (atau URL yang dicetak `php artisan serve`). Untuk 
 | `DB_CONNECTION` dan `DB_*` | `sqlite` untuk lokal/tes atau `pgsql` dengan kredensial PostgreSQL |
 | `SESSION_SECURE_COOKIE` | Atur `true` jika dilayani lewat HTTPS di production |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Bootstrap administrator production sungguhan untuk `AdminUserSeeder` (kata sandi minimal 12 karakter) |
-| `GEMINI_API_KEY` | Kunci Google AI Studio / Gemini sisi server; jangan pernah di-commit atau diekspos ke browser. Kosong berarti balasan ramah "belum dikonfigurasi" |
+| `GEMINI_API_KEY` | Kunci API sisi server untuk provider default Google AI Studio / Gemini; jangan pernah di-commit atau diekspos ke browser. Kosong berarti balasan ramah "belum dikonfigurasi". Provider lain membaca kuncinya masing-masing dari `config/ai.php` |
 | `GEMINI_MODEL` | Nama model Gemini, default `gemini-3.8-flash` |
 | `AI_CHAT_ENABLED` | Kill switch darurat Aerion; atur `false` untuk menonaktifkan jawaban live sambil tetap menampilkan widget |
-| `AI_USER_HARIAN`, `AI_GLOBAL_HARIAN` | Kuota harian per aktor (30) dan batas harian global (500) |
+| `AI_GUIDE_PROVIDER` | Kunci provider yang dipakai Aerion, dicocokkan dengan provider di `config/ai.php`; default `gemini` |
+| `AI_USER_HARIAN`, `AI_GUEST_HARIAN`, `AI_GLOBAL_HARIAN` | Kuota harian: 30 per pengguna masuk, 10 per aktor tamu (hash sesi, IP, dan user agent), serta batas harian global (500) |
 | `AI_COOLDOWN_DETIK`, `AI_CACHE_MENIT` | Jeda dalam detik (10) dan masa hidup cache jawaban dalam menit (60) |
 
 ### Deployment
@@ -414,7 +426,7 @@ Daftar periksa production:
 3. Instal dan build: `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`.
 4. Siapkan storage dan basis data: `php artisan storage:link`, `php artisan migrate --force --seed`.
 5. Cache konfigurasi/rute/view (misalnya `php artisan config:cache`, `php artisan route:cache`, `php artisan view:cache`) dan layani `public/` di balik HTTPS dengan web server seperti Nginx atau Apache.
-6. Konfigurasi Aerion hanya di sisi server: atur `AI_CHAT_ENABLED=true` dan `GEMINI_API_KEY` di environment server, atau atur `AI_CHAT_ENABLED=false` untuk mematikan pemandu. Jangan commit `.env` atau kuncinya.
+6. Konfigurasi Aerion hanya di sisi server: atur `AI_CHAT_ENABLED=true`, `AI_GUIDE_PROVIDER` (default `gemini`), dan kunci provider yang sesuai (misalnya `GEMINI_API_KEY`) di environment server, atau atur `AI_CHAT_ENABLED=false` untuk mematikan pemandu. Opsional: sesuaikan `AI_USER_HARIAN`, `AI_GUEST_HARIAN`, dan `AI_GLOBAL_HARIAN`. Jangan commit `.env` atau kuncinya.
 7. Verifikasi situs live: halaman publik, login/demo, pengumpulan misi, paspor, tinjauan admin, dan satu pertanyaan ke Aerion.
 
 ### Perintah Verifikasi
@@ -426,7 +438,7 @@ php -d memory_limit=256M artisan test
 php vendor/bin/pint --test
 ```
 
-Test suite berjalan pada basis data tes terisolasi yang dikonfigurasi di `phpunit.xml` dan mencakup autentikasi/RBAC, header privasi, kontrol akses paspor publik, algoritma rekomendasi paspor, agregasi kolaborasi tim, alur misi, bukti submission, penggabungan penguasaan bahasa, onboarding/locale, pembaruan profil, dan Aerion (endpoint chat, kuota/jeda/rollback cache, pemetaan error, katalog khusus misi terbit, snapshot explorer aman, penolakan tool untuk tamu). Hasil lengkap terbaru: **179 tes, 179 lulus, 1.721 assertion** di 28 file feature (+2 file unit), sekitar 65 sampai 85 detik. Tes AI menggunakan `AerionAgent::fake(...)`; konektivitas Gemini live masih memerlukan smoke test di host dengan akses keluar karena uji lokal pada 28 Desember 2026 timeout saat koneksi ke provider.
+Test suite berjalan pada basis data tes terisolasi yang dikonfigurasi di `phpunit.xml` dan mencakup autentikasi/RBAC, header privasi, kontrol akses paspor publik, algoritma rekomendasi paspor, agregasi kolaborasi tim, alur misi, bukti submission dan aturan refleksi, hero beranda dari basis data, privasi pencarian teman, moderasi konten kartu komunitas dan apresiasi tim, penggabungan penguasaan bahasa, onboarding/locale, pembaruan profil, dan Aerion (endpoint chat, provider dari config, kuota pengguna masuk dan tamu, kuota/jeda/rollback cache, pemetaan error, katalog khusus misi terbit, snapshot explorer aman, penolakan tool untuk tamu). Hasil lengkap terbaru: **198 tes, 198 lulus, 2.000 assertion** di 30 file feature (+2 file unit), sekitar 2 sampai 4 menit di mesin pengembangan. Tes AI menggunakan `AerionAgent::fake(...)`; konektivitas provider live masih belum terverifikasi karena tidak ada kunci API provider di workspace ini dan uji lokal pada 28 Desember 2026 timeout saat koneksi ke provider.
 
 ### Struktur Proyek
 
@@ -446,7 +458,7 @@ Acterra/
 │   ├── ai.php                     # Konfigurasi provider Laravel AI (Gemini)
 │   └── ai_guide.php               # Kill switch Aerion, kuota, jeda, batas cache
 ├── database/
-│   ├── migrations/                # Skema termasuk avatar_path dan passport_is_public (tanpa tabel chat AI)
+│   ├── migrations/                # Skema termasuk avatar_path, passport_is_public, is_searchable, hidden_at (tanpa tabel chat AI)
 │   └── seeders/                   # MissionSeeder (12), PhraseCardSeeder (18), CommunitySeeder (6 tim, pengguna demo + komunitas), AdminUserSeeder
 ├── resources/js/
 │   ├── components/                # ai/ (AerionChatWidget, AerionMascot), auth/, brand/, home/, missions/, passport/, ui/
@@ -461,7 +473,7 @@ Acterra/
 │   ├── sw.js                      # Service worker caching halaman shell publik saja
 │   └── manifest.webmanifest
 └── tests/
-    ├── Feature/                   # 28 file feature test PHPUnit
+    ├── Feature/                   # 30 file feature test PHPUnit
     └── Unit/                      # 2 file unit test PHPUnit
 ```
 
@@ -469,13 +481,15 @@ Acterra/
 
 Acterra menggunakan AI dalam dua hal terpisah, yang diungkapkan di sini dan di proposal lomba:
 
-- **Di dalam produk (Aerion).** Saat pengunjung mengirim pesan, Aerion meneruskan pesan, jendela percakapan sebelumnya yang singkat, locale terpilih, dan konteks misi terbit opsional ke Google Gemini melalui `laravel/ai`. Pengguna yang masuk juga memiliki akses ke dua tool baca-saja yang diizinkan: pencarian katalog misi terbit dan snapshot explorer aman miliknya sendiri. Tamu tidak mendapat tool. Aerion tidak pernah menulis konten chat ke basis data, kuota/jeda/cache memakai cache Laravel, dan widget tidak menyimpan riwayat chat di penyimpanan browser. `GEMINI_API_KEY` hanya berada di environment lokal server.
-- **Dalam pengembangan.** Tool AI membantu sintesis riset, penyusunan dokumen, scaffolding boilerplate, saran pengujian, dan review kode. Tim meninjau arsitektur, copy produk, tes, dan submission akhir. Tes AI otomatis memalsukan gateway Gemini; smoke test Gemini live masih tertunda karena percobaan lokal pada 28 Desember 2026 timeout saat koneksi ke provider.
+- **Di dalam produk (Aerion).** Saat pengunjung mengirim pesan, Aerion meneruskan pesan, jendela percakapan sebelumnya yang singkat, locale terpilih, dan konteks misi terbit opsional ke provider yang dipilih di config server (`AI_GUIDE_PROVIDER`, default Google Gemini) melalui `laravel/ai`. Pengguna yang masuk juga memiliki akses ke dua tool baca-saja yang diizinkan: pencarian katalog misi terbit dan snapshot explorer aman miliknya sendiri. Tamu tidak mendapat tool. Aerion tidak pernah menulis konten chat ke basis data, kuota/jeda/cache memakai cache Laravel, dan widget tidak menyimpan riwayat chat di penyimpanan browser. `GEMINI_API_KEY` dan kunci provider lain hanya berada di environment lokal server.
+- **Dalam pengembangan.** Tool AI membantu sintesis riset, penyusunan dokumen, scaffolding boilerplate, saran pengujian, dan review kode. Tim meninjau arsitektur, copy produk, tes, dan submission akhir. Tes AI otomatis memalsukan gateway provider; smoke test provider live masih tertunda karena tidak ada kunci API provider di workspace ini dan percobaan lokal pada 28 Desember 2026 timeout saat koneksi ke provider.
 
 ### Catatan Privasi dan Keamanan
 
 - Berbagi paspor publik bersifat opt-in dan default-nya privat. Hanya field publik yang masuk allow-list yang dirender untuk halaman aktif; kode privat atau tidak dikenal mengembalikan 404.
+- Pencarian teman mencocokkan nama, sekolah, atau kota hanya untuk akun yang mengaktifkan `is_searchable` (default mati); pencarian kode explorer persis tetap berfungsi.
 - Bukti misi dampak disimpan di disk privat dan hanya dapat diakses pemilik serta mentor yang meninjau; respons privat memakai header `Cache-Control: no-store`.
+- Moderator dapat menyembunyikan, menampilkan kembali, atau menghapus kartu ungkapan komunitas dan apresiasi tim; konten tersembunyi difilter dari Language Hub, Beranda, halaman tim, hitungan, dan feed aktivitas, dan setiap aksi moderasi tercatat di log aktivitas.
 - Sesi autentikasi diinvalidasi saat peran atau kredensial berubah; rute admin dilindungi middleware peran dan operasi tulis dibatasi laju.
 - Batas laju Aerion: `throttle:ai-chat` 20 permintaan/menit per aktor ditambah kuota harian berbasis cache, batas global, jeda, dan kill switch yang dijelaskan di atas.
 - Header keamanan, proteksi CSRF untuk perubahan state, dan keamanan seed dicakup tes feature serta didokumentasikan di [docs/security-audit-2026-12-24.md](docs/security-audit-2026-12-24.md).
@@ -565,7 +579,7 @@ School/country distribution, pillar composition, appreciation highlight, and mem
 
 <img src="docs/screenshots/admin.png" alt="Acterra mentor dashboard / Dasbor mentor Acterra" width="100%">
 
-KPI tiles, submission review queue with private evidence preview, mission management, and activity log. / Kartu KPI, antrean tinjauan submission dengan pratinjau bukti privat, pengelolaan misi, dan log aktivitas.
+KPI tiles, submission review queue with private evidence preview, mission management, content moderation tab, and activity log. / Kartu KPI, antrean tinjauan submission dengan pratinjau bukti privat, pengelolaan misi, tab moderasi konten, dan log aktivitas.
 
 #### Login / Halaman Masuk (`/login`)
 
