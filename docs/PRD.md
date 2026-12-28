@@ -5,7 +5,7 @@
 > **Event:** Web Design and Development Competition · IDN International Festival 2026
 > **Theme:** *Young Innovators, Global Explorers* · Technology × Language × Leadership
 > **Final submission deadline:** 30 December 2026, 23:59 WIB
-> **Stack:** Laravel 13.17 + Inertia.js v3 + React 19 + TypeScript + Tailwind CSS v4 + Vite 8 + PostgreSQL (SQLite for local/testing)
+> **Stack:** Laravel 13.17 + Inertia.js v3 + React 19 + TypeScript + Tailwind CSS v4 + Vite 8 + PostgreSQL (SQLite for local/testing) + `laravel/ai` (Google Gemini) for the Aerion guide
 
 ---
 
@@ -15,10 +15,11 @@ The committee's brief presents *Explorer Passport* for Young Explorers Network (
 
 - **Own case framing.** Acterra treats YEN as one partner community inside a wider student-impact network, not as a fictional world to copy.
 - **Own visual and motion language.** The *Professional Expedition* design system uses passport booklets, boarding-pass mission tickets, split-flap counters, and taped impact cards rather than a generic dashboard template.
-- **Three originality differentiators on top of the required flow:**
+- **Four originality differentiators on top of the required flow:**
   1. **Public Verified Passport via QR**: an opt-in, read-only page at `/p/{explorerCode}` that a school, mentor, or partner can open from the QR code on the Summary Card.
   2. **Pillar Balance Map + Next Mission**: the Passport page shows the stamp spread across the three pillars and recommends the easiest unearned mission from the weakest pillar.
   3. **Team Collaboration Profile**: a unified team-page section combining school/country distribution, pillar composition, and an appreciation highlight, followed by the full member contribution table.
+  4. **Aerion — Acterra AI Guide**: a floating bilingual chat assistant available to guests, explorers, team leaders, and admins. It uses Google Gemini through `laravel/ai`, read-only tools, and cache-only quotas; chat content is never stored in the database.
 
 The rest of this document records the product contract as implemented in the repository.
 
@@ -33,6 +34,8 @@ Two ideas separate Acterra from a simple points app:
 1. **Impact over points.** Points mark progress, but the passport records what was actually done and whether someone verified it.
 2. **Progress that stays credible.** Short practice missions issue a standard stamp immediately; impact missions wait for mentor review and earn a Verified Gold Stamp. Every stamp keeps its mission, category, timestamp, and reviewer state.
 
+On top of those two ideas, **Aerion** (*Acterra AI Guide*) gives every visitor an on-demand guide to missions, platform rules, and their own progress in Indonesian or English. Aerion is read-only, keeps no chat history in the database, and is deliberately bounded by quotas, a cooldown, and a kill switch.
+
 ### 1.1 Why students and coordinators need it
 
 | Tension | What usually happens | How Acterra responds |
@@ -43,8 +46,8 @@ Two ideas separate Acterra from a simple points app:
 
 ### 1.2 Theme alignment
 
-- **Technology:** responsive mobile-first build, WCAG 2.1 AA contrast, strict TypeScript contract, transactional writes, offline draft backup, and a service worker for public shell assets.
-- **Language:** full ID/EN dictionary for navigation, forms, missions, phrase cards, and new sections; Language Hub lets guests try cards and merge mastery after signing in.
+- **Technology:** responsive mobile-first build, WCAG 2.1 AA contrast, strict TypeScript contract, transactional writes, offline draft backup, a service worker for public shell assets, and a guarded AI guide (`laravel/ai` + Gemini) with cache-only quotas and read-only tools.
+- **Language:** full ID/EN dictionary for navigation, forms, missions, phrase cards, and new sections; Language Hub lets guests try cards and merge mastery after signing in; Aerion answers in the visitor's chosen language.
 - **Leadership:** students form or join cross-school teams, send peer appreciation co-signs, and read a collaboration profile that makes each school's and member's contribution visible.
 
 ---
@@ -56,7 +59,9 @@ Two ideas separate Acterra from a simple points app:
 | `explorer` | Secondary-school learner, often on a phone and sometimes on a weak connection. | A clear next step, safe draft saving, and a passport worth sharing. |
 | `team_leader` | An explorer who created or leads a team. | A fair view of members' contributions, school spread, and team growth. |
 | `admin` | Teacher, mentor, or YEN coordinator. | Fast review of evidence, mission management in both languages, and a record of decisions. |
-| Guest | Judge, prospective student, school partner, or public passport visitor. | Browse public pages, try public passport links, and use demo accounts in demo mode. |
+| Guest | Judge, prospective student, school partner, or public passport visitor. | Browse public pages, try public passport links, ask Aerion general questions, and use demo accounts in demo mode. |
+
+All four roles — guest, `explorer`, `team_leader`, and `admin` — can open the Aerion widget on every page. Guests receive general guidance only and no personal-data tools; signed-in users can ask Aerion about their own non-sensitive progress and published missions.
 
 ### Personas seeded for demonstration
 
@@ -106,6 +111,7 @@ flowchart LR
 | Profile | `GET/PATCH /profile`, `POST/DELETE /profile/avatar` | Auth | School/city/country, locale, interests, avatar upload/removal (JPG/PNG/WebP up to 2 MB), optional password change requiring current password, and the public passport privacy switch with URL preview. |
 | Mentor dashboard | `GET /admin` | `admin` | KPI tiles, pending review queue, approve/request revision actions, bilingual mission CRUD, publish/archive toggle, activity log. |
 | Submission attachment | `GET /submissions/{submission}/attachment` | Authorized | Serves stored evidence files with access checks. |
+| Aerion AI guide | Floating widget on all app pages → `POST /ai/chat` | Public (session + CSRF, named limiter `ai-chat` 20/min) | Bilingual chat dialog with quick suggestions, 2,000-character input, typing state, plain-text replies, one transient retry, and friendly localized errors. Chat content is not persisted in the database. |
 
 ---
 
@@ -151,6 +157,18 @@ flowchart LR
 - **UI on `Teams/Show`:** one collaboration section with school/country distribution, pillar composition bars, and a navy appreciation highlight (total co-signs, top appreciated member, latest appreciation message or empty-state invitation). The individual member contribution section sits full-width below; mobile uses stacked rows and desktop uses a table. The existing peer appreciation form, validation, and history remain unchanged.
 - **Tests:** `tests/Feature/TeamCollaborationProfileTest.php` asserts distributions, zero-appreciation state, top-member aggregation after two co-signs, and Teams index payloads.
 
+#### D-04 Aerion — Acterra AI Guide (no DB persistence)
+
+- **Availability:** a floating launcher and accessible modal (`role="dialog"`, `aria-modal`, focus trap, Escape close, `aria-expanded` on the launcher) mounted in `AppLayout`, so guests, explorers, team leaders, and admins can chat from any page. On a published mission detail page, the widget sends that mission's slug as optional context; other pages send no mission context.
+- **Backend route:** `POST /ai/chat` (`ai.chat`) behind `web` middleware (session + CSRF) with the named limiter `ai-chat` (20 requests/minute). Actor key is `user:{id}` for signed-in users and `guest:sha256(sessionId|ip)` for guests.
+- **Model and provider:** `laravel/ai` v1.7.0 (constraint `^1.0.1`) calls Google Gemini (`GEMINI_MODEL`, default `gemini-3.8-flash`) through `AerionAgent`. `GEMINI_API_KEY` is read only from server-side config; the client and repository never receive it.
+- **No database storage:** there is no `ai_chats` table, model, or migration, and chat messages/replies are not written to any database table. Quotas, cooldown, locks, and the optional 60-minute answer cache live only in the Laravel cache store.
+- **Guardrails:** kill switch `AI_CHAT_ENABLED`; per-actor daily quota 30; global daily cap 500; 10-second cooldown per actor; answer cache keyed by actor + locale + mission + normalized message + history + model so personal answers never leak between visitors; failed provider calls roll back the quota, global counter, and cooldown. Validation rejects messages over 2,000 characters, history over 20 items, non-`user`/`model` roles, invalid locales, and draft/unknown mission slugs.
+- **Read-only tools and privacy:** signed-in users get `MissionCatalogTool` (published missions only, filterable by pillar/difficulty/verification mode) and `ExplorerSnapshotTool` (the user's own safe fields and aggregates: name, school, city, country, tier, points, stamp counts, team name). Email, explorer code, invite codes, passwords, other users' data, and team-leader roles are never returned. Guests receive no tools and are instructed to decline personal-data questions. The agent cannot write to the database.
+- **Responses and errors:** plain text with Markdown decoration stripped; `Cache-Control: no-store, private` on every response. Machine codes with bilingual messages cover disabled/not configured (503), quota/cooldown/provider rate limit (429 + `Retry-After`), invalid key/model/unavailable provider (502), busy (503), timeout (504), and empty response (502).
+- **Widget behavior:** plain-text bubbles, quick suggestion chips, Enter to send / Shift+Enter for newline with IME composition guard, auto-resizing textarea, character counter after 1,500 characters, one retry on transient network/5xx errors, and no `localStorage`/`sessionStorage` use for chat content. Opening and closing animate with a short fade, scale, and slide plus a soft backdrop; the animation is skipped when `prefers-reduced-motion: reduce` is active. `missionSlug` is only sent for `/missions/{slug}` pages whose mission status is `published`.
+- **Tests:** `tests/Feature/AiGuideChatTest.php` (18 tests) and `AiGuideToolsTest.php` (6 tests) — 24 tests, 234 assertions — cover guest/all-role access, validation, published mission context, history roles, kill switch, missing key, cooldown, per-actor and guest session quotas, global cap, cache scoping, quota rollback on provider failure, error mapping, Markdown cleanup, locale handling, named limiter, published-only catalog, safe explorer snapshot, and guest tool denial. Tests use `AerionAgent::fake(...)`; a live Gemini smoke test on 28 December 2026 timed out at the provider connection (`AI_TIMEOUT`), so live provider connectivity still needs verification on a networked host (see §9).
+
 ---
 
 ## 6. Design System and Motion
@@ -192,10 +210,11 @@ Typefaces: `Manrope` for display headings and numerals, `Instrument Sans` for bo
 | Backend | PHP 8.3+, Laravel 13.17, Actions for transactional domain logic, thin Inertia controllers |
 | Bridge | Inertia.js v3 (`inertia-laravel ^3.8`, `@inertiajs/react ^3.12`) |
 | Frontend | React 19, TypeScript (strict), Tailwind CSS v4, Radix UI primitives, Lucide icons, GSAP (`@gsap/react`), `react-qr-code` |
-| Database | PostgreSQL in production; SQLite in local development and PHPUnit |
+| AI guide | `laravel/ai` v1.7.0 (constraint `^1.0.1`) with Google Gemini (`GEMINI_MODEL`, default `gemini-3.8-flash`); read-only agent tools; cache-only quotas and answer cache |
+| Database | PostgreSQL in production; SQLite in local development and PHPUnit; no AI chat tables |
 | Build | Vite 8 with Laravel plugin and Bunny font fallback setup |
-| Auth and security | Session auth, CSRF, throttled auth/demo/profile routes, role middleware, security headers, `NoStoreAuthenticatedResponses` for logged-in responses |
-| Tests | PHPUnit 12 feature tests with `RefreshDatabase` and `DatabaseSeeder`; Laravel Pint for PHP style |
+| Auth and security | Session auth, CSRF, throttled auth/demo/profile routes, named limiter `ai-chat`, role middleware, security headers, `NoStoreAuthenticatedResponses` for logged-in responses |
+| Tests | PHPUnit 12 feature tests with `RefreshDatabase` and `DatabaseSeeder`; Laravel Pint for PHP style; 179 tests / 1,721 assertions in 28 feature files (+2 unit files) |
 
 ### 7.2 Repository layout
 
@@ -203,13 +222,20 @@ Typefaces: `Manrope` for display headings and numerals, `Instrument Sans` for bo
 acterra-apps/
 ├── app/
 │   ├── Actions/                    # CompleteOrSubmitMissionAction, ReviewSubmissionAction, JoinOrCreateTeamAction, InvalidateUserSessionsAction
+│   ├── Ai/
+│   │   ├── Agents/AerionAgent.php  # Bilingual instructions, Gemini provider/model, read-only tool registration
+│   │   └── Tools/                  # MissionCatalogTool (published only), ExplorerSnapshotTool (own safe data)
 │   ├── Http/
-│   │   ├── Controllers/            # Home, Auth, Mission, Participation, Submission, Passport, PublicPassport, Team, TeamAppreciation, LanguageHub, Onboarding, Profile, Locale, DemoAuth, Admin/*
+│   │   ├── Controllers/            # Home, Auth, Mission, Participation, Submission, Passport, PublicPassport, Team, TeamAppreciation, LanguageHub, Onboarding, Profile, Locale, DemoAuth, AiGuide, Admin/*
 │   │   ├── Middleware/             # HandleInertiaRequests, EnsureUserHasRole, NoStoreAuthenticatedResponses, SecurityHeaders
 │   │   └── Requests/               # StoreSubmissionRequest (evidence + file rules)
+│   ├── Services/                   # AiGuideService (cache, error mapping), AiGuideException
 │   └── Models/                     # User, Team, TeamAppreciation, Mission, MissionStep, Participation, Submission, PassportStamp, PhraseCard, UserPhraseProgress, ActivityLog
+├── config/
+│   ├── ai.php                      # Laravel AI provider config (Gemini key from server env)
+│   └── ai_guide.php                # Aerion kill switch, quotas, cooldown, cache, limits
 ├── database/
-│   ├── migrations/                 # Schema, avatar_path, passport_is_public
+│   ├── migrations/                 # Schema, avatar_path, passport_is_public (no AI chat tables)
 │   └── seeders/                    # MissionSeeder (12), PhraseCardSeeder (18), CommunitySeeder (demo + community), AdminUserSeeder
 ├── docs/
 │   ├── PRD.md                      # This document
@@ -219,14 +245,14 @@ acterra-apps/
 │   ├── sw.js                       # Service worker; caches public shell pages only
 │   └── manifest.webmanifest
 ├── resources/js/
-│   ├── components/                 # auth/, brand/, home/, missions/, passport/, ui/
+│   ├── components/                 # ai/ (AerionChatWidget, AerionMascot), auth/, brand/, home/, missions/, passport/, ui/
 │   ├── hooks/                      # useOnlineStatus, useOfflineDraft, useSpeech, useTheme, usePageReveal
-│   ├── i18n/                       # id.ts, en.ts, useT.ts
-│   ├── layouts/AppLayout.tsx       # Header, mobile dock, theme toggle, offline flag, flight overlay, demo entry
+│   ├── i18n/                       # id.ts, en.ts, useT.ts (includes Aerion copy)
+│   ├── layouts/AppLayout.tsx       # Header, mobile dock, theme toggle, offline flag, flight overlay, demo entry, Aerion widget mount
 │   ├── lib/                        # gsap.ts, authFlightTransition.ts, missionTransition.ts, utils.ts
 │   ├── pages/                      # Home, Auth/*, Onboarding, Missions/*, Passport/*, Profile, Teams/*, LanguageHub, Admin/Dashboard, Error
 │   └── types/models.ts             # Single source of truth for shared TypeScript contracts
-└── tests/Feature/                  # Feature coverage for auth, RBAC, flow, privacy headers, passports, teams, recommendations, security
+└── tests/Feature/                  # Feature coverage for auth, RBAC, flow, privacy headers, passports, teams, recommendations, security, AI guide
 ```
 
 ### 7.3 Shared Inertia props
@@ -244,6 +270,7 @@ acterra-apps/
 - `phrase_cards` and `user_phrase_progress`: bilingual phrases, pronunciation hint, context, culture tip, mastery unique per user/card.
 - `team_appreciations`: unique `(team_id, sender_id, recipient_id)`, message up to 240 characters.
 - `activity_logs`: actor, action string, subject type/id, metadata JSON.
+- **No AI chat table:** Aerion conversations, prompts, replies, quotas, cooldown timestamps, and cached answers are never stored in the relational schema; only cache entries exist (keys/counters plus an optional 60-minute answer cache scoped per actor).
 
 All state-changing mission/review/team operations run inside `DB::transaction()`.
 
@@ -251,7 +278,8 @@ All state-changing mission/review/team operations run inside `DB::transaction()`
 
 - Authenticated responses pass through `NoStoreAuthenticatedResponses`, receiving `Cache-Control: private, no-store, max-age=0, must-revalidate`, `Pragma: no-cache`, and `X-Acterra-Private: 1`.
 - Guest responses such as `/p/{explorerCode}` are not marked private; the service worker only caches the public shell paths (`/`, `/missions`, `/language-hub`, `/teams`, `/about`) and static assets, never Inertia XHR responses.
-- Public passport serialization is allow-list based; no private fields are passed to the page.
+- `POST /ai/chat` responses (success and error) always send `Cache-Control: no-store, private`; the widget sends `cache: 'no-store'` and keeps no chat content in browser storage. The server-side 60-minute answer cache is scoped per actor and keyed by actor, locale, mission context, history, message, and model.
+- Public passport serialization is allow-list based; no private fields are passed to the page. Aerion's guest mode has no tools; signed-in tools are read-only and allow-list based.
 
 ### 7.6 Seed catalog
 
@@ -274,21 +302,26 @@ All state-changing mission/review/team operations run inside `DB::transaction()`
 | `php -d memory_limit=256M artisan test` | Feature suite with SQLite test database |
 | `php vendor/bin/pint --test` | PHP formatting check |
 
-Feature coverage includes public passport privacy, passport recommendation logic, team collaboration payloads, auth and password reset, demo mode guards, participation guards, submission evidence rules, team membership and appreciation, language mastery merge, onboarding and locale, profile updates, error pages, security headers, private response headers, seed security, and the main end-to-end flow.
+Feature coverage includes public passport privacy, passport recommendation logic, team collaboration payloads, auth and password reset, demo mode guards, participation guards, submission evidence rules, team membership and appreciation, language mastery merge, onboarding and locale, profile updates, error pages, security headers, private response headers, seed security, the main end-to-end flow, and Aerion (24 tests: chat endpoint, quotas/cooldown/cache rollback, error mapping, published-only catalog, safe explorer snapshot, guest tool denial).
 
-Manual/browser checks (when local MySQL or SQLite is available): desktop and 390 px/320 px layouts, 200% zoom reflow, keyboard modal handling, QR link opening from the Summary Card, and print preview of the impact card.
+Latest full verification (28 December 2026): **179 tests, 179 passed, 1,721 assertions** in 28 feature test files (+2 unit files), about 82 seconds. `npx tsc --noEmit` and `php vendor/bin/pint --test` pass; `npm run build` succeeds.
+
+Manual/browser checks (when local MySQL or SQLite is available): desktop and 390 px/320 px layouts, 200% zoom reflow, keyboard modal handling, QR link opening from the Summary Card, and print preview of the impact card. The Aerion widget was checked in headless Chromium at 320, 390, 768, and 1440 px (dialog open and closed, focus moved to the textarea, no horizontal overflow, no page errors); proposal screenshots live in `docs/proposal/screenshots/aerion-*.png`. The conversation screenshot was captured with a stubbed `/ai/chat` response for visual verification and must not be read as a live Gemini reply.
 
 ---
 
 ## 9. Delivery Notes and Remaining Work
 
 - **Repository hygiene:** keep `.env`, credentials, and local database files out of version control; publish a clean public repository with this README and PRD.
-- **Deployment:** run migrations with `php artisan migrate --force`, build assets, enable HTTPS, keep `DEMO_MODE=false` unless a judge demo requires seeded accounts, and configure a real `ADMIN_*` account for production.
+- **Deployment:** run migrations with `php artisan migrate --force`, build assets, enable HTTPS, keep `DEMO_MODE=false` unless a judge demo requires seeded accounts, and configure a real `ADMIN_*` account for production. For Aerion, set `AI_CHAT_ENABLED=true` and a server-only `GEMINI_API_KEY` (never commit it; `.env.example` keeps it empty); optionally tune `GEMINI_MODEL`, `AI_USER_HARIAN`, `AI_GLOBAL_HARIAN`, `AI_COOLDOWN_DETIK`, and `AI_CACHE_MENIT`. Set `AI_CHAT_ENABLED=false` to switch the assistant off at any time.
+- **Aerion live-provider verification:** the automated suite fakes the Laravel AI gateway (`AerionAgent::fake(...)`), so it verifies application behavior but not Google Gemini connectivity. A live smoke test on 28 December 2026 failed with `AI_TIMEOUT` (504, `Could not connect to AI provider [gemini]`), so the API key/network path to Gemini still needs verification on a host with outbound access before claiming live answers work.
 - **Submission package:** proposal (max 30 pages) covering the six required process stages, AI usage disclosure, signed originality letter, test evidence, and a public pitch video under 5 minutes.
-- **Post-competition roadmap:** richer public passport verification metadata for scholarship reviewers, optional third interface language, curator accounts for partner schools, and email/WhatsApp review notifications. Chat, AI generation, real-time collaboration, and payment features are intentionally out of scope for this release to protect reliability before the deadline.
+- **Post-competition roadmap:** richer public passport verification metadata for scholarship reviewers, optional third interface language, curator accounts for partner schools, and email/WhatsApp review notifications. Real-time collaboration and payment features remain intentionally out of scope for this release; Aerion stays deliberately bounded as a read-only, cache-only assistant with no database chat history.
 
 ---
 
 ## 10. AI Assistance Disclosure
 
-AI coding and writing tools assisted with research synthesis, document restructuring, boilerplate scaffolding, test suggestions, and code review. The team reviewed the product decisions, copy, architecture, test results, and final deliverables, and remains responsible for the submitted work.
+**In-product AI.** Acterra includes an optional assistant named **Aerion** (`POST /ai/chat`) that sends the visitor's message, a short window of prior turns, locale, and optional published-mission context to Google Gemini through `laravel/ai`. Chat content is not persisted in Acterra's database; quotas and a short-lived answer cache use the cache store, and signed-in users' read-only tools return only published missions and their own non-sensitive snapshot fields. The feature can be disabled with `AI_CHAT_ENABLED=false`; the API key stays server-side and is never committed. The widget labels Aerion as an AI guide and tells visitors that chats are not stored on the server, disappear when the page reloads, and should not contain personal data.
+
+**During development.** AI coding and writing tools assisted with research synthesis, document restructuring, boilerplate scaffolding, test suggestions, and code review. The team reviewed the product decisions, copy, architecture, test results, and final deliverables, and remains responsible for the submitted work. Automated tests fake the Gemini gateway; live Gemini verification is tracked as pending work in §9.

@@ -29,3 +29,11 @@ Thumbs.db
 /dist
 /books
 /.opencode
+
+# Local proposal workspace and submission artifacts
+/docs/proposal/
+/PROPOSAL_*.docx
+/PROPOSAL_*.pdf
+/~$*.docx
+__pycache__/
+*.pyc

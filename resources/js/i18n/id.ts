@@ -637,6 +637,30 @@ export const id = {
         confirmDeleteTitle: 'Hapus Misi Ini?',
         confirmDeleteDesc: 'Misi tanpa riwayat penjelajah akan dihapus permanen.',
     },
+    ai: {
+        launcher: 'Tanya Aerion',
+        launcherAria: 'Buka atau tutup asisten AI Aerion',
+        dialogLabel: 'Asisten AI Aerion',
+        title: 'Aerion',
+        subtitle: 'Pemandu AI Acterra',
+        greeting:
+            'Halo! Aku Aerion, setengah pesawat setengah awan. Mau cari misi, tahu cara dapat stempel, atau belajar bahasa? Tanya saja!',
+        privacyNote: 'Percakapan tidak disimpan di server dan hilang saat halaman dimuat ulang. Jangan kirim data pribadi.',
+        suggestionsLabel: 'Pertanyaan cepat',
+        suggestion1: 'Misi apa yang cocok untuk pemula?',
+        suggestion2: 'Bagaimana cara dapat Verified Gold Stamp?',
+        suggestion3: 'Apa itu Language Hub?',
+        suggestion4: 'Bagaimana poin tim dihitung?',
+        inputLabel: 'Tulis pertanyaan untuk Aerion',
+        inputPlaceholder: 'Tanya tentang misi, stempel, atau bahasa...',
+        send: 'Kirim',
+        close: 'Tutup',
+        typing: 'Aerion sedang berpikir...',
+        errorGeneric: 'Aerion belum bisa menjawab. Coba lagi sebentar ya.',
+        errorNetwork: 'Koneksi terputus. Periksa internet lalu coba lagi.',
+        errorSession: 'Sesi halaman kedaluwarsa. Muat ulang halaman lalu coba lagi.',
+        retry: 'Coba lagi',
+    },
 };
 
 export type TranslationSchema = typeof id;
