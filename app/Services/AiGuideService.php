@@ -40,6 +40,10 @@ class AiGuideService
             'id' => 'Kuota Aerion harianmu sudah habis ({limit}/hari). Coba lagi besok ya.',
             'en' => 'Your daily Aerion quota is used up ({limit}/day). Try again tomorrow.',
         ],
+        'AI_GUEST_LIMIT' => [
+            'id' => 'Kuota Aerion untuk tamu sudah habis ({limit}/hari). Masuk untuk kuota penuh ya.',
+            'en' => 'Guest Aerion quota is used up ({limit}/day). Sign in for the full quota.',
+        ],
         'AI_GLOBAL_LIMIT' => [
             'id' => 'Aerion sedang ramai hari ini. Coba lagi besok ya.',
             'en' => 'Aerion is very busy today. Please try again tomorrow.',
@@ -98,9 +102,14 @@ class AiGuideService
         return $template;
     }
 
+    public function provider(): string
+    {
+        return (string) config('ai_guide.provider', 'gemini');
+    }
+
     public function configured(): bool
     {
-        return filled(config('ai.providers.gemini.key'))
+        return filled(config('ai.providers.'.$this->provider().'.key'))
             && filled(config('ai_guide.model'));
     }
 
@@ -122,6 +131,7 @@ class AiGuideService
         string $actorKey,
     ): string {
         $language = $locale === 'en' ? 'en' : 'id';
+        $provider = $this->provider();
         $model = (string) config('ai_guide.model', 'gemini-3.8-flash');
 
         if (! $this->configured()) {
@@ -150,6 +160,7 @@ class AiGuideService
                     ],
                     $historySlice,
                 ),
+                'provider' => $provider,
                 'model' => $model,
             ]));
             $cacheKey = 'ai-guide:answer:'.$fingerprint;
@@ -179,7 +190,7 @@ class AiGuideService
 
             $response = $agent->prompt(
                 mb_substr(trim($message), 0, (int) config('ai_guide.max_message_chars', 2000)),
-                provider: 'gemini',
+                provider: $provider,
                 model: $model,
                 timeout: (int) config('ai_guide.timeout_seconds', 30),
             );
@@ -202,6 +213,7 @@ class AiGuideService
 
             Log::warning('ai_guide.failed', [
                 'code' => $code,
+                'provider' => $provider,
                 'model' => $model,
                 'error' => mb_substr($e->getMessage(), 0, 300),
             ]);

@@ -20,6 +20,9 @@ return [
 
     'daily_per_actor' => max(1, (int) env('AI_USER_HARIAN', 30)),
 
+    // Guests (not signed in) get a tighter daily budget than signed-in explorers.
+    'guest_daily_per_actor' => max(1, (int) env('AI_GUEST_HARIAN', 10)),
+
     'daily_global' => max(1, (int) env('AI_GLOBAL_HARIAN', 500)),
 
     'cooldown_seconds' => max(0, (int) env('AI_COOLDOWN_DETIK', 10)),

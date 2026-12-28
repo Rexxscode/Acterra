@@ -36,6 +36,7 @@ class LanguageHubController extends Controller
             : [];
 
         $cards = PhraseCard::query()
+            ->whereNull('hidden_at')
             ->with('user:id,name,school_name,country_code,avatar_path')
             ->withCount('likes')
             ->orderByRaw("CASE WHEN source = 'curated' THEN 0 ELSE 1 END")

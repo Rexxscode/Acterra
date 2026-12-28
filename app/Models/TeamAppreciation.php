@@ -11,9 +11,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'sender_id',
     'recipient_id',
     'message',
+    'hidden_at',
 ])]
 class TeamAppreciation extends Model
 {
+    protected function casts(): array
+    {
+        return [
+            'hidden_at' => 'datetime',
+        ];
+    }
+
+    public function isHidden(): bool
+    {
+        return $this->hidden_at !== null;
+    }
+
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);

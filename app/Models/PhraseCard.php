@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'user_id',
+    'hidden_at',
     'source',
     'category',
     'phrase_id',
@@ -24,6 +25,18 @@ class PhraseCard extends Model
     public const SOURCE_CURATED = 'curated';
 
     public const SOURCE_COMMUNITY = 'community';
+
+    protected function casts(): array
+    {
+        return [
+            'hidden_at' => 'datetime',
+        ];
+    }
+
+    public function isHidden(): bool
+    {
+        return $this->hidden_at !== null;
+    }
 
     public function user(): BelongsTo
     {

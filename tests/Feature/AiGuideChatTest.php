@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Ai\Agents\AerionAgent;
 use App\Models\Mission;
 use App\Models\User;
+use App\Services\AiGuideService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -33,6 +34,7 @@ class AiGuideChatTest extends TestCase
         config()->set('ai_guide.cooldown_seconds', 0);
         config()->set('ai_guide.cache_minutes', 0);
         config()->set('ai_guide.daily_per_actor', 30);
+        config()->set('ai_guide.guest_daily_per_actor', 30);
         config()->set('ai_guide.daily_global', 500);
         config()->set('ai.providers.gemini.key', 'test-gemini-key');
     }
@@ -279,10 +281,10 @@ class AiGuideChatTest extends TestCase
 
     public function test_guest_daily_quota_is_tracked_per_session_actor(): void
     {
-        config()->set('ai_guide.daily_per_actor', 1);
+        config()->set('ai_guide.guest_daily_per_actor', 1);
         AerionAgent::fake(['Halo tamu.']);
 
-        $first = $this->postJson(route('ai.chat'), ['message' => 'Halo'])
+        $first = $this->postJson(route('ai.chat'), ['message' => 'Halo', 'locale' => 'id'])
             ->assertOk()
             ->assertJson(['reply' => 'Halo tamu.']);
 
@@ -293,11 +295,70 @@ class AiGuideChatTest extends TestCase
         $this->withCredentials();
         $this->withUnencryptedCookie(config('session.cookie'), (string) $sessionCookie->getValue());
 
-        $this->postJson(route('ai.chat'), ['message' => 'Halo lagi'])
+        $this->postJson(route('ai.chat'), ['message' => 'Halo lagi', 'locale' => 'id'])
             ->assertStatus(429)
-            ->assertJson(['code' => 'AI_DAILY_LIMIT']);
+            ->assertJson([
+                'code' => 'AI_GUEST_LIMIT',
+                'message' => 'Kuota Aerion untuk tamu sudah habis (1/hari). Masuk untuk kuota penuh ya.',
+            ]);
 
         AerionAgent::assertPromptedTimes(1);
+    }
+
+    public function test_guest_quota_is_separate_and_returns_guest_limit_message_in_english(): void
+    {
+        config()->set('ai_guide.guest_daily_per_actor', 2);
+        config()->set('ai_guide.daily_per_actor', 5);
+        AerionAgent::fake(['Guest one.', 'Guest two.', 'User one.']);
+
+        $first = $this->postJson(route('ai.chat'), ['message' => 'Hello', 'locale' => 'en'])
+            ->assertOk()
+            ->assertJson(['reply' => 'Guest one.', 'remaining' => 1]);
+
+        $sessionCookie = collect($first->headers->getCookies())
+            ->first(fn ($cookie): bool => $cookie->getName() === config('session.cookie'));
+        $this->assertNotNull($sessionCookie);
+
+        $this->withCredentials();
+        $this->withUnencryptedCookie(config('session.cookie'), (string) $sessionCookie->getValue());
+
+        $this->postJson(route('ai.chat'), ['message' => 'Hello again', 'locale' => 'en'])
+            ->assertOk()
+            ->assertJson(['reply' => 'Guest two.', 'remaining' => 0]);
+
+        $this->postJson(route('ai.chat'), ['message' => 'Third try', 'locale' => 'en'])
+            ->assertStatus(429)
+            ->assertJson([
+                'code' => 'AI_GUEST_LIMIT',
+                'message' => 'Guest Aerion quota is used up (2/day). Sign in for the full quota.',
+            ]);
+
+        $user = User::factory()->create(['role' => 'explorer']);
+        $this->actingAs($user)
+            ->postJson(route('ai.chat'), ['message' => 'Signed in question', 'locale' => 'en'])
+            ->assertOk()
+            ->assertJson(['reply' => 'User one.', 'remaining' => 4]);
+
+        AerionAgent::assertPromptedTimes(3);
+    }
+
+    public function test_provider_and_key_are_resolved_from_config(): void
+    {
+        config()->set('ai_guide.provider', 'openai');
+        config()->set('ai.providers.gemini.key', null);
+        config()->set('ai.providers.openai.key', 'test-openai-key');
+        AerionAgent::fake(['Jawaban dari provider config.']);
+
+        $this->postJson(route('ai.chat'), ['message' => 'Halo'])
+            ->assertOk()
+            ->assertJson(['reply' => 'Jawaban dari provider config.']);
+
+        $service = app(AiGuideService::class);
+        $this->assertSame('openai', $service->provider());
+        $this->assertTrue($service->configured());
+
+        config()->set('ai.providers.openai.key', null);
+        $this->assertFalse($service->configured());
     }
 
     public function test_global_daily_budget_caps_all_actors_together(): void

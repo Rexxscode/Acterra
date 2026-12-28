@@ -66,6 +66,35 @@ interface AdminMissionRow {
     participations_count: number;
 }
 
+interface AdminCommunityCard {
+    id: number;
+    category: string;
+    phrase_id: string;
+    phrase_en: string;
+    author_name: string | null;
+    author_school: string | null;
+    likes_count: number;
+    created_at: string | null;
+    hidden_at: string | null;
+}
+
+interface AdminAppreciation {
+    id: number;
+    message: string;
+    team_name: string | null;
+    team_slug: string | null;
+    sender_name: string | null;
+    recipient_name: string | null;
+    created_at: string | null;
+    hidden_at: string | null;
+}
+
+interface ModerationDeleteTarget {
+    kind: 'card' | 'appreciation';
+    id: number;
+    label: string;
+}
+
 interface MissionFormData {
     category: MissionCategory;
     difficulty: MissionDifficulty;
@@ -130,6 +159,8 @@ interface AdminDashboardProps {
         stamps_count: number;
     }>;
     allMissions: AdminMissionRow[];
+    communityCards: AdminCommunityCard[];
+    appreciations: AdminAppreciation[];
     logs: Array<{
         id: number;
         action: string;
@@ -144,6 +175,8 @@ export default function AdminDashboard({
     pendingSubmissions,
     popularMissions,
     allMissions,
+    communityCards,
+    appreciations,
     logs,
 }: AdminDashboardProps) {
     const { t, locale, pick } = useT();
@@ -200,14 +233,39 @@ export default function AdminDashboard({
                 `Memberi apresiasi kepada ${meta.recipient ?? ''} di tim${team}`,
                 `Appreciated ${meta.recipient ?? ''} on team${team}`,
             ],
+            'content.phrase_card_hidden': [
+                `Menyembunyikan kartu ungkapan komunitas${meta.phrase ? `: "${meta.phrase}"` : ''}`,
+                `Hid community phrase card${meta.phrase ? `: "${meta.phrase}"` : ''}`,
+            ],
+            'content.phrase_card_restored': [
+                `Menampilkan kembali kartu ungkapan komunitas${meta.phrase ? `: "${meta.phrase}"` : ''}`,
+                `Restored community phrase card${meta.phrase ? `: "${meta.phrase}"` : ''}`,
+            ],
+            'content.phrase_card_deleted': [
+                `Menghapus kartu ungkapan komunitas${meta.phrase ? `: "${meta.phrase}"` : ''}`,
+                `Deleted community phrase card${meta.phrase ? `: "${meta.phrase}"` : ''}`,
+            ],
+            'content.appreciation_hidden': [
+                `Menyembunyikan apresiasi tim${team}`,
+                `Hid team appreciation${team}`,
+            ],
+            'content.appreciation_restored': [
+                `Menampilkan kembali apresiasi tim${team}`,
+                `Restored team appreciation${team}`,
+            ],
+            'content.appreciation_deleted': [
+                `Menghapus apresiasi tim${team}`,
+                `Deleted team appreciation${team}`,
+            ],
         };
         const pair = map[action];
         return pair ? pick(pair[0], pair[1]) : action;
     };
 
-    const [tab, setTab] = useState<'reviews' | 'overview' | 'missions'>(
+    const [tab, setTab] = useState<'reviews' | 'overview' | 'missions' | 'moderation'>(
         pendingSubmissions.length > 0 ? 'reviews' : 'overview',
     );
+    const [confirmDeleteContent, setConfirmDeleteContent] = useState<ModerationDeleteTarget | null>(null);
     const [feedbackById, setFeedbackById] = useState<Record<number, string>>({});
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [editingMission, setEditingMission] = useState<AdminMissionRow | null>(null);
@@ -344,6 +402,48 @@ export default function AdminDashboard({
             onFinish: () => {
                 setBusyKey(null);
                 setConfirmDeleteMission(null);
+            },
+        });
+    };
+
+    const executeToggleCardVisibility = (card: AdminCommunityCard) => {
+        setBusyKey(`card-vis-${card.id}`);
+        router.patch(
+            `/admin/content/phrase-cards/${card.id}/visibility`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setBusyKey(null),
+            },
+        );
+    };
+
+    const executeToggleAppreciationVisibility = (appreciation: AdminAppreciation) => {
+        setBusyKey(`appreciation-vis-${appreciation.id}`);
+        router.patch(
+            `/admin/content/appreciations/${appreciation.id}/visibility`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setBusyKey(null),
+            },
+        );
+    };
+
+    const executeDeleteContent = () => {
+        if (!confirmDeleteContent) return;
+        const { kind, id } = confirmDeleteContent;
+        setBusyKey(`content-delete-${kind}-${id}`);
+        const url =
+            kind === 'card'
+                ? `/admin/content/phrase-cards/${id}`
+                : `/admin/content/appreciations/${id}`;
+
+        router.delete(url, {
+            preserveScroll: true,
+            onFinish: () => {
+                setBusyKey(null);
+                setConfirmDeleteContent(null);
             },
         });
     };
@@ -506,6 +606,22 @@ export default function AdminDashboard({
                         )}
                     >
                         {t.admin.tabMissions}
+                    </button>
+                    <button
+                        id="admin-tab-moderation"
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === 'moderation'}
+                        aria-controls="admin-panel-moderation"
+                        onClick={() => setTab('moderation')}
+                        className={cn(
+                            'min-h-11 shrink-0 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
+                            tab === 'moderation'
+                                ? 'bg-brand-navy-solid text-white'
+                                : 'border border-border-hairline bg-surface-card text-ink-muted hover:bg-secondary',
+                        )}
+                    >
+                        {t.admin.tabModeration}
                     </button>
                 </div>
 
@@ -850,6 +966,153 @@ export default function AdminDashboard({
                         </div>
                     </section>
                 )}
+
+                {/* Tab 4: Content Moderation (Community Cards + Team Appreciations) */}
+                {tab === 'moderation' && (
+                    <div
+                        id="admin-panel-moderation"
+                        role="tabpanel"
+                        aria-labelledby="admin-tab-moderation"
+                        data-admin-panel
+                        className="mt-6 space-y-6"
+                    >
+                        <section className="rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5">
+                            <h2 className="font-display text-base font-medium text-brand-navy">
+                                {t.admin.moderationCardsTitle}
+                            </h2>
+                            {communityCards.length === 0 ? (
+                                <p className="mt-3 text-sm text-ink-muted">{t.admin.moderationCardsEmpty}</p>
+                            ) : (
+                                <ul className="mt-3 divide-y divide-border-hairline">
+                                    {communityCards.map((card) => (
+                                        <li
+                                            key={card.id}
+                                            className="flex flex-col gap-3 py-3 first:pt-1 last:pb-1 sm:flex-row sm:items-start sm:justify-between"
+                                        >
+                                            <div className="min-w-0">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <Badge variant={card.hidden_at ? 'neutral' : 'success'}>
+                                                        {card.hidden_at
+                                                            ? t.admin.moderationHidden
+                                                            : t.admin.moderationVisible}
+                                                    </Badge>
+                                                    <span className="text-sm font-medium text-brand-navy">
+                                                        {card.phrase_id}
+                                                    </span>
+                                                </div>
+                                                <p className="mt-0.5 text-xs text-ink-muted">{card.phrase_en}</p>
+                                                <p className="mt-0.5 text-xs text-ink-muted">
+                                                    {t.admin.moderationBy} {card.author_name ?? '-'}
+                                                    {card.author_school ? ` · ${card.author_school}` : ''}
+                                                </p>
+                                            </div>
+                                            <div className="flex shrink-0 items-center gap-1.5">
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    disabled={busyKey !== null}
+                                                    onClick={() => executeToggleCardVisibility(card)}
+                                                >
+                                                    {busyKey === `card-vis-${card.id}`
+                                                        ? t.common.processing
+                                                        : card.hidden_at
+                                                          ? t.admin.moderationRestore
+                                                          : t.admin.moderationHide}
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    disabled={busyKey !== null}
+                                                    onClick={() =>
+                                                        setConfirmDeleteContent({
+                                                            kind: 'card',
+                                                            id: card.id,
+                                                            label: card.phrase_id,
+                                                        })
+                                                    }
+                                                >
+                                                    {t.admin.actionDelete}
+                                                </Button>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+
+                        <section className="rounded-xl border border-border-hairline bg-surface-card p-4 sm:p-5">
+                            <h2 className="font-display text-base font-medium text-brand-navy">
+                                {t.admin.moderationAppreciationsTitle}
+                            </h2>
+                            {appreciations.length === 0 ? (
+                                <p className="mt-3 text-sm text-ink-muted">
+                                    {t.admin.moderationAppreciationsEmpty}
+                                </p>
+                            ) : (
+                                <ul className="mt-3 divide-y divide-border-hairline">
+                                    {appreciations.map((appreciation) => (
+                                        <li
+                                            key={appreciation.id}
+                                            className="flex flex-col gap-3 py-3 first:pt-1 last:pb-1 sm:flex-row sm:items-start sm:justify-between"
+                                        >
+                                            <div className="min-w-0">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <Badge variant={appreciation.hidden_at ? 'neutral' : 'success'}>
+                                                        {appreciation.hidden_at
+                                                            ? t.admin.moderationHidden
+                                                            : t.admin.moderationVisible}
+                                                    </Badge>
+                                                    <span className="text-sm font-medium text-brand-navy">
+                                                        {appreciation.message}
+                                                    </span>
+                                                </div>
+                                                <p className="mt-0.5 text-xs text-ink-muted">
+                                                    {appreciation.sender_name ?? '-'} →{' '}
+                                                    {appreciation.recipient_name ?? '-'}
+                                                    {appreciation.team_name ? ` · ${appreciation.team_name}` : ''}
+                                                </p>
+                                            </div>
+                                            <div className="flex shrink-0 items-center gap-1.5">
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    disabled={busyKey !== null}
+                                                    onClick={() =>
+                                                        executeToggleAppreciationVisibility(appreciation)
+                                                    }
+                                                >
+                                                    {busyKey === `appreciation-vis-${appreciation.id}`
+                                                        ? t.common.processing
+                                                        : appreciation.hidden_at
+                                                          ? t.admin.moderationRestore
+                                                          : t.admin.moderationHide}
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    disabled={busyKey !== null}
+                                                    onClick={() =>
+                                                        setConfirmDeleteContent({
+                                                            kind: 'appreciation',
+                                                            id: appreciation.id,
+                                                            label: appreciation.message,
+                                                        })
+                                                    }
+                                                >
+                                                    {t.admin.actionDelete}
+                                                </Button>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+                    </div>
+                )}
             </div>
 
             {/* Confirm Approve Submission Modal */}
@@ -966,6 +1229,41 @@ export default function AdminDashboard({
                                 size="sm"
                                 disabled={busyKey !== null}
                                 onClick={() => executeDeleteMission(confirmDeleteMission)}
+                            >
+                                {busyKey ? t.common.processing : t.admin.actionDelete}
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </Modal>
+
+            {/* Confirm Delete Moderated Content Modal */}
+            <Modal
+                open={Boolean(confirmDeleteContent)}
+                onOpenChange={(open) => {
+                    if (!open) setConfirmDeleteContent(null);
+                }}
+                title={t.admin.moderationDeleteTitle}
+                description={t.admin.moderationDeleteDesc}
+            >
+                {confirmDeleteContent && (
+                    <div className="space-y-4">
+                        <p className="text-sm font-medium text-brand-navy">{confirmDeleteContent.label}</p>
+                        <div className="flex justify-end gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setConfirmDeleteContent(null)}
+                            >
+                                {t.common.cancel}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="primary"
+                                size="sm"
+                                disabled={busyKey !== null}
+                                onClick={executeDeleteContent}
                             >
                                 {busyKey ? t.common.processing : t.admin.actionDelete}
                             </Button>

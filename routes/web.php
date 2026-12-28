@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ContentModerationController as AdminContentModerationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MissionController as AdminMissionController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
@@ -184,4 +185,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/missions/{mission}', [AdminMissionController::class, 'destroy'])->name('missions.destroy');
     Route::patch('/missions/{mission}/toggle-status', [AdminMissionController::class, 'toggleStatus'])
         ->name('missions.toggle');
+    Route::patch('/content/phrase-cards/{phraseCard}/visibility', [AdminContentModerationController::class, 'togglePhraseCard'])
+        ->middleware('throttle:admin-write')
+        ->name('content.cards.visibility');
+    Route::delete('/content/phrase-cards/{phraseCard}', [AdminContentModerationController::class, 'destroyPhraseCard'])
+        ->middleware('throttle:admin-write')
+        ->name('content.cards.destroy');
+    Route::patch('/content/appreciations/{teamAppreciation}/visibility', [AdminContentModerationController::class, 'toggleAppreciation'])
+        ->middleware('throttle:admin-write')
+        ->name('content.appreciations.visibility');
+    Route::delete('/content/appreciations/{teamAppreciation}', [AdminContentModerationController::class, 'destroyAppreciation'])
+        ->middleware('throttle:admin-write')
+        ->name('content.appreciations.destroy');
 });

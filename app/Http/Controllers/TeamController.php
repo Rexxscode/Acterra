@@ -51,7 +51,7 @@ class TeamController extends Controller
                     ->withCount('stamps as stamps_count')
                     ->orderByDesc('total_points')
                     ->orderBy('id'),
-                'appreciations' => fn ($q) => $q->with(['sender:id,name', 'recipient:id,name'])->latest()->take(12),
+                'appreciations' => fn ($q) => $q->whereNull('hidden_at')->with(['sender:id,name', 'recipient:id,name'])->latest()->take(12),
                 'stamps' => fn ($q) => $q
                     ->with(['mission:id,category', 'user:id,school_name,country_code']),
             ])
@@ -112,6 +112,7 @@ class TeamController extends Controller
 
         $appreciationCounts = TeamAppreciation::query()
             ->where('team_id', $team->id)
+            ->whereNull('hidden_at')
             ->selectRaw('recipient_id, COUNT(*) as co_signs')
             ->groupBy('recipient_id')
             ->orderByDesc('co_signs')
@@ -423,6 +424,7 @@ class TeamController extends Controller
                         $inner->where('subject_type', TeamAppreciation::class)
                             ->whereIn('subject_id', TeamAppreciation::query()
                                 ->where('team_id', $team->id)
+                                ->whereNull('hidden_at')
                                 ->select('id'));
                     });
             })

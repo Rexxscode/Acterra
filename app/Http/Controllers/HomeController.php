@@ -51,7 +51,7 @@ class HomeController extends Controller
             'participation_status' => $participationMap[$m->id] ?? null,
         ]);
 
-        $curatedCards = PhraseCard::where('source', PhraseCard::SOURCE_CURATED);
+        $curatedCards = PhraseCard::where('source', PhraseCard::SOURCE_CURATED)->whereNull('hidden_at');
         $totalCards = (clone $curatedCards)->count();
         $dailyPhrase = $totalCards > 0
             ? $curatedCards->orderBy('id')->skip(now()->dayOfYear % $totalCards)->first()

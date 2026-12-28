@@ -42,9 +42,12 @@ class AiGuideController extends Controller
             return $this->error('AI_NOT_CONFIGURED', $guide->message('AI_NOT_CONFIGURED', $locale), 503);
         }
 
+        $isGuest = $request->user() === null;
         $actorKey = $this->actorKey($request);
         $cooldown = max(0, (int) config('ai_guide.cooldown_seconds', 10));
-        $dailyPerActor = max(1, (int) config('ai_guide.daily_per_actor', 30));
+        $dailyPerActor = $isGuest
+            ? max(1, (int) config('ai_guide.guest_daily_per_actor', 10))
+            : max(1, (int) config('ai_guide.daily_per_actor', 30));
         $dailyGlobal = max(1, (int) config('ai_guide.daily_global', 500));
 
         $today = now()->toDateString();
@@ -71,9 +74,10 @@ class AiGuideController extends Controller
                     ['retry_after' => $retryAfter],
                 ];
             } elseif (($used = (int) Cache::get($quotaKey, 0)) >= $dailyPerActor) {
+                $limitCode = $isGuest ? 'AI_GUEST_LIMIT' : 'AI_DAILY_LIMIT';
                 $rejection = [
-                    'AI_DAILY_LIMIT',
-                    $guide->message('AI_DAILY_LIMIT', $locale, ['limit' => $dailyPerActor]),
+                    $limitCode,
+                    $guide->message($limitCode, $locale, ['limit' => $dailyPerActor]),
                     429,
                     [],
                 ];
@@ -149,7 +153,7 @@ class AiGuideController extends Controller
 
         $sessionId = $request->hasSession() ? $request->session()->getId() : '';
 
-        return 'guest:'.hash('sha256', $sessionId.'|'.$request->ip());
+        return 'guest:'.hash('sha256', $sessionId.'|'.$request->ip().'|'.(string) $request->userAgent());
     }
 
     /**

@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Mission;
+use App\Models\PhraseCard;
 use App\Models\Submission;
 use App\Models\Team;
+use App\Models\TeamAppreciation;
 use App\Models\User;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -112,7 +114,42 @@ class DashboardController extends Controller
                 'created_at' => $log->created_at?->toIso8601String(),
             ]);
 
+        $communityCards = PhraseCard::query()
+            ->where('source', PhraseCard::SOURCE_COMMUNITY)
+            ->with('user:id,name,school_name')
+            ->withCount('likes')
+            ->latest('id')
+            ->get()
+            ->map(fn (PhraseCard $card) => [
+                'id' => $card->id,
+                'category' => $card->category,
+                'phrase_id' => $card->phrase_id,
+                'phrase_en' => $card->phrase_en,
+                'author_name' => $card->user?->name,
+                'author_school' => $card->user?->school_name,
+                'likes_count' => (int) ($card->likes_count ?? 0),
+                'created_at' => $card->created_at?->toIso8601String(),
+                'hidden_at' => $card->hidden_at?->toIso8601String(),
+            ]);
+
+        $appreciations = TeamAppreciation::query()
+            ->with(['team:id,name,slug', 'sender:id,name', 'recipient:id,name'])
+            ->latest('id')
+            ->get()
+            ->map(fn (TeamAppreciation $appreciation) => [
+                'id' => $appreciation->id,
+                'message' => $appreciation->message,
+                'team_name' => $appreciation->team?->name,
+                'team_slug' => $appreciation->team?->slug,
+                'sender_name' => $appreciation->sender?->name,
+                'recipient_name' => $appreciation->recipient?->name,
+                'created_at' => $appreciation->created_at?->toIso8601String(),
+                'hidden_at' => $appreciation->hidden_at?->toIso8601String(),
+            ]);
+
         return Inertia::render('Admin/Dashboard', [
+            'communityCards' => $communityCards,
+            'appreciations' => $appreciations,
             'kpis' => [
                 'activeExplorers' => User::where('role', '!=', 'admin')->count(),
                 'pendingReviews' => $pendingSubmissions->count(),
