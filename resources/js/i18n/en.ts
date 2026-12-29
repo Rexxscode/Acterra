@@ -647,7 +647,6 @@ export const en: TranslationSchema = {
         subtitle: 'Acterra AI Guide',
         greeting:
             'Hi! I am Aerion, half airplane and half cloud. Looking for a mission, curious about stamps, or learning a language? Just ask!',
-        privacyNote: 'Chats are not stored on the server and disappear when the page reloads. Please do not share personal data.',
         suggestionsLabel: 'Quick questions',
         suggestion1: 'Which missions suit beginners?',
         suggestion2: 'How do I earn a Verified Gold Stamp?',

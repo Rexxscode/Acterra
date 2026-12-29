@@ -645,7 +645,6 @@ export const id = {
         subtitle: 'Pemandu AI Acterra',
         greeting:
             'Halo! Aku Aerion, setengah pesawat setengah awan. Mau cari misi, tahu cara dapat stempel, atau belajar bahasa? Tanya saja!',
-        privacyNote: 'Percakapan tidak disimpan di server dan hilang saat halaman dimuat ulang. Jangan kirim data pribadi.',
         suggestionsLabel: 'Pertanyaan cepat',
         suggestion1: 'Misi apa yang cocok untuk pemula?',
         suggestion2: 'Bagaimana cara dapat Verified Gold Stamp?',
