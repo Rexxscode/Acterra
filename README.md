@@ -51,7 +51,6 @@ Acterra dibuat untuk **Web Design and Development Competition di IDN Internation
 | Tim | **Bismillah Juara**: Muhamad Adzka Lainufar, Ahsan Abdurrahman, Fauzan Aji Wibisono (Fullstack Developer) |
 | Lomba | Web Design and Development Competition, IDN International Festival 2026 |
 | Tema dan sub-tema | *Young Innovators, Global Explorers*: Technology, Language, Leadership |
-| Studi kasus | Explorer Passport |
 | Pengguna | Tamu, explorer (`explorer`), ketua tim (`team_leader`), dan mentor/admin (`admin`) |
 | Bahasa | Indonesia dan Inggris, termasuk seluruh konten misi dan Language Hub yang di-seed |
 | Pemandu AI | **Aerion**, asisten dwibahasa baca-saja berbasis `laravel/ai` + Google Gemini |
