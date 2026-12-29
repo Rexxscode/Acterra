@@ -666,7 +666,7 @@ export const en: TranslationSchema = {
         title: 'Aerion',
         subtitle: 'Acterra AI Guide',
         greeting:
-            'Hi! I am Aerion, half airplane and half cloud. Looking for a mission, curious about stamps, or learning a language? Just ask!',
+            'Hi! I am Aerion, Acterra\'s friendly cloud guide. Looking for a mission, curious about stamps, or learning a language? Just ask!',
         suggestionsLabel: 'Quick questions',
         suggestion1: 'Which missions suit beginners?',
         suggestion2: 'How do I earn a Verified Gold Stamp?',

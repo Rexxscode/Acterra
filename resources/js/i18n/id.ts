@@ -664,7 +664,7 @@ export const id = {
         title: 'Aerion',
         subtitle: 'Pemandu AI Acterra',
         greeting:
-            'Halo! Aku Aerion, setengah pesawat setengah awan. Mau cari misi, tahu cara dapat stempel, atau belajar bahasa? Tanya saja!',
+            'Halo! Aku Aerion, awan pemandu Acterra. Mau cari misi, tahu cara dapat stempel, atau belajar bahasa? Tanya saja!',
         suggestionsLabel: 'Pertanyaan cepat',
         suggestion1: 'Misi apa yang cocok untuk pemula?',
         suggestion2: 'Bagaimana cara dapat Verified Gold Stamp?',
