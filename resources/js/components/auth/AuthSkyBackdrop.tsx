@@ -51,8 +51,8 @@ const SKY_LAYERS: SkyLayer[] = [
     },
 ];
 
-const STAR_COUNT = 74;
-const FIREFLY_COUNT = 14;
+const STAR_COUNT = 36;
+const FIREFLY_COUNT = 8;
 
 function seededRandom(seed: number): () => number {
     let state = seed;
@@ -79,8 +79,6 @@ const SPARKLE_STARS = [
     { left: '37%', top: '9%', size: 13, delay: '-1.4s', duration: '3.9s' },
     { left: '58%', top: '25%', size: 11, delay: '-2.6s', duration: '5.4s' },
     { left: '24%', top: '41%', size: 10, delay: '-0.8s', duration: '4.3s' },
-    { left: '66%', top: '7%', size: 15, delay: '-3.1s', duration: '5.8s' },
-    { left: '6%', top: '55%', size: 9, delay: '-2s', duration: '4.6s' },
 ];
 
 const fireflyRandom = seededRandom(9142026);
@@ -219,6 +217,21 @@ function prefersReducedMotion(): boolean {
     return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function shouldAnimateSkyScroll(): boolean {
+    if (typeof window === 'undefined' || prefersReducedMotion()) return false;
+
+    const nav = navigator as Navigator & {
+        connection?: { saveData?: boolean };
+        deviceMemory?: number;
+    };
+    if (nav.connection?.saveData) return false;
+    if (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 2) return false;
+
+    // The parallax writes transforms to three full-height SVG layers. Only run it on
+    // large, fine-pointer screens where the compositor can absorb the work.
+    return window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches;
+}
+
 export function AuthSkyBackdrop() {
     const rawId = useId();
     const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
@@ -228,7 +241,7 @@ export function AuthSkyBackdrop() {
     const layerRefs = useRef<Array<HTMLDivElement | null>>([]);
 
     useEffect(() => {
-        if (typeof window === 'undefined' || prefersReducedMotion()) return;
+        if (!shouldAnimateSkyScroll()) return;
 
         const layers = layerRefs.current.filter((layer): layer is HTMLDivElement => layer !== null);
         if (layers.length === 0) return;
