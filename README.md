@@ -41,11 +41,7 @@ Acterra dibuat untuk **Web Design and Development Competition di IDN Internation
 |---|---|
 | Repositori publik | [github.com/Rexxscode/Acterra](https://github.com/Rexxscode/Acterra) |
 | Website live | [acterra.rexxscode.com](https://acterra.rexxscode.com) |
-| Kebutuhan produk | [docs/PRD.md](docs/PRD.md) |
-| Panduan brand dan logo | [docs/brand.md](docs/brand.md) |
-| Catatan audit keamanan | [docs/security-audit-2026-12-24.md](docs/security-audit-2026-12-24.md) |
-| Aset brand | `public/images/brand/` |
-| Tangkapan layar aplikasi | `docs/screenshots/` dan galeri di bagian akhir README ini |
+| Video YouTube | [youtu.be/N95BrUPfK-E](https://youtu.be/N95BrUPfK-E?si=CqdzQ0RsUvVDQ7Bf) |
 
 ### Ringkasan Proyek
 
