@@ -31,7 +31,7 @@ export function currentDocumentTheme(): Theme {
 }
 
 const THEME_TRANSITION_CLASS = 'theme-transition';
-const THEME_TRANSITION_WINDOW = 1800;
+const THEME_TRANSITION_WINDOW = 1000;
 let themeTransitionTimer: number | null = null;
 
 function prefersThemeTransition(): boolean {
@@ -46,8 +46,8 @@ export function applyDocumentTheme(theme: Theme, animate = false): void {
     const isChange = currentDocumentTheme() !== theme;
 
     if (animate && isChange) {
-        // Let the sky/parallax layers start their crossfade first; CSS holds the
-        // surface color transition for 350ms before easing it in.
+        // Let the sky layers start their crossfade first; CSS eases surface colors
+        // in shortly after without transitioning expensive box-shadows.
         root.classList.add(THEME_TRANSITION_CLASS);
         if (themeTransitionTimer !== null) {
             window.clearTimeout(themeTransitionTimer);

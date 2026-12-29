@@ -43,7 +43,7 @@ Acterra is built for the **Web Design and Development Competition at IDN Interna
 | Resource | Link |
 |---|---|
 | Public repository | [github.com/Rexxscode/Acterra](https://github.com/Rexxscode/Acterra) |
-| Live website | **TBD**: add the deployed URL here before Final Submission |
+| Live website | [acterra.rexxscode.com](https://acterra.rexxscode.com) |
 | Product requirements | [docs/PRD.md](docs/PRD.md) |
 | Brand and logo guidelines | [docs/brand.md](docs/brand.md) |
 | Security audit notes | [docs/security-audit-2026-12-24.md](docs/security-audit-2026-12-24.md) |
@@ -277,7 +277,7 @@ Acterra dibuat untuk **Web Design and Development Competition di IDN Internation
 | Sumber | Tautan |
 |---|---|
 | Repositori publik | [github.com/Rexxscode/Acterra](https://github.com/Rexxscode/Acterra) |
-| Website live | **TBD**: tambahkan URL deployment di sini sebelum Final Submission |
+| Website live | [acterra.rexxscode.com](https://acterra.rexxscode.com) |
 | Kebutuhan produk | [docs/PRD.md](docs/PRD.md) |
 | Panduan brand dan logo | [docs/brand.md](docs/brand.md) |
 | Catatan audit keamanan | [docs/security-audit-2026-12-24.md](docs/security-audit-2026-12-24.md) |

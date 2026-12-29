@@ -1,4 +1,4 @@
-import { Lock, RefreshCw, SendHorizontal, X } from 'lucide-react';
+import { RefreshCw, SendHorizontal, X } from 'lucide-react';
 import {
     type FormEvent,
     type KeyboardEvent,
@@ -86,7 +86,6 @@ export function AerionChatWidget({ missionSlug = null }: AerionChatWidgetProps) 
     const baseId = useId().replace(/:/g, '');
     const panelId = `${baseId}-panel`;
     const titleId = `${baseId}-title`;
-    const noteId = `${baseId}-note`;
 
     const [open, setOpen] = useState(false);
     const [mounted, setMounted] = useState(false);
@@ -472,7 +471,6 @@ export function AerionChatWidget({ missionSlug = null }: AerionChatWidgetProps) 
                         aria-modal="true"
                         aria-hidden={!open}
                         aria-labelledby={titleId}
-                        aria-describedby={noteId}
                         onKeyDown={handleDialogKeyDown}
                         className={cn(
                             'fixed right-3 bottom-[calc(env(safe-area-inset-bottom)+9.25rem)] left-3 z-50 flex h-[min(68dvh,560px)] max-h-[calc(100dvh-11rem)] origin-bottom flex-col overflow-hidden rounded-2xl border border-border-hairline bg-surface-card shadow-[0_18px_50px_rgba(16,38,76,0.24)] transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:right-3 sm:left-auto sm:w-[min(384px,calc(100vw-1.5rem))] sm:origin-bottom-right lg:right-5 lg:bottom-[5.25rem]',
@@ -499,14 +497,6 @@ export function AerionChatWidget({ missionSlug = null }: AerionChatWidgetProps) 
                             <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                         </button>
                     </div>
-
-                    <p
-                        id={noteId}
-                        className="flex items-start gap-2 border-b border-border-hairline bg-secondary/60 px-3 py-2 text-[11px] leading-snug text-ink-muted"
-                    >
-                        <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                        <span>{t.ai.privacyNote}</span>
-                    </p>
 
                     <div
                         ref={logRef}
