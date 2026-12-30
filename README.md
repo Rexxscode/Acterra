@@ -54,7 +54,7 @@ Acterra dibuat untuk **Web Design and Development Competition di IDN Internation
 | Pengguna | Tamu, explorer (`explorer`), ketua tim (`team_leader`), dan mentor/admin (`admin`) |
 | Bahasa | Indonesia dan Inggris, termasuk seluruh konten misi dan Language Hub yang di-seed |
 | Pemandu AI | **Aerion**, asisten dwibahasa baca-saja berbasis `laravel/ai` + Google Gemini |
-| Basis data | PostgreSQL di production, SQLite untuk pengembangan lokal dan pengujian; tanpa tabel chat AI |
+| Basis data | PostgreSQL di production, MySQL untuk pengembangan lokal, SQLite untuk pengujian; tanpa tabel chat AI |
 
 ### Apa yang Dilakukan Acterra
 
@@ -98,7 +98,7 @@ Aksi pelajar sering terkubur di grup chat sehingga sekolah atau penilai beasiswa
 | Frontend | React 19, TypeScript (strict), Tailwind CSS v4, Radix UI primitives, Lucide icons, GSAP (`@gsap/react`), `react-qr-code` |
 | Pemandu AI | `laravel/ai` v1.7.0 (constraint `^1.0.1`) dengan Google Gemini; tool agent baca-saja; kuota dan cache jawaban hanya di cache (tanpa tabel AI) |
 | Font | `Manrope`, `Instrument Sans`, `JetBrains Mono` via font Bunny `laravel-vite-plugin` |
-| Basis data | PostgreSQL di production; SQLite untuk pengembangan lokal dan pengujian |
+| Basis data | PostgreSQL di production; MySQL untuk pengembangan lokal; SQLite untuk pengujian |
 | Offline dan aksesibilitas | Service Worker (`public/sw.js`), Web Manifest, draf draf langkah di `localStorage`, kontras WCAG 2.1 AA, navigasi keyboard, `prefers-reduced-motion` |
 | Perangkat | Vite 8, PHPUnit 12, Laravel Pint |
 
@@ -121,7 +121,7 @@ Gunakan pintasan demo di `/login` atau pemilih di header untuk masuk ke suatu pe
 
 ### Menjalankan Proyek Secara Lokal
 
-Prasyarat: PHP 8.3+ dengan ekstensi Laravel umum (`pdo`, `sqlite3` atau `pdo_pgsql`, `mbstring`, `openssl`, `fileinfo`), Composer, Node.js 20+, dan npm.
+Prasyarat: PHP 8.3+ dengan ekstensi Laravel umum (`pdo`, `pdo_mysql` untuk lokal, `pdo_pgsql` untuk production, `sqlite3` untuk pengujian, `mbstring`, `openssl`, `fileinfo`), Composer, Node.js 20+, dan npm.
 
 ```bash
 git clone https://github.com/Rexxscode/Acterra.git
@@ -135,6 +135,12 @@ cp .env.example .env
 #   APP_ENV=local
 #   APP_DEBUG=true
 #   DEMO_MODE=true   # mengaktifkan pemilih akun demo
+#   DB_CONNECTION=mysql
+#   DB_HOST=127.0.0.1
+#   DB_PORT=3306
+#   DB_DATABASE=acterra
+#   DB_USERNAME=root
+#   DB_PASSWORD=
 # Opsional untuk pemandu AI Aerion (hanya di server; jangan pernah commit kuncinya):
 #   AI_CHAT_ENABLED=true
 #   AI_GUIDE_PROVIDER=gemini
@@ -145,8 +151,7 @@ cp .env.example .env
 php artisan key:generate
 php artisan storage:link
 
-# Mulai cepat SQLite lokal (atau atur DB_CONNECTION=pgsql untuk PostgreSQL)
-php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+# Siapkan basis data MySQL lokal (misalnya CREATE DATABASE acterra;)
 php artisan migrate:fresh --seed
 
 # Build aset dan jalankan server
@@ -163,7 +168,7 @@ Buka `http://127.0.0.1:8000` (atau URL yang dicetak `php artisan serve`). Untuk 
 | `APP_ENV`, `APP_DEBUG`, `APP_URL` | Mode runtime, flag debug, dan URL publik |
 | `APP_LOCALE`, `APP_FALLBACK_LOCALE` | Locale antarmuka default (`id` atau `en`) dan cadangannya |
 | `DEMO_MODE` | Mengaktifkan pemilih akun demo sekali klik; biarkan `false` di production |
-| `DB_CONNECTION` dan `DB_*` | `sqlite` untuk lokal/tes atau `pgsql` dengan kredensial PostgreSQL |
+| `DB_CONNECTION` dan `DB_*` | `mysql` untuk lokal, `sqlite` untuk pengujian, atau `pgsql` dengan kredensial PostgreSQL production |
 | `SESSION_SECURE_COOKIE` | Atur `true` jika dilayani lewat HTTPS di production |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Bootstrap administrator production sungguhan untuk `AdminUserSeeder` (kata sandi minimal 12 karakter) |
 | `GEMINI_API_KEY` | Kunci API sisi server untuk provider default Google AI Studio / Gemini; jangan pernah di-commit atau diekspos ke browser. Kosong berarti balasan ramah "belum dikonfigurasi". Provider lain membaca kuncinya masing-masing dari `config/ai.php` |
