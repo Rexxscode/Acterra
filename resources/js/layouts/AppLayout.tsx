@@ -21,7 +21,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 're
 import { AerionChatWidget } from '@/components/ai/AerionChatWidget';
 import { AuthSkyBackdrop } from '@/components/auth/AuthSkyBackdrop';
 import { AuthFlightOverlay } from '@/components/auth/AuthFlightOverlay';
-import { BrandIcon, BrandLockup } from '@/components/brand/Logo';
+import { BrandIcon, BrandLockup, BrandSymbol } from '@/components/brand/Logo';
 import { StampModal } from '@/components/passport/StampModal';
 import { Button } from '@/components/ui/Button';
 import { FlightScrollbar } from '@/components/ui/FlightScrollbar';
@@ -271,13 +271,14 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             {/* Quiet Top Header (320px & 200% zoom reflow-safe) */}
             <header className="no-print sticky top-0 z-40 border-b border-border-hairline bg-surface-card">
-                <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 sm:gap-x-4 sm:px-6">
+                <div className="mx-auto flex min-h-16 max-w-6xl flex-nowrap items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-6">
                     <Link
                         href="/"
                         aria-label="Acterra · Make Actions Matter"
                         className="flex min-h-11 shrink-0 items-center rounded-md text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                     >
-                        <BrandLockup className="h-7 w-auto sm:h-8" />
+                        <BrandSymbol className="h-8 w-8 min-[360px]:hidden sm:hidden" />
+                        <BrandLockup className="hidden h-6 w-auto min-[360px]:block sm:h-8" />
                     </Link>
 
                     {/* Desktop Links */}
@@ -326,19 +327,19 @@ export function AppLayout({ children }: AppLayoutProps) {
                     </nav>
 
                     {/* Right Controls: Language + User/Auth */}
-                    <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-                        {/* Language Switcher (320px & 200% zoom safe) */}
+                    <div className="flex min-w-0 flex-nowrap items-center justify-end gap-1 sm:gap-2">
+                        {/* Language Switcher (single-row mobile controls) */}
                         <div
                             role="group"
                             aria-label={t.nav.langSwitcherLabel}
-                            className="inline-flex items-center rounded-lg border border-border-hairline bg-surface-bg p-0.5"
+                            className="inline-flex shrink-0 items-center rounded-lg border border-border-hairline bg-surface-bg p-0.5"
                         >
                             <button
                                 type="button"
                                 onClick={() => switchLocale('id')}
                                 aria-pressed={locale === 'id'}
                                 className={cn(
-                                    'min-h-10 min-w-8 rounded-md px-2 text-xs font-medium transition-colors duration-150 sm:min-w-10 lg:min-h-8 lg:min-w-8 cursor-pointer',
+                                    'min-h-10 min-w-7 rounded-md px-1.5 text-xs font-medium transition-colors duration-150 sm:min-w-10 sm:px-2 lg:min-h-8 lg:min-w-8 cursor-pointer',
                                     locale === 'id'
                                         ? 'bg-surface-card text-brand-navy shadow-[0_1px_2px_rgba(16,38,76,0.08)]'
                                         : 'text-ink-muted hover:text-brand-navy',
@@ -351,7 +352,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 onClick={() => switchLocale('en')}
                                 aria-pressed={locale === 'en'}
                                 className={cn(
-                                    'min-h-10 min-w-8 rounded-md px-2 text-xs font-medium transition-colors duration-150 sm:min-w-10 lg:min-h-8 lg:min-w-8 cursor-pointer',
+                                    'min-h-10 min-w-7 rounded-md px-1.5 text-xs font-medium transition-colors duration-150 sm:min-w-10 sm:px-2 lg:min-h-8 lg:min-w-8 cursor-pointer',
                                     locale === 'en'
                                         ? 'bg-surface-card text-brand-navy shadow-[0_1px_2px_rgba(16,38,76,0.08)]'
                                         : 'text-ink-muted hover:text-brand-navy',
@@ -365,7 +366,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                         <div
                             role="group"
                             aria-label={t.nav.themeSwitcherLabel}
-                            className="inline-flex items-center rounded-lg border border-border-hairline bg-surface-bg p-0.5"
+                            className="inline-flex shrink-0 items-center rounded-lg border border-border-hairline bg-surface-bg p-0.5"
                         >
                             <button
                                 type="button"
@@ -374,7 +375,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 aria-label={t.nav.lightModeLabel}
                                 title={t.nav.lightModeLabel}
                                 className={cn(
-                                    'inline-flex min-h-10 min-w-8 items-center justify-center rounded-md px-2 transition-colors duration-150 sm:min-w-10 lg:min-h-8 lg:min-w-8 cursor-pointer',
+                                    'inline-flex min-h-10 min-w-7 items-center justify-center rounded-md px-1.5 transition-colors duration-150 sm:min-w-10 sm:px-2 lg:min-h-8 lg:min-w-8 cursor-pointer',
                                     theme === 'light'
                                         ? 'bg-surface-card text-accent-amber-ink shadow-[0_1px_2px_rgba(16,38,76,0.08)]'
                                         : 'text-ink-muted hover:text-brand-navy',
@@ -389,7 +390,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 aria-label={t.nav.darkModeLabel}
                                 title={t.nav.darkModeLabel}
                                 className={cn(
-                                    'inline-flex min-h-10 min-w-8 items-center justify-center rounded-md px-2 transition-colors duration-150 sm:min-w-10 lg:min-h-8 lg:min-w-8 cursor-pointer',
+                                    'inline-flex min-h-10 min-w-7 items-center justify-center rounded-md px-1.5 transition-colors duration-150 sm:min-w-10 sm:px-2 lg:min-h-8 lg:min-w-8 cursor-pointer',
                                     theme === 'dark'
                                         ? 'bg-surface-card text-brand-blue shadow-[0_1px_2px_rgba(16,38,76,0.08)]'
                                         : 'text-ink-muted hover:text-brand-navy',
@@ -400,7 +401,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                         </div>
 
                         {auth.user ? (
-                            <div ref={accountMenuRef} className="relative flex items-center gap-1">
+                            <div ref={accountMenuRef} className="relative flex shrink-0 items-center gap-1">
                                 <Link
                                     href="/notifications"
                                     aria-label={
@@ -541,7 +542,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                                 )}
                             </div>
                         ) : (
-                            <div className="flex items-center gap-1.5 sm:gap-2">
+                            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                                 <Link
                                     href="/login"
                                     onClick={(event) => {
@@ -549,11 +550,11 @@ export function AppLayout({ children }: AppLayoutProps) {
                                             startAuthFlight('/login', 'to-login', event);
                                         }
                                     }}
-                                    className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-ink-body transition-colors duration-150 hover:bg-secondary hover:text-brand-navy sm:px-3 lg:min-h-9"
+                                    className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-1.5 text-xs font-medium whitespace-nowrap text-ink-body transition-colors duration-150 hover:bg-secondary hover:text-brand-navy sm:px-3 sm:text-sm lg:min-h-9"
                                 >
                                     {t.nav.login}
                                 </Link>
-                                <Button asChild variant="primary" size="sm" className="inline-flex">
+                                <Button asChild variant="primary" size="sm" className="inline-flex shrink-0 px-2 sm:px-3">
                                     <Link
                                         href="/register"
                                         onClick={(event) => {
