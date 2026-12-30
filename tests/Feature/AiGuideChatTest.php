@@ -211,7 +211,7 @@ class AiGuideChatTest extends TestCase
             ->assertStatus(503)
             ->assertJson([
                 'code' => 'AI_DISABLED',
-                'message' => 'Aerion sedang dimatikan sementara. Coba lagi nanti ya.',
+                'message' => 'Fitur Ai Aerion Sedang dalam perbaikan dan pengembangan',
             ]);
 
         AerionAgent::assertNeverPrompted();
@@ -226,7 +226,7 @@ class AiGuideChatTest extends TestCase
             ->assertStatus(503)
             ->assertJson([
                 'code' => 'AI_NOT_CONFIGURED',
-                'message' => 'Aerion is not configured yet. Ask the site manager to set GEMINI_API_KEY on the server.',
+                'message' => 'Aerion AI feature is under maintenance and development',
             ]);
 
         AerionAgent::assertNeverPrompted();
@@ -477,30 +477,31 @@ class AiGuideChatTest extends TestCase
         AerionAgent::assertPromptedTimes(2);
     }
 
-    public function test_provider_errors_map_to_localized_messages_and_statuses(): void
+    public function test_provider_errors_return_maintenance_message_and_statuses(): void
     {
         config()->set('ai_guide.cooldown_seconds', 0);
         $user = User::factory()->create(['role' => 'explorer']);
 
         $cases = [
-            [fn () => new RateLimitedException('slow down'), 429, 'AI_PROVIDER_RATE_LIMIT', 'Limit Google Gemini'],
-            [fn () => ProviderOverloadedException::forProvider('gemini'), 503, 'AI_PROVIDER_BUSY', 'Layanan AI sedang sibuk'],
-            [fn () => ProviderConnectionException::forProvider('gemini'), 502, 'AI_NETWORK', 'tidak bisa terhubung'],
-            [fn () => new RuntimeException('cURL error 28: Connection timed out'), 504, 'AI_TIMEOUT', 'Koneksi ke Aerion terlalu lama'],
-            [fn () => new RuntimeException('API key not valid'), 502, 'AI_KEY_INVALID', 'Kunci API Gemini ditolak'],
-            [fn () => new RuntimeException('model not found: 404'), 502, 'AI_MODEL_UNAVAILABLE', 'Model AI tidak tersedia'],
-            [fn () => new RuntimeException('unexpected upstream failure'), 502, 'AI_PROVIDER_ERROR', 'mengalami gangguan'],
+            [fn () => new RateLimitedException('slow down'), 429, 'AI_PROVIDER_RATE_LIMIT'],
+            [fn () => ProviderOverloadedException::forProvider('gemini'), 503, 'AI_PROVIDER_BUSY'],
+            [fn () => ProviderConnectionException::forProvider('gemini'), 502, 'AI_NETWORK'],
+            [fn () => new RuntimeException('cURL error 28: Connection timed out'), 504, 'AI_TIMEOUT'],
+            [fn () => new RuntimeException('API key not valid'), 502, 'AI_KEY_INVALID'],
+            [fn () => new RuntimeException('model not found: 404'), 502, 'AI_MODEL_UNAVAILABLE'],
+            [fn () => new RuntimeException('unexpected upstream failure'), 502, 'AI_PROVIDER_ERROR'],
         ];
 
-        foreach ($cases as [$throwableFactory, $status, $code, $snippet]) {
+        foreach ($cases as [$throwableFactory, $status, $code]) {
             AerionAgent::fake(fn () => throw $throwableFactory());
 
-            $response = $this->actingAs($user)
+            $this->actingAs($user)
                 ->postJson(route('ai.chat'), ['message' => 'Tes '.$code, 'locale' => 'id'])
                 ->assertStatus($status)
-                ->assertJson(['code' => $code]);
-
-            $this->assertStringContainsString($snippet, (string) $response->json('message'));
+                ->assertJson([
+                    'code' => $code,
+                    'message' => 'Fitur Ai Aerion Sedang dalam perbaikan dan pengembangan',
+                ]);
         }
     }
 
@@ -512,7 +513,7 @@ class AiGuideChatTest extends TestCase
             ->assertStatus(502)
             ->assertJson([
                 'code' => 'AI_EMPTY_RESPONSE',
-                'message' => 'Sorry, Aerion did not get an answer. Try asking in a different way.',
+                'message' => 'Aerion AI feature is under maintenance and development',
             ]);
     }
 
@@ -555,7 +556,7 @@ class AiGuideChatTest extends TestCase
             ->assertStatus(503)
             ->assertJson([
                 'code' => 'AI_DISABLED',
-                'message' => 'Aerion is taking a short break. Please try again later.',
+                'message' => 'Aerion AI feature is under maintenance and development',
             ]);
     }
 

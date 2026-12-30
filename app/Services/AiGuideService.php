@@ -19,19 +19,40 @@ use Throwable;
 class AiGuideService
 {
     /**
+     * Shared message shown when Aerion cannot respond because the feature is unavailable or a provider fails.
+     *
+     * @var array{id: string, en: string}
+     */
+    private const MAINTENANCE_MESSAGE = [
+        'id' => 'Fitur Ai Aerion Sedang dalam perbaikan dan pengembangan',
+        'en' => 'Aerion AI feature is under maintenance and development',
+    ];
+
+    /**
+     * Failure codes that should display the shared maintenance message.
+     *
+     * @var array<int, string>
+     */
+    private const MAINTENANCE_CODES = [
+        'AI_DISABLED',
+        'AI_NOT_CONFIGURED',
+        'AI_EMPTY_RESPONSE',
+        'AI_KEY_INVALID',
+        'AI_MODEL_UNAVAILABLE',
+        'AI_PROVIDER_RATE_LIMIT',
+        'AI_PROVIDER_BUSY',
+        'AI_PROVIDER_QUOTA',
+        'AI_TIMEOUT',
+        'AI_NETWORK',
+        'AI_PROVIDER_ERROR',
+    ];
+
+    /**
      * Friendly, localized messages keyed by machine code.
      *
      * @var array<string, array{id: string, en: string}>
      */
     private const MESSAGES = [
-        'AI_DISABLED' => [
-            'id' => 'Aerion sedang dimatikan sementara. Coba lagi nanti ya.',
-            'en' => 'Aerion is taking a short break. Please try again later.',
-        ],
-        'AI_NOT_CONFIGURED' => [
-            'id' => 'Aerion belum dikonfigurasi. Minta pengelola mengisi GEMINI_API_KEY di server.',
-            'en' => 'Aerion is not configured yet. Ask the site manager to set GEMINI_API_KEY on the server.',
-        ],
         'AI_COOLDOWN' => [
             'id' => 'Tunggu {seconds} detik sebelum bertanya lagi ya.',
             'en' => 'Please wait {seconds} seconds before asking again.',
@@ -52,48 +73,17 @@ class AiGuideService
             'id' => 'Aerion masih memproses pertanyaanmu. Coba lagi sebentar.',
             'en' => 'Aerion is still processing your question. Please try again in a moment.',
         ],
-        'AI_EMPTY_RESPONSE' => [
-            'id' => 'Maaf, Aerion belum mendapat jawaban. Coba tanyakan dengan kalimat lain ya.',
-            'en' => 'Sorry, Aerion did not get an answer. Try asking in a different way.',
-        ],
-        'AI_KEY_INVALID' => [
-            'id' => 'Kunci API Gemini ditolak. Minta pengelola memeriksa GEMINI_API_KEY di server.',
-            'en' => 'The Gemini API key was rejected. Ask the site manager to check GEMINI_API_KEY on the server.',
-        ],
-        'AI_MODEL_UNAVAILABLE' => [
-            'id' => 'Model AI tidak tersedia. Minta pengelola memeriksa GEMINI_MODEL.',
-            'en' => 'The AI model is unavailable. Ask the site manager to check GEMINI_MODEL.',
-        ],
-        'AI_PROVIDER_RATE_LIMIT' => [
-            'id' => 'Limit Google Gemini sedang tercapai. Coba lagi sebentar ya.',
-            'en' => 'Google Gemini is rate-limiting requests right now. Please try again shortly.',
-        ],
-        'AI_PROVIDER_BUSY' => [
-            'id' => 'Layanan AI sedang sibuk. Coba lagi sebentar ya.',
-            'en' => 'The AI service is busy right now. Please try again shortly.',
-        ],
-        'AI_PROVIDER_QUOTA' => [
-            'id' => 'Kuota layanan AI sedang habis. Coba lagi nanti ya.',
-            'en' => 'The AI service quota is exhausted. Please try again later.',
-        ],
-        'AI_TIMEOUT' => [
-            'id' => 'Koneksi ke Aerion terlalu lama. Periksa internet lalu coba lagi.',
-            'en' => 'The connection to Aerion timed out. Check your internet and try again.',
-        ],
-        'AI_NETWORK' => [
-            'id' => 'Aerion tidak bisa terhubung ke layanan AI. Coba lagi sebentar.',
-            'en' => 'Aerion could not reach the AI service. Please try again shortly.',
-        ],
-        'AI_PROVIDER_ERROR' => [
-            'id' => 'Aerion sedang mengalami gangguan. Coba lagi sebentar ya.',
-            'en' => 'Aerion ran into a problem. Please try again shortly.',
-        ],
     ];
 
     public function message(string $code, string $locale = 'id', array $replace = []): string
     {
         $language = $locale === 'en' ? 'en' : 'id';
-        $template = self::MESSAGES[$code][$language] ?? self::MESSAGES['AI_PROVIDER_ERROR'][$language];
+
+        if (in_array($code, self::MAINTENANCE_CODES, true)) {
+            return self::MAINTENANCE_MESSAGE[$language];
+        }
+
+        $template = self::MESSAGES[$code][$language] ?? self::MAINTENANCE_MESSAGE[$language];
 
         foreach ($replace as $key => $value) {
             $template = str_replace('{'.$key.'}', (string) $value, $template);
