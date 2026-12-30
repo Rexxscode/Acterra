@@ -100,6 +100,7 @@ Aksi pelajar sering terkubur di grup chat sehingga sekolah atau penilai beasiswa
 | Font | `Manrope`, `Instrument Sans`, `JetBrains Mono` via font Bunny `laravel-vite-plugin` |
 | Basis data | PostgreSQL di production; MySQL untuk pengembangan lokal; SQLite untuk pengujian |
 | Offline dan aksesibilitas | Service Worker (`public/sw.js`), Web Manifest, draf draf langkah di `localStorage`, kontras WCAG 2.1 AA, navigasi keyboard, `prefers-reduced-motion` |
+| Deployment | Tencent Cloud |
 | Perangkat | Vite 8, PHPUnit 12, Laravel Pint |
 
 ### Tata Letak Responsif dan Dukungan Browser
@@ -180,11 +181,11 @@ Buka `http://127.0.0.1:8000` (atau URL yang dicetak `php artisan serve`). Untuk 
 
 ### Deployment
 
-Repositori tidak menyertakan konfigurasi hosting khusus (`vercel.json`, `netlify.toml`, `Dockerfile`, atau workflow CI/CD), sehingga deployment mengikuti rilis Laravel + Vite standar. URL live **belum diterbitkan**; perbarui tabel Tautan Cepat setelah deployment.
+Deployment production dijalankan di **Tencent Cloud** dengan rilis Laravel + Vite standar dan tersedia di [acterra.rexxscode.com](https://acterra.rexxscode.com). Repositori tidak menyertakan konfigurasi hosting khusus (`vercel.json`, `netlify.toml`, `Dockerfile`, atau workflow CI/CD).
 
 Daftar periksa production:
 
-1. Siapkan PHP 8.3+, Composer, Node.js 20+, dan basis data PostgreSQL.
+1. Siapkan environment Tencent Cloud dengan PHP 8.3+, Composer, Node.js 20+, dan basis data PostgreSQL.
 2. Atur nilai `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-anda.example`, `DB_CONNECTION=pgsql` beserta kredensial, `SESSION_SECURE_COOKIE=true`, dan `DEMO_MODE=false`. Untuk admin sungguhan, isi `ADMIN_NAME`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` sebelum seeding.
 3. Instal dan build: `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`.
 4. Siapkan storage dan basis data: `php artisan storage:link`, `php artisan migrate --force --seed`.
