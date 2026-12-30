@@ -23,11 +23,11 @@
 
 ## Tim
 
-| Tim | Anggota | Peran |
+| Anggota | Username GitHub | Peran |
 |---|---|---|
-| **Bismillah Juara** | Muhamad Adzka Lainufar | Fullstack Developer |
-| **Bismillah Juara** | Ahsan Abdurrahman | Fullstack Developer |
-| **Bismillah Juara** | Fauzan Aji Wibisono | Fullstack Developer |
+| Muhamad Adzka Lainufar | [Rexxscode](https://github.com/Rexxscode) | Fullstack Developer |
+| Ahsan Abdurrahman | [ahsanabraa](https://github.com/ahsanabraa) | Fullstack Developer |
+| Fauzan Aji Wibisono | [morganaji17-gif](https://github.com/morganaji17-gif) | Fullstack Developer |
 
 ---
 
